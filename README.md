@@ -30,7 +30,8 @@ nada de código.
   `.paquete.zip` (quedan guardados en el dispositivo), se exportan y se borran los importados (no el que está en uso).
 - Un nivel guarda con qué paquete se hizo y qué es cada tipo; si se juega con otro paquete, cada enemigo u objeto que
   no exista se cambia por el que hace lo mismo (o se quita) y se avisa.
-- Cada publicación con marca propia lleva su `manifest.webmanifest` (nombre e icono al instalarla): es estático.
+- Cada publicación con marca propia lleva su `manifest.webmanifest` (nombre e icono al instalarla): es estático. Su
+  `start_url` dice con qué paquete abre la aplicación instalada (aquí `juego.html?paquete=frikimalismo`).
 - `base` es el juego neutro: sin marca, con los modelos hechos por código y un nivel de práctica.
 - Claves técnicas del motor que no son de la marca y no cambian (para no perder datos guardados): la base de datos
   `frikibomber`, las claves `fb…` de `localStorage`, la extensión `.frikibomber.zip`, los mensajes `frikibomber-preview`

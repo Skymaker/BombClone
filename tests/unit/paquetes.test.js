@@ -159,3 +159,13 @@ test('docs: los esquemas de nivel y de grupo describen los niveles y grupos de l
   assert.equal(grupo.tipo, G.properties.tipo.const);
   assert.ok(existsSync(join(RAIZ, 'docs/ESPEC-EDITOR.md')));
 });
+
+test('la aplicación instalada abre con un paquete que existe (sin él el juego no arranca)', () => {
+  const m = JSON.parse(readFileSync(join(RAIZ, 'manifest.webmanifest'), 'utf8'));
+  const u = new URL(m.start_url, 'https://x/');
+  assert.equal(u.pathname, '/juego.html');
+  const id = u.searchParams.get('paquete');
+  const indice = JSON.parse(readFileSync(join(RAIZ, 'paquetes/index.json'), 'utf8'));
+  assert.ok(indice.some(p => p.id === id), `start_url con ?paquete=${id}, que no está en paquetes/index.json`);
+  assert.equal(m.id, 'juego.html');   // la identidad de la app no cambia con el start_url
+});

@@ -19,7 +19,7 @@ const TECNICOS = {
   comportamiento: ['vagabundo', 'perseguidor', 'bombardero', 'jefe'],
   efecto: ['puntos', 'bomba', 'alcance', 'velocidad', 'patada', 'atravesar', 'escudo', 'vida', 'llave', 'tiempo'],
   especial: [true], manifiesto: ['manifest.webmanifest'], css: ['tema.css'], caras: ['caras'],
-  start_url: ['juego.html'], scope: ['./'], display: ['fullscreen'], display_override: ['fullscreen', 'standalone'], orientation: ['any'],
+  id: ['juego.html'], scope: ['./'], display: ['fullscreen'], display_override: ['fullscreen', 'standalone'], orientation: ['any'],
 };
 
 function* hojas(v, ruta = []) {
