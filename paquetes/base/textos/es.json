@@ -29,7 +29,20 @@
     "paquetesDeNiveles": "Paquetes de niveles",
     "ayudaPaquetes": "Los paquetes desactivados no salen en el carrusel del menú.",
     "nuevoGrupo": "Nuevo grupo",
-    "volver": "Volver"
+    "volver": "Volver",
+    "paquete": "Paquete",
+    "ayudaPaquete": "El paquete pone el nombre, el aspecto, los personajes y los niveles incluidos. Al cambiarlo, el juego se recarga.",
+    "importarPaquete": "Importar paquete",
+    "paqueteEnUso": "en uso",
+    "paqueteIncluido": "incluido",
+    "paqueteImportado": "importado",
+    "usarPaquete": "Usar este paquete",
+    "exportarPaquete": "Exportar .paquete.zip",
+    "borrarPaquete": "Borrar el paquete",
+    "confirmarBorrarPaquete": "¿Borrar el paquete «{paquete}»? Se puede volver a importar.",
+    "paqueteImportadoAviso": "Paquete importado: «{paquete}»",
+    "paqueteNoValido": "Paquete no válido: {error}",
+    "paqueteYaIncluido": "Ya hay un paquete incluido con el id «{paquete}»"
   },
   "ayuda": {
     "titulo": "Cómo jugar",
@@ -73,7 +86,8 @@
     "camaraSeguir": "Cámara: seguir",
     "camaraTablero": "Cámara: tablero completo",
     "personajesDe": "Personajes de «{paquete}»",
-    "vidaDelJefe": "Vida del jefe"
+    "vidaDelJefe": "Vida del jefe",
+    "tiposCambiados": "Este nivel es de otro paquete: {n} tipos cambiados o quitados"
   },
   "pausa": {
     "titulo": "Pausa",

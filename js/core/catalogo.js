@@ -20,7 +20,7 @@ export const UPGRADES = {};          // mejoras aleatorias: tipo → peso
 export const BOSS = { dudItems: {} };  // ajustes del jefe (oleadas, fogueo, reloj de arena)
 export const GOAL_TEXT = {};         // texto corto del objetivo (presentación del nivel y pausa)
 export const COSTUMES = {}, COSTUME_ICON = {}, COSTUME_PIECE = {};
-export let PLAYER_COLOR = '#ffb703', PLAYER_FACE_STYLE = 'card', DEFAULT_COSTUME = 'basic';
+export let PLAYER_COLOR = '#ffb703', PLAYER_FACE_STYLE = 'card', DEFAULT_COSTUME = 'basic', PACK_ID = '';
 /* Estilo de la cara: 'card' = tarjeta enmarcada sobre los hombros · 'cutout' = recortada, grande y delante del cuerpo */
 export const FACE_STYLES = { card: 'Tarjeta', cutout: 'Recortada' };
 export const FACE_STYLE_ICON = { card: 'cards', cutout: 'scissors' };
@@ -33,7 +33,7 @@ export function aplicarPaquete(P) {
   const C = catalogosDe(P);
   for (const k of ['DEFAULT_RULES', 'ITEM_TYPES', 'SPECIAL_ITEMS', 'ENEMY_TYPES', 'UPGRADES', 'BOSS', 'GOAL_TEXT', 'COSTUMES', 'COSTUME_ICON', 'COSTUME_PIECE'])
     rellenar(CATALOGOS[k], C[k]);
-  PLAYER_COLOR = C.PLAYER_COLOR; PLAYER_FACE_STYLE = C.PLAYER_FACE_STYLE; DEFAULT_COSTUME = C.DEFAULT_COSTUME;
+  PLAYER_COLOR = C.PLAYER_COLOR; PLAYER_FACE_STYLE = C.PLAYER_FACE_STYLE; DEFAULT_COSTUME = C.DEFAULT_COSTUME; PACK_ID = P.id;
 }
 const CATALOGOS = { DEFAULT_RULES, ITEM_TYPES, SPECIAL_ITEMS, ENEMY_TYPES, UPGRADES, BOSS, GOAL_TEXT, COSTUMES, COSTUME_ICON, COSTUME_PIECE };
 /* El tipo de enemigo que tiene un comportamiento, y el del objeto con un efecto (p. ej. la llave) */

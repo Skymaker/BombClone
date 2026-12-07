@@ -64,6 +64,13 @@ function recorrerRutas(P, fn) {
   campo(P, 'caras', 'caras', 'carpeta');
 }
 
+/* Lista de las rutas del paquete: [{ campo, ruta, tipo }] (tipo: imagen, modelo, sonido, svg, css, json, fuente, carpeta) */
+export function rutasDe(P) {
+  const r = [];
+  recorrerRutas(clonar(P), (ruta, _, campo, tipo) => r.push({ campo, ruta, tipo }));
+  return r;
+}
+
 /* Copia del paquete con las rutas relativas a la raíz del sitio (las URL https de las fuentes se quedan igual) */
 export function conRutas(P, raiz) {
   const c = clonar(P);
@@ -274,7 +281,7 @@ export const fusionar = (...capas) => capas.reduce((acc, c) => mezclar(acc, c), 
      capas: ids de la cadena de herencia (base primero) · css: hojas de estilo de cada capa, en orden
      textosCargados: los textos del idioma del paquete, fusionados · nivelesCargados: [{ id, nombre, niveles: [nivel] }]
      avisos: lo que no impide jugar */
-export async function cargarPaquete(id, leerJSON, { indice, maxCapas = 8 } = {}) {
+export async function cargarPaquete(id, leerJSON, { indice, maxCapas = 8, resolverRuta } = {}) {
   indice ??= await leerJSON('paquetes/index.json');
   if (!Array.isArray(indice)) throw new ErrorPaquete('paquetes/index.json debe ser una lista');
   const raizDe = pid => {
@@ -324,6 +331,13 @@ export async function cargarPaquete(id, leerJSON, { indice, maxCapas = 8 } = {})
   const v = validarPaquete(P, { completo: true });
   if (v.errores.length) throw new ErrorPaquete(`El paquete «${id}» está incompleto`, v.errores);
   P.avisos = [...avisos, ...v.avisos];
+  /* resolverRuta(ruta, tipo) → URL con la que se pide el archivo (p. ej. blob: para los paquetes importados) */
+  if (resolverRuta) {
+    const pendientes = [];
+    recorrerRutas(P, (ruta, poner, _, tipo) => { if (tipo !== 'carpeta') pendientes.push((async () => poner(await resolverRuta(ruta, tipo)))()); });
+    P.css.forEach((ruta, i) => pendientes.push((async () => { P.css[i] = await resolverRuta(ruta, 'css'); })()));
+    await Promise.all(pendientes);
+  }
   return congelar(P);
 }
 

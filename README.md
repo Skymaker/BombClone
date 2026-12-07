@@ -24,7 +24,12 @@ en el motor; modelos 3D, muros, fondos, iconos, sonidos y niveles incluidos. Un 
 [paquetes/vacio/](paquetes/vacio/LEEME.md)) que **hereda** del paquete `base` lo que no trae. Solo datos, CSS e imágenes:
 nada de código.
 
-- Por defecto se usa el primero de `paquetes/index.json` (`frikimalismo`); `juego.html?paquete=base` fuerza otro.
+- Por defecto se usa el primero de `paquetes/index.json` (`frikimalismo`). En **Configuración → Paquete** se elige otro
+  (se recarga la página), se **importan** paquetes `.paquete.zip` (quedan guardados en el dispositivo) y se exportan.
+  `juego.html?paquete=<id>` fuerza uno sin cambiar el elegido (útil para publicar variantes).
+- Un nivel guarda con qué paquete se hizo y qué es cada tipo; si se juega con otro paquete, cada enemigo u objeto que
+  no exista se cambia por el que hace lo mismo (o se quita) y se avisa.
+- Cada publicación con marca propia lleva su `manifest.webmanifest` (nombre e icono al instalarla): es estático.
 - `base` es el juego neutro: sin marca, con los modelos hechos por código y un nivel de práctica.
 - Claves técnicas del motor que no son de la marca y no cambian (para no perder datos guardados): la base de datos
   `frikibomber`, las claves `fb…` de `localStorage`, la extensión `.frikibomber.zip`, los mensajes `frikibomber-preview`

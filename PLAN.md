@@ -275,6 +275,15 @@ con el paquete `base`.
 
 ## Fase 4 — Gestionar paquetes desde el juego
 
+**Estado: hecha** (2026-12-07). Configuración → **Paquete**: los incluidos y los importados, con usar (recarga la
+página), exportar `.paquete.zip` y borrar (los importados). Importar valida el paquete, descarta lo que no son datos,
+estilos o recursos (`.js`, `.html`…), comprueba que estén todos los archivos que nombra y lo carga de prueba
+(herencia, textos, niveles) antes de guardarlo. IndexedDB pasa a la versión 2 con el almacén `packs` (la migración solo
+lo crea). Los archivos de un paquete importado se sirven como URL `blob:` (también las `url()` de su `tema.css`). Los
+niveles importados y exportados guardan `paquete: { id, comportamientos, efectos }`; con otro paquete, cada tipo que no
+exista se cambia por el que tiene el mismo comportamiento/efecto, o se quita, y se avisa. Pruebas: `migracion`,
+`paquetes-zip` (unitarias) y `paquetes.spec.js` (navegador).
+
 - Configuración → **Paquete**: elegir entre los servidos (`paquetes/index.json`) y los importados.
 - **Importar / exportar** `.paquete.zip` (se guardan en IndexedDB, nuevo almacén `packs`: subir `DB_VER` a 2 con
   migración que no toque `levels`/`assets`/`meta`).

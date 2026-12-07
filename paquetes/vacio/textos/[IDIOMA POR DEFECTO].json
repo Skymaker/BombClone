@@ -29,7 +29,20 @@
     "mejorasAleatoriasSi": "[VALOR: MEJORAS ALEATORIAS ACTIVADAS]",
     "mejorasAleatoriasNo": "[VALOR: MEJORAS DEL NIVEL]",
     "si": "[VALOR SÍ]",
-    "no": "[VALOR NO]"
+    "no": "[VALOR NO]",
+    "paquete": "[APARTADO PAQUETE]",
+    "ayudaPaquete": "[AYUDA DEL PAQUETE]",
+    "importarPaquete": "[TEXTO DEL BOTÓN IMPORTAR PAQUETE]",
+    "paqueteEnUso": "[MARCA DEL PAQUETE EN USO]",
+    "paqueteIncluido": "[MARCA DE PAQUETE INCLUIDO]",
+    "paqueteImportado": "[MARCA DE PAQUETE IMPORTADO]",
+    "usarPaquete": "[TEXTO DEL BOTÓN USAR PAQUETE]",
+    "exportarPaquete": "[TEXTO DEL BOTÓN EXPORTAR PAQUETE]",
+    "borrarPaquete": "[TEXTO DEL BOTÓN BORRAR PAQUETE]",
+    "confirmarBorrarPaquete": "[PREGUNTA AL BORRAR UN PAQUETE (usa {paquete})]",
+    "paqueteImportadoAviso": "[AVISO PAQUETE IMPORTADO (usa {paquete})]",
+    "paqueteNoValido": "[AVISO PAQUETE NO VÁLIDO (usa {error})]",
+    "paqueteYaIncluido": "[AVISO PAQUETE YA INCLUIDO (usa {paquete})]"
   },
   "ayuda": {
     "titulo": "[TÍTULO DE CÓMO JUGAR]",
@@ -73,7 +86,8 @@
     "camaraSeguir": "[AVISO CÁMARA SIGUIENDO AL JUGADOR]",
     "camaraTablero": "[AVISO CÁMARA DEL TABLERO COMPLETO]",
     "personajesDe": "[AVISO DE CAMBIO DE PAQUETE DE CARAS (usa {paquete})]",
-    "vidaDelJefe": "[ETIQUETA DE LA VIDA DEL JEFE]"
+    "vidaDelJefe": "[ETIQUETA DE LA VIDA DEL JEFE]",
+    "tiposCambiados": "[AVISO NIVEL DE OTRO PAQUETE (usa {n})]"
   },
   "pausa": {
     "titulo": "[TÍTULO DE LA PAUSA]",
