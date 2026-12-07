@@ -126,6 +126,10 @@ Objetivo: poder mover piezas sin romper nada.
 
 ## Fase 1 — Retirar el editor interno
 
+**Estado: hecha** (2026-12-07). `editor.html` borrado y sin accesos en el juego; el visor `?preview=1` se conserva
+(con su prueba en `tests/e2e/visor.spec.js`). Además, con `?prueba` el juego dibuja uno de cada 15 fotogramas: con el
+WebGL por software a 60 fps las pruebas en paralelo se quedaban sin CPU y fallaban por tiempo.
+
 - Borrar `editor.html` (queda en el historial de git como referencia para la fase 5).
 - `juego.html`:
   - Quitar el botón «Editor» de Configuración (l.376), «Editar este nivel» de la pausa (`#btnEditCur`, l.419 y l.4241)

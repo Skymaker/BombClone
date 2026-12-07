@@ -8,7 +8,6 @@ El plan de trabajo está en [PLAN.md](PLAN.md).
 
 - `juego.html` — el juego.
 - `caras.html` — caras y paquetes de personajes: creador de caras (cámara o foto), repartos por temática, exportar/importar.
-- `editor.html` — editor de niveles: mapa 2D, vista previa 3D, reglas, aspecto (imágenes y modelos `.glb`) y gestor de assets.
 - `js/core/` — capa de datos común, sin DOM ni Three.js: catálogos, formato de nivel, IndexedDB, `.zip`, dificultad e iconos.
 - `js/web/` — piezas comunes del navegador: descargas, iconos como imagen y dibujo de las caras.
 - `js/contenido/` — niveles del paquete incluido «Temporada 1».
@@ -24,7 +23,7 @@ python -m http.server 8765
 
 (o `npm run serve`, sin Python). Pruebas: `npm test` y `npm run test:e2e` (ver [docs/PRUEBAS.md](docs/PRUEBAS.md)).
 
-Abre <http://localhost:8765/juego.html> (o `caras.html`, `editor.html`).
+Abre <http://localhost:8765/juego.html> (o `caras.html`).
 También está publicado en <https://skymaker.github.io/FrikimalismoGAME/juego.html>. Para jugar en el móvil (y para la AR en Android) hace falta servirlo por HTTPS.
 
 El juego se pone a pantalla completa con el primer toque (se puede desactivar en el menú o en la pausa) y no deja ampliar con dos dedos.
@@ -37,15 +36,15 @@ Controles: joystick táctil + botón de bomba, o WASD/flechas + espacio en PC (E
 - **Estilo Cómic** en toda la interfaz del juego: paneles amarillos con tramado de puntos, contornos negros gruesos,
   sombras duras y letra de viñeta (Bangers). El marcador y los avisos son bocadillos blancos (las vidas, en rojo), el
   botón de bomba es un estallido amarillo y el título FRIKIBOMBER va en rojo inclinado. La bomba del logo de
-  Frikimalismo FM es la de siempre. Todo está en el bloque «Tema Cómic» al final del CSS de `juego.html`; el editor
-  (`editor.html`) y la página de caras (`caras.html`) tienen el suyo, con los mismos colores y la misma letra.
+  Frikimalismo FM es la de siempre. Todo está en el bloque «Tema Cómic» al final del CSS de `juego.html`; la página de caras
+  (`caras.html`) tiene el suyo, con los mismos colores y la misma letra.
 - El menú principal solo tiene **Jugar**, **Cómo jugar**, **Configuración** y el **carrusel de niveles**: el nivel elegido
   en el centro (vista previa del mapa y nombre) y sus vecinos cortados a los lados, desvaneciéndose hacia fuera. Se cambia
   deslizando, con las flechas (también del teclado) o tocando uno de los lados; tocar el del centro o Intro lo juega.
   Orden: paquete incluido, los de los grupos activos y los sueltos (del más reciente al más antiguo).
   Se recuerda el último. Al ganar, **Siguiente nivel** pasa al siguiente del carrusel.
 - **Configuración**: mejoras aleatorias, sonido, pantalla completa, fondo, paquete de personajes y caras, la lista de niveles
-  (editar, exportar, borrar, con su dificultad), importar, el editor y los paquetes de niveles.
+  (exportar, borrar, con su dificultad), importar y los paquetes de niveles.
 - **Fondo** (en Configuración): el degradado de siempre, con un selector para cambiarle el color (el centro es el color
   elegido; el medio y el borde salen oscureciéndolo), el incluido **Cómic** (`fondos/comic.webp`, 1920×1080) o imágenes
   propias con **Subir imagen**. Las subidas se reducen a 1920 px por el lado más largo, se recomprimen (WebP, o JPEG si el
@@ -81,7 +80,7 @@ Cada vez hay menos mejoras escondidas.
 
 ### Dificultad (1-100)
 
-`levelDifficulty(L)` (`js/core/dificultad.js`; `editor.html` lleva todavía su copia) suma ocho factores ponderados, cada uno entre 0 y 1:
+`levelDifficulty(L)` (`js/core/dificultad.js`) suma ocho factores ponderados, cada uno entre 0 y 1:
 
 - **Tiempo 25**: tiempo necesario estimado / tiempo límite. Hasta un 25 % no aprieta; desde el 90 %, al máximo.
 - **Enemigos 30**: Opinólogo 1, Spoiler 2,2, Troll 3, por su velocidad y vida respecto a las normales (/22).
@@ -97,9 +96,8 @@ Cada vez hay menos mejoras escondidas.
   Spoiler 1,2 y Troll 1,5 por cada vida.
 - Margen de 10 s.
 
-El **editor** lo muestra en vivo: en la barra de estado («Dificultad N · tiempo necesario de límite») y con el detalle
-de cada factor en la pestaña Reglas. Avisa si el tiempo no alcanza o va muy justo (más del 90 % del límite).
-Configuración muestra la dificultad de cada nivel.
+Configuración muestra la dificultad de cada nivel. El editor externo debe mostrarla en vivo, con el detalle de cada
+factor, y avisar si el tiempo no alcanza o va muy justo (más del 90 % del límite).
 
 El paquete incluido no se edita ni se borra; se puede desactivar y exportar como `.niveles.zip` (al importarlo, sus
 niveles pasan a ser propios y editables).
@@ -112,7 +110,7 @@ niveles pasan a ser propios y editables).
   Un nivel puede estar en varios grupos.
 - **Exportar** un grupo genera `<nombre>.niveles.zip`: `grupo.json` (`{tipo:'paquete-niveles', version:1, nombre, niveles:[{carpeta, nombre}]}`)
   y cada nivel en `niveles/NN-nombre/` con su `level.json`, `assets.json` y `assets/` (como el .zip de un nivel suelto).
-- **Importar** (en Configuración o en el editor) reconoce el paquete y lo añade como grupo nuevo con todos sus niveles.
+- **Importar** (en Configuración) reconoce el paquete y lo añade como grupo nuevo con todos sus niveles.
 - Se guardan en IndexedDB (`meta 'levelGroups'` = `{groups:[{id, name, levels, created, off}], builtinOff}`).
 
 ## Estado
@@ -126,7 +124,7 @@ Todas las fases están hechas:
 4. Enemigos configurables (vagabundo, perseguidor, bombardero)
 5. Caras desde foto o cámara (quitar fondo con MediaPipe + encuadre)
 6. AR: WebXR sobre superficies (solo Android compatible)
-7. Editor de niveles
+7. Editor de niveles (retirado del juego: pasa a ser una aplicación aparte)
 8. Nivel de prueba diseñado a mano y pulido: presentación con el objetivo, récords por nivel, resumen al acabar, sonido sí/no y pantalla «Cómo jugar» (el nivel de prueba se retiró después: lo sustituye el paquete «Temporada 1»)
 
 ## Mejoras
@@ -190,7 +188,7 @@ Tocar a un enemigo es morir, pero solo cuenta su cuerpo: sus centros tienen que 
   +1 alcance, velocidad, escudo, patada o vida extra).
 - **Reloj de arena**: si quedan **30 s o menos**, en cada oleada una de sus bombas se convierte en un reloj de arena
   que da **60 s más**. Al bajar de 30 s acorta la espera y lanza aunque el jugador esté lejos, para que dé tiempo a
-  cogerlo. Es un objeto especial (`SPECIAL_ITEMS`): solo aparece así, no está en el editor y los niveles no lo admiten.
+  cogerlo. Es un objeto especial (`SPECIAL_ITEMS`): solo aparece así, no se pone en los niveles y estos no lo admiten.
   Las bombas de fogueo y la del reloj no explotan nunca, ni aunque les llegue una llama.
 - Conoce todas las bombas (las suyas, también las que van por el aire, y las del jugador) y se aparta de sus
   explosiones con sus 4 casillas: sus propias bombas sí le harían daño, pero no se mete en ellas.
@@ -202,7 +200,7 @@ Tocar a un enemigo es morir, pero solo cuenta su cuerpo: sus centros tienen que 
 - Cara en **tarjeta** (sobre los hombros) o **recortada** (sin marco, con borde de pegatina, grande y delante del cuerpo).
 - Trajes del jugador: básico, superhéroe (capa y emblema) y locutor (micrófono y chapa FM).
 - Enemigos y objetos con guiños a Frikimalismo FM: Opinólogo (antena encima de la cara), Spoiler (cuernos encima de la cara) y Troll (mochila bomba); MX Dollars (al cogerlos sale un aviso fugaz «MX Dollars» en grande).
-- Cada nivel puede fijar los suyos desde el editor (Aspecto y Reglas); lo que no fije sale del paquete de caras en uso.
+- Cada nivel puede fijar los suyos (`skins` y `rules` del nivel); lo que no fije sale del paquete de caras en uso.
 
 ## Caras y paquetes (`caras.html`)
 
@@ -222,20 +220,21 @@ Tocar a un enemigo es morir, pero solo cuenta su cuerpo: sus centros tienen que 
     cuadradas, unos 432 × 432 px y con fondo transparente. Más de 1024 px se reducen. Hasta 200 por .zip.
 - Se guarda en IndexedDB (`meta 'facePacks'`). La primera vez, el reparto anterior y todas las caras pasan a «Mi paquete».
 
-## Editor
+## Ordenador y móvil
 
-- **Solo en ordenador.** Se considera ordenador el dispositivo cuyo puntero principal es un ratón o un panel táctil
-  (`(hover: hover) and (pointer: fine)`). En móviles y tabletas no salen el botón Editor, «Editar este nivel» ni el lápiz
-  de los niveles, y si se abre `editor.html` solo aparece un aviso con «Volver al juego». A la vez, en ordenador el juego
-  no muestra el joystick ni el botón de bomba (se juega con el teclado) y la ayuda solo explica los controles de cada versión.
-- **Pintar**: terreno (suelo, muro, bloque), jugador, enemigos, objetos y salida. Clic derecho o la goma borran.
-  Lo que se pone sobre un bloque queda escondido hasta que se rompe.
-- **Mapa**: tamaño (5–41), patrón clásico, bloques al azar, esconder objetos bajo bloques.
-- **Reglas**: objetivo, tiempo, vidas, bombas, alcance, velocidad… y ajustes por tipo de enemigo.
-- **Aspecto** y **Assets**: caras, colores y texturas o modelos `.glb` propios del nivel.
-- Las caras se gestionan en `caras.html` (enlace en Assets). Un PNG exportado desde allí que se suba en Assets se guarda como cara.
-- **Probar** guarda el nivel y lo abre en `juego.html?level=<id>`. Deshacer/rehacer con Ctrl+Z / Ctrl+Y y guardar con Ctrl+S.
-- La vista 3D es `juego.html?preview=1` dentro de un iframe (mismo motor que el juego).
-- Los iconos son SVG propios (sin emojis), definidos en el objeto `ICONS` de la capa de datos.
+- Se considera ordenador el dispositivo cuyo puntero principal es un ratón o un panel táctil
+  (`(hover: hover) and (pointer: fine)`). En ordenador el juego no muestra el joystick ni el botón de bomba (se juega con
+  el teclado) y la ayuda solo explica los controles de cada versión.
+
+## Editor de niveles
+
+El juego ya no trae editor: será una aplicación aparte (fase 5 de [PLAN.md](PLAN.md); especificación en
+`docs/ESPEC-EDITOR.md`). Los niveles propios se meten importando un `.zip`, un `.json` o un `.niveles.zip`.
+El editor que había está en el historial de git (`editor.html`, commit `560a2da`). Para el editor externo el juego ofrece
+un visor 3D: `juego.html?preview=1` en un iframe, que monta los niveles que recibe por `postMessage`.
+
+## Código
+
+- Los iconos son SVG propios (sin emojis), en `js/core/iconos.js`.
 - La capa de datos (formato de nivel, IndexedDB, `.zip`, paquetes de caras) está en `js/core/` y la usan `juego.html` y
-  `caras.html`. `editor.html` lleva todavía su propia copia: se retira en la fase 1 del plan.
+  `caras.html`.

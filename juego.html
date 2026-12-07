@@ -16,7 +16,7 @@
 <title>Frikibomber — Juego</title>
 <script>
   /* Versión para ordenador: ratón o panel táctil como puntero principal (con posibilidad de «hover»).
-     En ella no hay controles táctiles y sí editor de niveles; en móviles y tabletas, al revés. */
+     En ella no hay controles táctiles (se juega con el teclado); en móviles y tabletas, sí. */
   window.IS_DESKTOP = matchMedia('(hover: hover) and (pointer: fine)').matches;
   document.documentElement.classList.add(IS_DESKTOP ? 'desktop' : 'touch');
   /* Pruebas automáticas: ?semilla=N hace repetible todo el azar (Math.random con semilla) */
@@ -68,7 +68,7 @@
     background:radial-gradient(circle at 35% 30%,#ff7b7b,#c1121f);box-shadow:0 7px 0 #7a0c14,0 10px 20px rgba(0,0,0,.4)}
   #bombBtn.on{transform:translateY(5px);box-shadow:0 2px 0 #7a0c14}
   body.in-menu .hud,body.in-menu .topbtns,body.in-menu #joy,body.in-menu #bombBtn{display:none}
-  /* Ordenador: sin joystick ni botón de bomba (teclado). Móvil y tableta: sin editor de niveles */
+  /* Ordenador: sin joystick ni botón de bomba (teclado). Móvil y tableta: sin las explicaciones del teclado */
   html.desktop #joy,html.desktop #bombBtn,html.desktop .touchOnly{display:none!important}
   html.touch .desktopOnly{display:none!important}
 
@@ -149,8 +149,6 @@
   .groupLevels{background:rgba(0,0,0,.18);border-radius:12px;padding:6px 10px;margin:-2px 0 8px}
   .groupLevels label{display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer}
   .groupLevels input{width:20px;height:20px;accent-color:var(--accent)}
-  .row2{display:flex;gap:8px}
-  .row2 .btn{flex:1;margin:4px 0}
   .btn:disabled{opacity:.4;cursor:default}
   /* Configuración > Fondo */
   .bgGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
@@ -166,7 +164,7 @@
   .bgColor label{flex:1;display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer;background:var(--row);border-radius:12px;padding:6px 10px}
   .bgColor input{width:44px;height:32px;border:0;padding:0;background:none;cursor:pointer}
   .bgColor .btn{width:auto;margin:0;padding:10px 14px;font-size:14px}
-  /* Vista previa embebida en el editor (juego.html?preview=1) */
+  /* Visor para un editor de niveles externo (juego.html?preview=1 en un iframe; ver docs/ESPEC-EDITOR.md) */
   body.preview .hud,body.preview .topbtns,body.preview #joy,body.preview #bombBtn,body.preview .overlay,body.preview #toast,body.preview #mxBanner{display:none!important}
   body.preview #c{cursor:grab}
   /* Cabecera del menú: bomba con el logo de Frikimalismo FM y título en relieve */
@@ -379,10 +377,7 @@
     <a class="btn sec" href="caras.html" style="text-decoration:none"><i data-ic="smile"></i> Caras y paquetes</a>
     <h2>Niveles</h2>
     <div class="list" id="levelList"></div>
-    <div class="row2">
-      <button class="btn sec" id="btnImport"><i data-ic="folder"></i> Importar</button>
-      <a class="btn sec desktopOnly" href="editor.html" style="text-decoration:none"><i data-ic="tools"></i> Editor</a>
-    </div>
+    <button class="btn sec" id="btnImport"><i data-ic="folder"></i> Importar</button>
     <p class="hint">Importar admite un nivel (.zip o .json) o un paquete de niveles (.niveles.zip), que se añade como grupo.</p>
     <h2>Paquetes de niveles</h2>
     <p class="hint">Los paquetes desactivados no salen en el carrusel del menú.</p>
@@ -424,7 +419,6 @@
     <div class="goal" id="pauseGoal"></div>
     <button class="btn" id="btnResume">Continuar</button>
     <button class="btn sec" id="btnRestart">Reiniciar nivel</button>
-    <button class="btn sec desktopOnly" id="btnEditCur"><i data-ic="pencil"></i> Editar este nivel</button>
     <button class="btn sec" id="btnFull2"></button>
     <button class="btn sec" id="btnMenu">Menú principal</button>
   </div>
@@ -515,7 +509,6 @@ function imageTexture(img, repeatX = 1, repeatY = 1) {
 
 const builtinLevel = id => { const L = BUILTIN_PACK.levels.find(x => x.id === id); return L ? normalizeLevel(L) : null; };
 const getAnyLevel = async id => builtinLevel(id) || await Store.getLevel(id);
-const isBuiltin = id => String(id).startsWith('builtin-');
 
 
 /* =====================================================================
@@ -871,7 +864,7 @@ function randomizeUpgrades(L) {
 
 async function startLevel(raw, opts = {}) {
   const base = normalizeLevel(raw);
-  const preview = !!opts.preview; // vista previa del editor: sin lógica de juego, lo oculto se ve en fantasma
+  const preview = !!opts.preview; // visor (editor externo): sin lógica de juego, lo oculto se ve en fantasma
   currentLevel = base;
   // Caras y colores del paquete en uso (caras.html); lo que fije el propio nivel tiene prioridad
   const prof = await loadProfile();
@@ -2985,7 +2978,6 @@ function togglePause() {
   if (G.state === 'playing' || G.state === 'intro') {
     G.pausedFrom = G.state; G.state = 'paused';
     $('#pauseGoal').innerHTML = `${ic('target')} ${GOAL_TEXT[G.rules.victory]}` + (G.randomized ? ' · mejoras aleatorias' : '');
-    $('#btnEditCur').classList.toggle('hidden', isBuiltin(G.L.id));
     setScreen('pause');
   } else if (G.state === 'paused') { G.state = G.pausedFrom || 'playing'; setScreen(null); }
 }
@@ -3293,7 +3285,6 @@ async function refreshLevelList() {
       + (records[L.id] ? ` · ${ic('trophy')} ${records[L.id].score}` : '');
     name.appendChild(sub);
     row.appendChild(name);
-    rowButton(row, 'pencil', 'Editar', () => { location.href = 'editor.html?level=' + encodeURIComponent(L.id); }, 'desktopOnly');
     rowButton(row, 'download', 'Exportar .zip', async () => { try { await exportLevelZip(L); } catch (e) { toast('Error al exportar: ' + e.message); } });
     rowButton(row, 'trash', 'Borrar', async () => {
       if (!confirm(`¿Borrar "${L.name}"? No se puede deshacer.`)) return;
@@ -3303,7 +3294,7 @@ async function refreshLevelList() {
     });
     list.appendChild(row);
   }
-  if (!rows.length) list.innerHTML = `<p class="hint">Aún no tienes niveles propios: ${IS_DESKTOP ? 'créalos con el editor o impórtalos' : 'impórtalos o créalos con el editor en un ordenador'}.</p>`;
+  if (!rows.length) list.innerHTML = `<p class="hint">Aún no tienes niveles propios: impórtalos (.zip, .json o .niveles.zip).</p>`;
 }
 async function refreshGroupList() {
   const list = $('#groupList');
@@ -3369,7 +3360,7 @@ async function refreshGroupList() {
     if (openGroup !== g.id) continue;
     const box = document.createElement('div');
     box.className = 'groupLevels';
-    if (!levels.length) box.innerHTML = `<p class="hint">Aún no tienes niveles propios: ${IS_DESKTOP ? 'créalos con el editor o impórtalos' : 'impórtalos o créalos con el editor en un ordenador'}.</p>`;
+    if (!levels.length) box.innerHTML = `<p class="hint">Aún no tienes niveles propios: impórtalos (.zip, .json o .niveles.zip).</p>`;
     for (const L of [...levels].sort((a, b) => a.name.localeCompare(b.name))) {
       const lab = document.createElement('label');
       const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = g.levels.includes(L.id);
@@ -3419,7 +3410,6 @@ $('#btnResume').onclick = togglePause;
 $('#btnRestart').onclick = () => currentLevel && startLevel(currentLevel);
 $('#btnRetry').onclick = () => currentLevel && startLevel(currentLevel);
 $('#btnMenu').onclick = showMenu;
-$('#btnEditCur').onclick = () => { if (currentLevel) location.href = 'editor.html?level=' + encodeURIComponent(currentLevel.id); };
 function syncSoundButtons() {
   for (const b of ['#btnSound']) $(b).innerHTML = Sfx.muted ? `${ic('mute')} Sonido: no` : `${ic('sound')} Sonido: sí`;
   for (const b of ['#btnRandom']) $(b).innerHTML = `${ic('dice')} Mejoras: ${randomUpgrades() ? 'aleatorias en cada partida' : 'las del nivel'}`;
@@ -3431,7 +3421,7 @@ function syncSoundButtons() {
 
 /* Pantalla completa: los navegadores solo la permiten tras un gesto, así que se pide con cada toque o tecla
    mientras esté activada (por defecto sí). En iPhone no existe para páginas: se usa «Añadir a pantalla de inicio»
-   (manifest.webmanifest con display fullscreen). No se aplica en la vista previa del editor (iframe). */
+   (manifest.webmanifest con display fullscreen). No se aplica en el visor (iframe). */
 const FullScreen = {
   el: document.documentElement,
   embedded: window.top !== window || new URLSearchParams(location.search).has('preview'),
@@ -3658,28 +3648,33 @@ function stepGame(dt, frame) {
   // recortadas se colocan aquí, ya con la cámara en su sitio, para que no queden metidas dentro del cuerpo
   if (G?.player && G.state !== 'playing') [G.player, ...G.enemies].forEach(e => placeCard(e.mesh));
 }
+let loopFrame = 0;
 renderer.setAnimationLoop((time, frame) => {
   const dt = Math.min(0.05, clock.getDelta());
+  // Con el reloj parado (pruebas) basta con dibujar de vez en cuando: FB.avanzar dibuja al terminar.
+  // Así el WebGL por software no se come la CPU entre paso y paso
+  if (MANUAL_CLOCK && loopFrame++ % 15) return;
   // Un error en un fotograma no debe parar el bucle (Three.js no vuelve a programarlo si se lanza)
   try { stepGame(MANUAL_CLOCK ? 0 : dt, frame); }
   catch (e) { lastLoopError = e; if (loopErrors++ < 5) console.error('Error en el bucle del juego:', e); }
   renderer.render(scene, camera);
 });
 
-/* Arranque: ?level=<id> abre directamente un nivel guardado (lo usará el editor) */
+/* Arranque: ?level=<id> abre directamente un nivel (incluido o guardado) */
 (async () => {
   Background.init().catch(() => {});
   await Promise.all([iconsReady, modelsReady]);
   $('#loading').remove();
   const params = new URLSearchParams(location.search);
-  if (params.has('preview')) return startPreview();
+  if (params.has('preview')) { startPreview(); window.FB.listo = true; return; }
   const id = params.get('level');
   if (id) await playLevelById(id);
   else await showMenu();
   window.FB.listo = true; // las pruebas automáticas esperan a esto
 })();
 
-/* Vista previa para el editor: recibe el nivel por postMessage (mismo origen) y lo monta sin lógica de juego */
+/* Visor para un editor de niveles externo: recibe el nivel por postMessage (mismo origen) y lo monta sin lógica de juego.
+   Protocolo en docs/ESPEC-EDITOR.md */
 function startPreview() {
   document.body.classList.add('preview');
   document.body.classList.remove('in-menu');

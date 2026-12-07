@@ -21,8 +21,8 @@ export async function abrirJuego(page, consulta = '') {
 
 // Empieza un nivel (objeto JSON) y salta la presentación
 export async function jugar(page, nivel) {
-  await page.evaluate(L => FB.jugar(L), nivel);
-  await expect.poll(() => page.evaluate(() => FB.G?.state)).toBe('intro');
+  const s = await page.evaluate(L => FB.jugar(L), nivel);
+  expect(s.estado).toBe('intro');
   return page.evaluate(() => FB.empezar());
 }
 

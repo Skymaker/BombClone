@@ -3,7 +3,7 @@
 Todos los modelos 3D del juego están en esta carpeta, en formato `.glb`.
 Se pueden abrir y retocar en Blender (*Archivo → Importar → glTF 2.0*) y volver a guardar con
 *Archivo → Exportar → glTF 2.0*, formato **glTF Binary (.glb)** y el mismo nombre de archivo.
-El juego (y la vista 3D del editor) los carga al arrancar.
+El juego los carga al arrancar.
 
 | Archivo          | Qué es                                                        |
 |------------------|---------------------------------------------------------------|
@@ -68,9 +68,9 @@ El juego (y la vista 3D del editor) los carga al arrancar.
   se vea completa en cada cara. Si se rehace en Blender, hay que conservar las dos UV.
 - `muro_marmol.glb` es el mismo cubo con mármol blanco de vetas grises: +X pulida (vetas más suaves),
   −X vetas más gruesas, +Y grieta fina, −Y marcas de cincel, +Z desconchón, −Z mancha de óxido.
-- Cada nivel usa una sola textura de muro, la que elige el editor en «Textura del muro» (`skins.blocks.wallStyle`):
+- Cada nivel usa una sola textura de muro, la que fija el nivel en `skins.blocks.wallStyle`:
   basalto (por defecto, `muro.glb`) o mármol (`muro_marmol.glb`). Una imagen propia de muro sustituye a la textura.
-  Para añadir otra piedra: su generador en juego.html, una entrada en `WALL_STYLES` y en `WALL_STYLE_OPTS` del editor.
+  Para añadir otra piedra: su generador en juego.html y una entrada en `WALL_STYLES`.
 - El juego apoya cada muro sobre una de sus seis caras y lo gira 0/90/180/270° al azar (siempre igual para la
   misma casilla del mismo nivel), girándolo alrededor del centro del modelo: conviene que siga siendo un cubo.
   Dos muros vecinos no enseñan la misma cara hacia el mismo lado (arriba ni en los costados).
@@ -83,7 +83,7 @@ El juego (y la vista 3D del editor) los carga al arrancar.
 - ZPM de pie, con la base a ras de suelo. El juego lo escala a 0,62 de alto, lo hace flotar y girar, le pone un halo
   ámbar y hace latir el brillo (la luz propia, *emisión*, de todos sus materiales).
 - Materiales `ambar`, `verde`, `rojo`, `centro` (con brillo propio) y `plomo` (las líneas oscuras de la vidriera).
-- Sin texturas ni normales, como la salida. Un nivel puede cambiarla por una imagen o un `.glb` propio desde el editor.
+- Sin texturas ni normales, como la salida. Un nivel puede cambiarla por una imagen o un `.glb` propio (`skins.items.key`).
 
 ### salida.glb
 - De pie, mirando a +Z, con el centro del anillo a media altura (mide 1 casilla de ancho). El juego la hace girar despacio.
@@ -97,4 +97,4 @@ El juego (y la vista 3D del editor) los carga al arrancar.
 
 El suelo y la base (dependen del tamaño de cada nivel), las caras, la burbuja del escudo, el remolino de la salida
 y las partículas se generan con código en `juego.html`.
-Los objetos y la salida de un nivel concreto se pueden cambiar además desde el editor (Aspecto → modelo `.glb`).
+Los objetos y la salida de un nivel concreto se pueden cambiar además en el propio nivel (`skins`: imagen o modelo `.glb`).
