@@ -1,0 +1,38 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Pruebas unitarias (js/core)
+        run: npm test
+      - name: Caché de Three.js, JSZip y fuentes (las pruebas las guardan en tests/.cache-red)
+        uses: actions/cache@v4
+        with:
+          path: tests/.cache-red
+          key: cache-red-${{ hashFiles('juego.html', 'caras.html', 'js/**/*.js') }}
+          restore-keys: cache-red-
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas en navegador (sin capturas de referencia, que dependen del sistema)
+        run: npx playwright test --grep-invert @captura
+      - name: Informe de Playwright
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

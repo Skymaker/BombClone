@@ -8,3 +8,9 @@ desktop.ini
 
 # Ejemplos y pruebas locales (no se suben a GitHub)
 ejemplos/
+
+# Pruebas
+node_modules/
+test-results/
+playwright-report/
+tests/.cache-red/

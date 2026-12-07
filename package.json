@@ -1,0 +1,20 @@
+{
+  "name": "bombclone",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Juego tipo Bomberman en 3D. Las dependencias son solo para las pruebas: el juego se publica tal cual, sin compilar.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "playwright test --grep-invert @captura",
+    "test:capturas": "playwright test --grep @captura",
+    "test:capturas:actualizar": "playwright test --grep @captura --update-snapshots",
+    "test:all": "npm test && playwright test",
+    "serve": "node tests/servidor.mjs 8765"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "fake-indexeddb": "^6.2.9",
+    "jszip": "^3.10.2"
+  }
+}
