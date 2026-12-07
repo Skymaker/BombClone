@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "prueba-enemigo",
+  "name": "Nivel con enemigo",
+  "tiles": [
+    "#######",
+    "#.....#",
+    "#.###.#",
+    "#.....#",
+    "#######"
+  ],
+  "player": { "x": 1, "y": 1 },
+  "enemies": [{ "type": "wander", "x": 5, "y": 3 }],
+  "items": [],
+  "exit": null,
+  "rules": { "timeLimit": 120, "lives": 3, "victory": "enemies" },
+  "skins": {}
+}

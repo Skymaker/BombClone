@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "prueba-basico",
+  "name": "Nivel de prueba",
+  "tiles": [
+    "#########",
+    "#...B...#",
+    "#.#.#.#.#",
+    "#.......#",
+    "#########"
+  ],
+  "player": { "x": 1, "y": 1 },
+  "enemies": [],
+  "items": [{ "type": "fire", "x": 4, "y": 1 }, { "type": "coin", "x": 5, "y": 3 }],
+  "exit": { "x": 7, "y": 3 },
+  "rules": { "timeLimit": 120, "lives": 2, "victory": "exit" },
+  "skins": {}
+}

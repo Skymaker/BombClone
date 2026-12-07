@@ -19,6 +19,14 @@
      En ella no hay controles táctiles y sí editor de niveles; en móviles y tabletas, al revés. */
   window.IS_DESKTOP = matchMedia('(hover: hover) and (pointer: fine)').matches;
   document.documentElement.classList.add(IS_DESKTOP ? 'desktop' : 'touch');
+  /* Pruebas automáticas: ?semilla=N hace repetible todo el azar (Math.random con semilla) */
+  (() => {
+    const s = new URLSearchParams(location.search).get('semilla');
+    if (s === null) return;
+    let a = (parseInt(s, 10) || 0) >>> 0;
+    window.reiniciarSemilla = n => { a = (n | 0) >>> 0; };
+    Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  })();
 </script>
 <style>
   :root{--accent:#ffb703;--panel:rgba(20,24,46,.82);--card:#262d52;--row:#323a68}
@@ -455,431 +463,27 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { uid, esc, slug, EXT, collectAssetIds } from './js/core/util.js';
+import { LEVEL_VERSION, DEFAULT_RULES, ITEM_TYPES, SPECIAL_ITEMS, itemType, ENEMY_TYPES, PLAYER_COLOR, FACE_STYLES, COSTUMES,
+         FACE_STYLE_ICON, COSTUME_ICON, DEFAULT_COSTUME, enemyConfig, VICTORY_MODES, GOAL_TEXT } from './js/core/catalogo.js';
+import { normalizeLevel } from './js/core/nivel.js';
+import { ICONS, ic } from './js/core/iconos.js';
+import { Store, emptyCast, loadPacks, savePacks, activePack, loadProfile, loadGroups, saveGroups, uniqueGroupName } from './js/core/almacen.js';
+import { loadJSZip, addLevelToZip, readLevelFromZip, levelZip, groupZip, importLevelsFile, importLevelFile } from './js/core/zip.js';
+import { DIFFICULTY_WEIGHTS, DIFFICULTY_NAMES, estimateLevelTime, levelDifficulty } from './js/core/dificultad.js';
+import { BUILTIN_PACK } from './js/contenido/temporada1.js';
+import { downloadBlob, blobToImage, loadAssetImage } from './js/web/navegador.js';
+import { hydrateIcons, iconsReady, iconImg } from './js/web/iconos.js';
+import { roundRect, smoothUpscale, drawFaceCard, drawCutout } from './js/web/caras-dibujo.js';
 
 const $ = s => document.querySelector(s);
-const uid = (p = 'id') => p + '_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
 /* =====================================================================
-   1. CAPA DE DATOS (compartida con editor.html)
+   1. CAPA DE DATOS: en js/core/ (formato de nivel, IndexedDB, .zip, dificultad) y js/web/
    ===================================================================== */
+const exportLevelZip = async L => { const { blob, name } = await levelZip(L); downloadBlob(blob, name); };
+const exportGroupZip = async (group, getLevel) => { const { blob, name } = await groupZip(group, getLevel); downloadBlob(blob, name); };
 
-/* ---------- Formato de nivel ----------
-  {
-    version: 1, id, name,
-    tiles: ["###...", ...]        // '#' muro fijo · 'B' bloque destructible · '.' suelo
-    player: {x, y},               // casilla de inicio
-    enemies: [{type, x, y}],      // tipos: 'wander' | 'chaser' | 'bomber'   (fase 4)
-    items:   [{type, x, y}],      // si cae sobre 'B' queda oculto           (fase 3)
-    exit:    {x, y} | null,       //                                          (fase 3)
-    rules:   {timeLimit, lives, bombTimer, flameTime, startBombs, startRange, startSpeed, victory},
-    skins: {                      // referencias a assets: cadenas "asset_xxx"
-      player:  {face, color, faceStyle, costume},
-      enemies: {wander:{face,color,faceStyle,speed,hp}, ...},
-      items:   {bomb:asset, ...},
-      blocks:  {wall, wallStyle, crate, floor}   // wallStyle: textura de muro ('basalto' si no hay, 'marmol')
-    }
-  }
-*/
-const LEVEL_VERSION = 1;
-const DEFAULT_RULES = {
-  timeLimit: 180, lives: 3, bombTimer: 2.5, flameTime: 0.6,
-  startBombs: 1, startRange: 2, startSpeed: 3.4, victory: 'enemies-key-exit',
-  maxBombs: 8, maxRange: 10, maxSpeed: 6.5, shieldTime: 10, itemsBurn: true, loseUpgrades: true,
-};
-
-/* Catálogo de items. 'burns': la llama lo destruye si está al descubierto */
-const ITEM_TYPES = {
-  coin:   { name: 'MX Dollar',         icon: 'cash', color: '#8ac926', points: 100, burns: false },
-  bomb:   { name: '+1 bomba',          icon: 'bomb', color: '#3a86ff', points: 50,  burns: true },
-  fire:   { name: '+1 alcance',        icon: 'fire', color: '#ff6b35', points: 50,  burns: true },
-  speed:  { name: 'Velocidad',         icon: 'shoe', color: '#06d6a0', points: 50,  burns: true },
-  kick:   { name: 'Patada',            icon: 'boot', color: '#9b5de5', points: 50,  burns: true },
-  pass:   { name: 'Atravesar bloques', icon: 'ghost', color: '#8d99ae', points: 50,  burns: true },
-  shield: { name: 'Escudo',            icon: 'shield', color: '#00b4d8', points: 50,  burns: true },
-  life:   { name: 'Vida extra',        icon: 'heart', color: '#ef476f', points: 100, burns: false },
-  key:    { name: 'Llave',             icon: 'key', color: '#ffbe0b', points: 200, burns: false },
-};
-/* Objetos especiales: no se ponen en el editor ni se aceptan en los niveles; solo aparecen durante la partida.
-   hourglass: el reloj de arena que suelta Maximus Influencer cuando quedan 30 s o menos (+60 s) */
-const SPECIAL_ITEMS = {
-  hourglass: { name: 'Reloj de arena', icon: 'hourglass', color: '#f4a261', points: 100, burns: false, seconds: 60 },
-};
-const itemType = t => ITEM_TYPES[t] || SPECIAL_ITEMS[t];
-/* Catálogo de enemigos. Cada nivel puede sobrescribir por tipo: skins.enemies[tipo] = {face, color, speed, hp, points} */
-const ENEMY_TYPES = {
-  wander: { name: 'Opinólogo', icon: 'speech', desc: 'Deambula opinando sin saber',                   color: '#e76f51', speed: 1.9, hp: 1, points: 100 },
-  chaser: { name: 'Spoiler',   icon: 'clapper', desc: 'Te persigue para contarte el final (y esquiva las bombas)', color: '#d61f8c', speed: 2.3, hp: 1, points: 200 },
-  bomber: { name: 'Troll',     icon: 'troll', desc: 'Suelta bombas cuando te tiene a tiro',          color: '#2a9d8f', speed: 2.1, hp: 2, points: 300 },
-  // Jefe final: ocupa 2×2 casillas (x, y = la de arriba a la izquierda). Su velocidad por defecto es la mitad de la
-  // velocidad inicial del jugador (se calcula al empezar; 1,7 con las reglas por defecto)
-  boss:   { name: 'Maximus Influencer', icon: 'mic', desc: 'Jefe final: ocupa 2×2, aguanta 20 bombazos y lanza oleadas de 4 bombas', color: '#7b2cbf', speed: 1.7, hp: 20, points: 2000, size: 2 },
-};
-const PLAYER_COLOR = '#ffb703';
-/* Estilo de la cara: 'card' = tarjeta enmarcada sobre los hombros · 'cutout' = recortada, grande y delante del cuerpo
-   Trajes del jugador: 'basic' · 'hero' (capa y emblema) · 'radio' (micrófono y chapa FM) */
-const FACE_STYLES = { card: 'Tarjeta', cutout: 'Recortada' };
-const COSTUMES = { basic: 'Básico', hero: 'Superhéroe', radio: 'Locutor' };
-const FACE_STYLE_ICON = { card: 'cards', cutout: 'scissors' };
-const COSTUME_ICON = { basic: 'person', hero: 'hero', radio: 'mic' };
-const DEFAULT_COSTUME = 'hero';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/* ---------- Iconos SVG (sustituyen a los emojis; también se dibujan en texturas y en el mapa del editor) ----------
-   ic('nombre') → <svg> para meter en el HTML · <i data-ic="nombre"></i> en el HTML estático (hydrateIcons)
-   iconImg('nombre') → <img> ya cargada (tras iconsReady) para dibujar en un canvas */
-const ICON_O = '#1d1d2e';
-const ICON_S = `stroke="${ICON_O}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"`;
-const ICON_M = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
-const ICON_TXT = (t, y, size, fill = '#fff') =>
-  `<text x="12" y="${y}" font-size="${size}" font-weight="900" text-anchor="middle" fill="${fill}" font-family="system-ui,Segoe UI,Roboto,sans-serif">${t}</text>`;
-const ICONS = {
-  bomb: `<circle cx="10.5" cy="14" r="7" fill="#2b2d42" ${ICON_S}/><circle cx="8" cy="11.5" r="1.8" fill="#fff" opacity=".45"/><rect x="13" y="5.6" width="4" height="3.4" rx="1" transform="rotate(40 15 7.3)" fill="#5c677d" ${ICON_S}/><path d="M16.8 5.2c1-1.9 3-2.4 4-1.4" fill="none" stroke="#c9a66b" stroke-width="1.6" stroke-linecap="round"/><circle cx="20.8" cy="3.6" r="1.7" fill="#ffd166"/>`,
-  fire: `<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#ff6b35" ${ICON_S}/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 3-5z" fill="#ffd166"/>`,
-  heart: `<path d="M12 20.5S3 15 3 8.8A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 9 2.2C21 15 12 20.5 12 20.5z" fill="#ef476f" ${ICON_S}/><path d="M6.8 8.8a2.2 2.2 0 0 1 2-2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/>`,
-  hourglass: `<path d="M6 3h12M6 21h12" fill="none" ${ICON_S}/><path d="M7.5 3.5c0 4.5 4.5 5.5 4.5 8.5s-4.5 4-4.5 8.5h9c0-4.5-4.5-5.5-4.5-8.5s4.5-4 4.5-8.5z" fill="#cfe8ff" ${ICON_S}/><path d="M9.6 7.5h4.8L12 11zM8.6 20.2c.6-2.4 2.6-3.6 3.4-4.2.8.6 2.8 1.8 3.4 4.2z" fill="#f4a261"/>`,
-  clock: `<circle cx="12" cy="13" r="8" fill="#fff" ${ICON_S}/><path d="M12 9v4.2l3 1.8" fill="none" ${ICON_S}/><path d="M9.5 2.8h5M12 2.8V5" fill="none" ${ICON_S}/>`,
-  star: `<path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd166" ${ICON_S}/>`,
-  monster: `<path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.3-1.8-2.4 1.8-2.3-1.8-2.3 1.8-2.4-1.8z" fill="#9d4edd" ${ICON_S}/><circle cx="9.3" cy="11" r="2" fill="#fff"/><circle cx="14.7" cy="11" r="2" fill="#fff"/><circle cx="9.8" cy="11.4" r=".9" fill="${ICON_O}"/><circle cx="15.2" cy="11.4" r=".9" fill="${ICON_O}"/>`,
-  key: `<path d="M11 10.5h10v3h-2V16h-2.6v-2.5H11z" fill="#ffbe0b" ${ICON_S}/><circle cx="7.5" cy="12" r="4.6" fill="#ffbe0b" ${ICON_S}/><circle cx="7.5" cy="12" r="1.6" fill="#fff8e1" ${ICON_S}/>`,
-  goggles: `<path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-4l-2-2.5h-2L9 17H5a2 2 0 0 1-2-2z" fill="#6c7ae0" ${ICON_S}/><circle cx="8" cy="11.6" r="2.3" fill="#4cc9f0" ${ICON_S}/><circle cx="16" cy="11.6" r="2.3" fill="#4cc9f0" ${ICON_S}/>`,
-  video: `<rect x="2.5" y="7" width="13" height="10" rx="2" fill="#3a86ff" ${ICON_S}/><path d="M15.5 11l6-3.5v9l-6-3.5z" fill="#3a86ff" ${ICON_S}/><circle cx="6.5" cy="10.5" r="1.3" fill="#fff"/>`,
-  pause: `<rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/>`,
-  play: `<path d="M7.5 4.5v15l12-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`,
-  plus: `<path d="M12 5v14M5 12h14" ${ICON_M} stroke-width="3"/>`,
-  minus: `<path d="M5 12h14" ${ICON_M} stroke-width="3"/>`,
-  close: `<path d="M6 6l12 12M18 6L6 18" ${ICON_M} stroke-width="3"/>`,
-  rotate: `<path d="M19.2 12a7.2 7.2 0 1 1-2.2-5.2" ${ICON_M}/><path d="M18.5 2.8v4.6h-4.6" ${ICON_M}/>`,
-  undo: `<path d="M9 14L4 9l5-5" ${ICON_M}/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" ${ICON_M}/>`,
-  redo: `<g transform="matrix(-1 0 0 1 24 0)"><path d="M9 14L4 9l5-5" ${ICON_M}/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" ${ICON_M}/></g>`,
-  pin: `<path d="M12 22s-7-7.5-7-12.5a7 7 0 0 1 14 0C19 14.5 12 22 12 22z" fill="#ef476f" ${ICON_S}/><circle cx="12" cy="9.5" r="2.6" fill="#fff"/>`,
-  help: `<circle cx="12" cy="12" r="9.5" fill="#3a86ff" ${ICON_S}/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2.9-1.2 1.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="#fff"/>`,
-  smile: `<circle cx="12" cy="12" r="9.5" fill="#ffd166" ${ICON_S}/><circle cx="8.8" cy="10" r="1.3" fill="${ICON_O}"/><circle cx="15.2" cy="10" r="1.3" fill="${ICON_O}"/><path d="M8 14a4.6 4.6 0 0 0 8 0" fill="none" ${ICON_S}/>`,
-  tools: `<path d="M14.6 2.8a5 5 0 0 0-4.7 6.9L3.6 16a2 2 0 0 0 2.8 2.8l6.3-6.3a5 5 0 0 0 6.9-4.7l-3 3-2.8-.9-.9-2.8z" fill="#8d99ae" ${ICON_S}/>`,
-  folder: `<path d="M2.5 6.5a2 2 0 0 1 2-2h5l2 2.5h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z" fill="#ffd166" ${ICON_S}/><path d="M2.5 10.5h19" fill="none" ${ICON_S}/>`,
-  download: `<path d="M12 3v11M7 9.5l5 5 5-5" ${ICON_M}/><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" ${ICON_M}/>`,
-  upload: `<path d="M12 15V4M7 8.5l5-5 5 5" ${ICON_M}/><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" ${ICON_M}/>`,
-  trash: `<path d="M5 7h14l-1.2 13a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" fill="#ef476f" ${ICON_S}/><path d="M3.5 7h17M9 7V4.5h6V7" fill="none" ${ICON_S}/><path d="M10 11v6M14 11v6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`,
-  pencil: `<path d="M4 20l1-5L15.5 4.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19z" fill="#ffd166" ${ICON_S}/><path d="M4 20l1-5 4 4z" fill="#f4a259" ${ICON_S}/><path d="M13.5 6.5l4 4" fill="none" ${ICON_S}/>`,
-  sound: `<path d="M3.5 9.5h4l5-4v13l-5-4h-4z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6M18.6 6.4a7.6 7.6 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
-  mute: `<path d="M3.5 9.5h4l5-4v13l-5-4h-4z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
-  crate: `<rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="#f4a259" ${ICON_S}/><rect x="6.8" y="6.8" width="10.4" height="10.4" fill="none" stroke="#b85c25" stroke-width="1.8"/><path d="M6.8 6.8l10.4 10.4" stroke="#b85c25" stroke-width="2"/>`,
-  wall: `<rect x="2.5" y="4" width="19" height="16" rx="2" fill="#6c7ae0" ${ICON_S}/><path d="M2.5 9.5h19M2.5 14.5h19M9 4v5.5M15 9.5v5M9 14.5V20" stroke="#4d58b8" stroke-width="1.5"/>`,
-  boom: `<path d="M12 1.5l2.2 5.2 5.3-2.4-1.9 5.4 5 2.3-5.2 2 2 5.4-5.3-2.2L12 22.5l-2.1-5.3-5.3 2.2 2-5.4-5.2-2 5-2.3-1.9-5.4 5.3 2.4z" fill="#ff6b35" ${ICON_S}/><circle cx="12" cy="12" r="4" fill="#ffd166"/>`,
-  trophy: `<path d="M7 5H4a3 3 0 0 0 3.2 4.5M17 5h3a3 3 0 0 1-3.2 4.5" fill="none" ${ICON_S}/><path d="M7 3.5h10v5a5 5 0 0 1-10 0z" fill="#ffd166" ${ICON_S}/><path d="M12 13.5V17" ${ICON_S}/><path d="M8 20.5h8l-1-3.5H9z" fill="#ffd166" ${ICON_S}/>`,
-  target: `<circle cx="12" cy="12" r="9.5" fill="#ef476f" ${ICON_S}/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="2.8" fill="#ef476f"/>`,
-  check: `<circle cx="12" cy="12" r="9.5" fill="#06d6a0" ${ICON_S}/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
-  warn: `<path d="M12 3L22 20H2z" fill="#ffd166" ${ICON_S}/><path d="M12 9.5v5" stroke="${ICON_O}" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.2" fill="${ICON_O}"/>`,
-  stop: `<path d="M8 2.5h8L21.5 8v8L16 21.5H8L2.5 16V8z" fill="#e63946" ${ICON_S}/><path d="M7.5 12h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`,
-  phone: `<rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="#3a4478" ${ICON_S}/><rect x="8" y="5" width="8" height="12.5" rx="1" fill="#4cc9f0"/><circle cx="12" cy="19.5" r=".9" fill="#fff"/>`,
-  image: `<rect x="2.5" y="4" width="19" height="16" rx="2.5" fill="#4cc9f0" ${ICON_S}/><path d="M3 17.5l5.5-6 4.5 4.5 3-3 5 5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#06d6a0"/><circle cx="16.5" cy="8.5" r="2" fill="#ffd166"/>`,
-  printer: `<rect x="6.5" y="2.5" width="11" height="6" fill="#fff" ${ICON_S}/><rect x="2.5" y="8" width="19" height="9" rx="2" fill="#8d99ae" ${ICON_S}/><rect x="6.5" y="14" width="11" height="7.5" fill="#fff" ${ICON_S}/>`,
-  fullscreen: `<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" ${ICON_M}/>`,
-  camera: `<path d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#3a4478" ${ICON_S}/><circle cx="12" cy="13" r="4" fill="#4cc9f0" ${ICON_S}/><circle cx="17.8" cy="9" r=".9" fill="#ffd166"/>`,
-  cash: `<rect x="2" y="6" width="20" height="12" rx="2" fill="#8ac926" ${ICON_S}/><circle cx="12" cy="12" r="3.8" fill="#d9f99d" ${ICON_S}/>${ICON_TXT('$', 14.8, 7.5, ICON_O)}<circle cx="5.5" cy="12" r="1" fill="#d9f99d"/><circle cx="18.5" cy="12" r="1" fill="#d9f99d"/>`,
-  disc: `<circle cx="12" cy="12" r="9.5" fill="#ffd166" ${ICON_S}/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#e09f3e" stroke-width="1.2"/><circle cx="12" cy="12" r="2.4" fill="#fff" ${ICON_S}/><path d="M6.4 8.2a7 7 0 0 1 3-2.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/>`,
-  shoe: `<path d="M2.5 17c0-3.5 1-7.5 2.5-9.5l3 1.4 1-2 2.4 1.4c2 3.1 4 4.2 8 4.7a2.5 2.5 0 0 1 2.1 2.5V17z" fill="#06d6a0" ${ICON_S}/><path d="M2.5 17h19v1.8a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1z" fill="#fff" ${ICON_S}/><path d="M12.5 10.5l1.5-1.5M14.5 12l1.5-1.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`,
-  boot: `<path d="M7 2.8h7v8.6l5.4 2.2a3 3 0 0 1 2 2.8V19H7z" fill="#9b5de5" ${ICON_S}/><path d="M7 19h14.4v1.8H7z" fill="${ICON_O}"/><path d="M1.8 11.5h3M1.2 15h3.6" stroke="#9b5de5" stroke-width="2" stroke-linecap="round"/>`,
-  ghost: `<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z" fill="#e9ecef" ${ICON_S}/><circle cx="9.5" cy="11" r="1.4" fill="${ICON_O}"/><circle cx="14.5" cy="11" r="1.4" fill="${ICON_O}"/><ellipse cx="12" cy="15" rx="1.4" ry="1.8" fill="${ICON_O}"/>`,
-  shield: `<path d="M12 2.5l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10v-6z" fill="#00b4d8" ${ICON_S}/><path d="M12 5.5v13.3c3-1.3 5-4 5-7.3V7.3z" fill="#fff" opacity=".35"/>`,
-  door: `<path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21z" fill="#a0522d" ${ICON_S}/><rect x="7.5" y="5.5" width="9" height="15.5" fill="#d08c5b" ${ICON_S}/><circle cx="14.5" cy="13" r="1.1" fill="#ffd166"/><path d="M3 21h18" fill="none" ${ICON_S}/>`,
-  lock: `<path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="${ICON_O}" stroke-width="2.2"/><rect x="4.5" y="10.5" width="15" height="11" rx="2" fill="#ffbe0b" ${ICON_S}/><circle cx="12" cy="15.5" r="1.6" fill="${ICON_O}"/><path d="M12 16.5v2" stroke="${ICON_O}" stroke-width="1.6"/>`,
-  cards: `<rect x="4.5" y="3" width="15" height="18" rx="3" fill="#fff" ${ICON_S}/><rect x="7" y="5.5" width="10" height="10" rx="2" fill="#ffd166"/><circle cx="10.3" cy="9.5" r=".9" fill="${ICON_O}"/><circle cx="13.7" cy="9.5" r=".9" fill="${ICON_O}"/><path d="M10 12.3a2.5 2.5 0 0 0 4 0" fill="none" stroke="${ICON_O}" stroke-width="1.2" stroke-linecap="round"/>`,
-  scissors: `<path d="M8.6 15.2L18 3.5M15.4 15.2L6 3.5" stroke="#8d99ae" stroke-width="2.4" stroke-linecap="round"/><circle cx="6.5" cy="17.5" r="3" fill="#ef476f" ${ICON_S}/><circle cx="17.5" cy="17.5" r="3" fill="#ef476f" ${ICON_S}/>`,
-  hero: `<path d="M3 7.5l3-4h12l3 4-9 13.5z" fill="#d61f8c" ${ICON_S}/>${ICON_TXT('F', 13.5, 9)}`,
-  mic: `<rect x="8.5" y="2.5" width="7" height="11" rx="3.5" fill="#8d99ae" ${ICON_S}/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7" fill="none" ${ICON_S}/><path d="M8.5 7h3M8.5 9.5h3" stroke="${ICON_O}" stroke-width="1"/>`,
-  speech: `<path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4.5V16h-.5A1.5 1.5 0 0 1 3 14.5z" fill="#e76f51" ${ICON_S}/><circle cx="8" cy="9.5" r="1.3" fill="#fff"/><circle cx="12" cy="9.5" r="1.3" fill="#fff"/><circle cx="16" cy="9.5" r="1.3" fill="#fff"/>`,
-  clapper: `<rect x="3" y="9" width="18" height="12" rx="1.5" fill="#d61f8c" ${ICON_S}/><path d="M3 9l.8-5 17-1.4.7 4z" fill="#fff" ${ICON_S}/><path d="M7.5 3.7l2.4 4.7M12.5 3.3l2.4 4.7M17.5 2.9l2.3 4.6" stroke="${ICON_O}" stroke-width="1.6"/><path d="M6.5 13.5h11M6.5 17h7" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`,
-  troll: `<path d="M5 8.5L2.5 3.5l4.5 2.5M19 8.5l2.5-5L17 6" fill="#2a9d8f" ${ICON_S}/><circle cx="12" cy="13" r="8.5" fill="#2a9d8f" ${ICON_S}/><path d="M7 10l3 1M17 10l-3 1" stroke="${ICON_O}" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.2" cy="12.3" r="1.4" fill="#fff"/><circle cx="14.8" cy="12.3" r="1.4" fill="#fff"/><path d="M8 16.5c2.5 1.5 5.5 1.5 8 0" fill="none" ${ICON_S}/><path d="M9.4 16.9l.6-1.6M14.6 16.9l-.6-1.6" stroke="#fff" stroke-width="1.4"/>`,
-  save: `<path d="M3.5 5.5a2 2 0 0 1 2-2h11l4 4v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" fill="#3a86ff" ${ICON_S}/><rect x="7" y="3.5" width="8" height="5" fill="#fff" ${ICON_S}/><rect x="6.5" y="12.5" width="11" height="8" rx="1" fill="#e9ecef" ${ICON_S}/>`,
-  cube: `<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z" fill="#4cc9f0" ${ICON_S}/><path d="M12 12l8.5-4.7v9.4L12 21.5z" fill="#3a86ff"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z" fill="none" ${ICON_S}/>`,
-  map: `<path d="M2.5 6l6-2.5 7 2.5 6-2.5v14.5l-6 2.5-7-2.5-6 2.5z" fill="#8fd685" ${ICON_S}/><path d="M8.5 3.5V18M15.5 6v14.5" fill="none" ${ICON_S}/>`,
-  brush: `<path d="M20.5 3.5c-3 1-8.5 6-10 8.5l2 2c2.5-1.5 7.5-7 8-10.5z" fill="#8d99ae" ${ICON_S}/><path d="M10.5 12c-3 0-4.5 2-4.5 4 0 1.5-1 3-3 3.5 3 1.5 8 1 9.5-3.5z" fill="#ef476f" ${ICON_S}/>`,
-  ruler: `<path d="M3.5 3.5v17h17z" fill="#ffd166" ${ICON_S}/><path d="M7.5 11.5v5h5z" fill="#fff" ${ICON_S}/><path d="M3.5 8h2M3.5 12h2M3.5 16h2" stroke="${ICON_O}" stroke-width="1.2"/>`,
-  gear: `<path d="M10.3 2.5h3.4l.5 2.6 2 .9 2.2-1.5 2.4 2.4-1.5 2.2.9 2 2.6.5v3.4l-2.6.5-.9 2 1.5 2.2-2.4 2.4-2.2-1.5-2 .9-.5 2.6h-3.4l-.5-2.6-2-.9-2.2 1.5-2.4-2.4 1.5-2.2-.9-2-2.6-.5v-3.4l2.6-.5.9-2-1.5-2.2 2.4-2.4 2.2 1.5 2-.9z" fill="#8d99ae" ${ICON_S}/><circle cx="12" cy="12" r="3" fill="#fff" ${ICON_S}/>`,
-  palette: `<path d="M12 2.5a9.5 9.5 0 1 0 0 19c1.5 0 2-1 2-2 0-1.5-1.5-2-1.5-3.5S14 14 15.5 14h2a4 4 0 0 0 4-4c0-4.5-4.5-7.5-9.5-7.5z" fill="#fff" ${ICON_S}/><circle cx="7" cy="11" r="1.7" fill="#ef476f"/><circle cx="9.5" cy="6.8" r="1.7" fill="#ffd166"/><circle cx="14.5" cy="6.8" r="1.7" fill="#06d6a0"/><circle cx="7.6" cy="16" r="1.7" fill="#3a86ff"/>`,
-  pillars: `<path d="M3 8l9-5 9 5z" fill="#6c7ae0" ${ICON_S}/><path d="M5.5 9.5v8.5M10 9.5v8.5M14 9.5v8.5M18.5 9.5v8.5" stroke="#6c7ae0" stroke-width="2.6"/><path d="M3 19h18v2H3z" fill="#6c7ae0" ${ICON_S}/>`,
-  dice: `<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="#fff" ${ICON_S}/><circle cx="8" cy="8" r="1.6" fill="${ICON_O}"/><circle cx="12" cy="12" r="1.6" fill="${ICON_O}"/><circle cx="16" cy="16" r="1.6" fill="${ICON_O}"/><circle cx="16" cy="8" r="1.6" fill="${ICON_O}"/><circle cx="8" cy="16" r="1.6" fill="${ICON_O}"/>`,
-  eraser: `<path d="M14 3.5l6.5 6.5-9 9H7l-3.5-3.5z" fill="#f4a3c4" ${ICON_S}/><path d="M9.3 8.3l6.4 6.4" fill="none" ${ICON_S}/><path d="M11.5 19h9" fill="none" ${ICON_S}/>`,
-  copy: `<rect x="8" y="8" width="12.5" height="12.5" rx="2" ${ICON_M} stroke-width="2.2"/><path d="M16 8V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2H8" ${ICON_M} stroke-width="2.2"/>`,
-  person: `<circle cx="12" cy="7" r="4" fill="#ffd166" ${ICON_S}/><path d="M4.5 21a7.5 7.5 0 0 1 15 0z" fill="#ffb703" ${ICON_S}/>`,
-};
-const ic = (name, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
-// <i data-ic="nombre"></i> del HTML estático → <svg>
-function hydrateIcons(root = document) {
-  root.querySelectorAll('i[data-ic]').forEach(i => { i.outerHTML = ic(i.dataset.ic); });
-}
-// Versión <img> de cada icono (para canvas): se cargan todas al principio
-const ICON_IMG = {};
-const iconsReady = Promise.all(Object.keys(ICONS).map(name => new Promise(res => {
-  const im = new Image();
-  im.onload = im.onerror = () => res();
-  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" color="#fff">${ICONS[name]}</svg>`);
-  ICON_IMG[name] = im;
-})));
-const iconImg = name => ICON_IMG[name];
-
-
-/* ---------- Paquetes de caras (se gestionan en caras.html), en IndexedDB → meta 'facePacks' ----------
-  { active: idDelPaqueteEnUso,
-    packs: [{ id, name, created, faces: [assetId…],
-              cast: { player: {face, color, faceStyle, costume}, enemies: { wander: {face, color, faceStyle}, chaser, bomber } } }] }
-  Las caras son assets con tag 'face'; una misma cara puede estar en varios paquetes. La primera vez, el reparto
-  antiguo (meta 'characters') y todas las caras pasan a «Mi paquete». */
-const emptyCast = () => ({ player: {}, enemies: {} });
-async function loadPacks() {
-  let P = await Store.getMeta('facePacks').catch(() => null);
-  if (P?.packs?.length) {
-    for (const p of P.packs) {
-      p.cast ??= emptyCast(); p.cast.player ??= {}; p.cast.enemies ??= {}; p.faces ??= []; p.name ??= 'Paquete';
-    }
-    if (!P.packs.some(p => p.id === P.active)) P.active = P.packs[0].id;
-    return P;
-  }
-  const old = await Store.getMeta('characters').catch(() => null);
-  const faces = (await Store.listAssets().catch(() => [])).filter(a => a.tag === 'face')
-    .sort((a, b) => (b.created || 0) - (a.created || 0)).map(a => a.id);
-  const pack = { id: uid('pack'), name: 'Mi paquete', created: Date.now(), faces,
-                 cast: { player: old?.player || {}, enemies: old?.enemies || {} } };
-  P = { active: pack.id, packs: [pack] };
-  await Store.setMeta('facePacks', P).catch(() => {});
-  return P;
-}
-const savePacks = P => Store.setMeta('facePacks', P);
-const activePack = P => P.packs.find(p => p.id === P.active) || P.packs[0];
-// Reparto del paquete en uso: { player: {face, color, faceStyle, costume}, enemies: { wander: {…}, … } }
-async function loadProfile() {
-  const c = activePack(await loadPacks()).cast;
-  return { player: c.player || {}, enemies: c.enemies || {} };
-}
-
-const enemyConfig = (L, type) => {
-  const set = Object.entries(L.skins.enemies[type] || {}).filter(([, v]) => v !== undefined && v !== null && v !== '');
-  const c = { ...ENEMY_TYPES[type], ...Object.fromEntries(set) };
-  c.speed = Math.min(8, Math.max(0.5, +c.speed || ENEMY_TYPES[type].speed));
-  c.hp = Math.min(type === 'boss' ? 50 : 10, Math.max(1, Math.round(+c.hp || 1)));
-  c.points = Math.max(0, Math.round(+c.points || 0));
-  return c;
-};
-
-const VICTORY_MODES = {
-  'exit': 'Llegar a la salida',
-  'key-exit': 'Coger la llave y llegar a la salida',
-  'enemies-exit': 'Eliminar a los enemigos y llegar a la salida',
-  'enemies-key-exit': 'Eliminar a los enemigos → aparece la llave → salida',
-  'enemies': 'Eliminar a todos los enemigos',
-};
-
-// Texto corto del objetivo (presentación del nivel y pausa)
-const GOAL_TEXT = {
-  'exit': 'Encuentra la salida',
-  'key-exit': 'Encuentra la llave y la salida',
-  'enemies-exit': 'Elimina a los enemigos y llega a la salida',
-  'enemies-key-exit': 'Elimina a los enemigos, coge la llave y escapa por la salida',
-  'enemies': 'Elimina a todos los enemigos',
-};
-
-function normalizeLevel(raw) {
-  if (!raw || typeof raw !== 'object') throw new Error('Nivel no válido');
-  const L = structuredClone(raw);
-  if (!Array.isArray(L.tiles) || !L.tiles.length) throw new Error('El nivel no tiene casillas');
-  L.version ??= LEVEL_VERSION;
-  L.id ??= uid('level');
-  L.name ??= 'Sin nombre';
-  L.width = Math.max(...L.tiles.map(r => String(r).length));
-  L.height = L.tiles.length;
-  L.tiles = L.tiles.map(r => [...String(r).padEnd(L.width, '#')].map(c => '#B.'.includes(c) ? c : '.').join(''));
-  L.rules = { ...DEFAULT_RULES, ...(L.rules || {}) };
-  L.player = { x: 1, y: 1, ...(L.player || {}) };
-  if (!VICTORY_MODES[L.rules.victory]) L.rules.victory = DEFAULT_RULES.victory;
-  const inside = p => p && Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= 0 && p.y >= 0
-                      && p.x < L.width && p.y < L.height && L.tiles[p.y][p.x] !== '#';
-  L.enemies = Array.isArray(L.enemies)
-    ? L.enemies.filter(e => ENEMY_TYPES[e.type] && inside(e) && (e.type !== 'boss' || inside({ x: e.x + 1, y: e.y }) && inside({ x: e.x, y: e.y + 1 }) && inside({ x: e.x + 1, y: e.y + 1 })))
-        .map(e => ({ type: e.type, x: e.x, y: e.y })) : [];
-  const items = new Map(); // como mucho un item por casilla
-  for (const it of Array.isArray(L.items) ? L.items : []) {
-    const type = it.type === 'gem' ? 'coin' : it.type; // los antiguos Discos de oro pasan a ser MX Dollars
-    if (inside(it) && ITEM_TYPES[type]) items.set(it.x + ',' + it.y, { type, x: it.x, y: it.y });
-  }
-  L.items = [...items.values()];
-  L.exit = inside(L.exit) ? { x: L.exit.x, y: L.exit.y } : null;
-  const s = L.skins || {};
-  L.skins = { player: s.player || {}, enemies: s.enemies || {}, items: s.items || {}, blocks: s.blocks || {} };
-  return L;
-}
-
-/* ---------- IndexedDB ---------- */
-const Store = (() => {
-  const DB_NAME = 'frikibomber', DB_VER = 1;
-  let dbp = null;
-  const open = () => dbp ??= new Promise((res, rej) => {
-    const r = indexedDB.open(DB_NAME, DB_VER);
-    r.onupgradeneeded = () => {
-      const d = r.result;
-      if (!d.objectStoreNames.contains('levels')) d.createObjectStore('levels', { keyPath: 'id' });
-      if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' }); // {id,name,kind:'image'|'glb',mime,blob,created}
-      if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta');
-    };
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-  const tx = async (store, mode, fn) => {
-    const d = await open();
-    return new Promise((res, rej) => {
-      const t = d.transaction(store, mode);
-      const req = fn(t.objectStore(store));
-      t.oncomplete = () => res(req?.result);
-      t.onerror = () => rej(t.error);
-      t.onabort = () => rej(t.error);
-    });
-  };
-  return {
-    listLevels: () => tx('levels', 'readonly', s => s.getAll()),
-    getLevel: id => tx('levels', 'readonly', s => s.get(id)),
-    putLevel: L => tx('levels', 'readwrite', s => s.put({ ...L, updated: Date.now() })),
-    deleteLevel: id => tx('levels', 'readwrite', s => s.delete(id)),
-    listAssets: () => tx('assets', 'readonly', s => s.getAll()),
-    getAsset: id => tx('assets', 'readonly', s => s.get(id)),
-    putAsset: a => tx('assets', 'readwrite', s => s.put(a)),
-    deleteAsset: id => tx('assets', 'readwrite', s => s.delete(id)),
-    getMeta: k => tx('meta', 'readonly', s => s.get(k)),
-    setMeta: (k, v) => tx('meta', 'readwrite', s => s.put(v, k)),
-  };
-})();
-
-/* ---------- Exportar / importar .zip ---------- */
-const loadJSZip = async () => (await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')).default;
-
-function collectAssetIds(obj, out = new Set()) {
-  if (typeof obj === 'string') { if (obj.startsWith('asset_')) out.add(obj); }
-  else if (obj && typeof obj === 'object') for (const v of Object.values(obj)) collectAssetIds(v, out);
-  return out;
-}
-const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'model/gltf-binary': 'glb' };
-const slug = s => (s || 'nivel').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nivel';
-
-function downloadBlob(blob, name) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-
-/* Un nivel dentro de un .zip, en la raíz o en una carpeta 'dir/': level.json + assets.json + assets/ */
-async function addLevelToZip(zip, L, dir = '') {
-  const manifest = [];
-  for (const id of collectAssetIds(L.skins)) {
-    const a = await Store.getAsset(id);
-    if (!a) continue;
-    const path = `assets/${id}.${EXT[a.mime] || (a.kind === 'glb' ? 'glb' : 'bin')}`;
-    zip.file(dir + path, a.blob);
-    manifest.push({ id, name: a.name, kind: a.kind, mime: a.mime, path });
-  }
-  const { updated, ...clean } = L;
-  zip.file(dir + 'level.json', JSON.stringify(clean, null, 2));
-  zip.file(dir + 'assets.json', JSON.stringify(manifest, null, 2));
-}
-async function readLevelFromZip(zip, dir = '') {
-  const lj = zip.file(dir + 'level.json');
-  if (!lj) throw new Error('El .zip no contiene level.json');
-  const L = normalizeLevel(JSON.parse(await lj.async('string')));
-  if (String(L.id).startsWith('builtin-')) L.id = uid('level');
-  const mf = zip.file(dir + 'assets.json');
-  const manifest = mf ? JSON.parse(await mf.async('string')) : [];
-  for (const m of manifest) {
-    const f = zip.file(dir + m.path);
-    if (!f || !String(m.id).startsWith('asset_')) continue;
-    const blob = new Blob([await f.async('arraybuffer')], { type: m.mime || '' });
-    await Store.putAsset({ id: m.id, name: m.name || m.id, kind: m.kind || 'image', mime: m.mime || '', blob, created: Date.now() });
-  }
-  await Store.putLevel(L);
-  return L;
-}
-
-async function exportLevelZip(L) {
-  const JSZip = await loadJSZip();
-  const zip = new JSZip();
-  await addLevelToZip(zip, L);
-  downloadBlob(await zip.generateAsync({ type: 'blob' }), slug(L.name) + '.frikibomber.zip');
-}
-
-/* ---------- Grupos de niveles: meta 'levelGroups' = {groups: [{id, name, levels: [ids], created, off}], builtinOff} ----------
-   Un nivel puede estar en varios grupos.
-   off: grupo desactivado (sus niveles no salen en el carrusel) · builtinOff: paquete incluido desactivado.
-   Paquete <nombre>.niveles.zip: grupo.json {tipo:'paquete-niveles', version:1, nombre, niveles:[{carpeta, nombre}]}
-   y cada nivel en su carpeta niveles/NN-nombre/ (con su level.json, assets.json y assets/). */
-async function loadGroups() {
-  const v = await Store.getMeta('levelGroups').catch(() => null);
-  return { groups: Array.isArray(v?.groups) ? v.groups : [], builtinOff: !!v?.builtinOff };
-}
-const saveGroups = Gs => Store.setMeta('levelGroups', Gs);
-function uniqueGroupName(Gs, name) {
-  const taken = new Set(Gs.groups.map(g => g.name));
-  let n = name || 'Grupo', k = 2;
-  while (taken.has(n)) n = `${name} (${k++})`;
-  return n;
-}
-async function exportGroupZip(group, getLevel = id => Store.getLevel(id)) {
-  const JSZip = await loadJSZip();
-  const zip = new JSZip(), niveles = [];
-  for (const id of group.levels) {
-    const L = await getLevel(id);
-    if (!L) continue;
-    const carpeta = `niveles/${String(niveles.length + 1).padStart(2, '0')}-${slug(L.name)}/`;
-    await addLevelToZip(zip, L, carpeta);
-    niveles.push({ carpeta, nombre: L.name });
-  }
-  if (!niveles.length) throw new Error('El grupo no tiene niveles');
-  zip.file('grupo.json', JSON.stringify({ tipo: 'paquete-niveles', version: 1, nombre: group.name, niveles }, null, 2));
-  downloadBlob(await zip.generateAsync({ type: 'blob' }), slug(group.name) + '.niveles.zip');
-}
-
-/* Importa un nivel (.json o .zip) o un paquete de niveles (.zip con grupo.json, que pasa a ser un grupo nuevo).
-   Devuelve {levels, group} (group = null si era un nivel suelto). */
-async function importLevelsFile(file) {
-  if (/\.json$/i.test(file.name) || file.type === 'application/json') {
-    const L = normalizeLevel(JSON.parse(await file.text()));
-    if (String(L.id).startsWith('builtin-')) L.id = uid('level');
-    await Store.putLevel(L);
-    return { levels: [L], group: null };
-  }
-  const JSZip = await loadJSZip();
-  const zip = await JSZip.loadAsync(file);
-  const gj = zip.file('grupo.json');
-  if (!gj) return { levels: [await readLevelFromZip(zip)], group: null };
-  const meta = JSON.parse(await gj.async('string'));
-  if (meta?.tipo !== 'paquete-niveles') throw new Error('grupo.json no es un paquete de niveles');
-  const levels = [];
-  for (const n of Array.isArray(meta.niveles) ? meta.niveles : []) {
-    const dir = String(n?.carpeta || '');
-    if (dir && zip.file(dir + 'level.json')) levels.push(await readLevelFromZip(zip, dir));
-  }
-  if (!levels.length) throw new Error('El paquete no tiene niveles');
-  const Gs = await loadGroups();
-  const base = String(meta.nombre || file.name.replace(/\.niveles\.zip$|\.zip$/i, '')).slice(0, 60);
-  const group = { id: uid('group'), name: uniqueGroupName(Gs, base), levels: levels.map(L => L.id), created: Date.now() };
-  Gs.groups.push(group);
-  await saveGroups(Gs);
-  return { levels, group };
-}
-const importLevelFile = async file => (await importLevelsFile(file)).levels[0];
-
-/* ---------- Carga de assets como texturas ---------- */
-function blobToImage(blob) {
-  return new Promise((res, rej) => {
-    const im = new Image();
-    im.onload = () => res(im);
-    im.onerror = () => rej(new Error('Imagen no válida'));
-    im.src = URL.createObjectURL(blob);
-  });
-}
-async function loadAssetImage(id) {
-  if (!id) return null;
-  try {
-    const a = await Store.getAsset(id);
-    return a && a.kind === 'image' ? await blobToImage(a.blob) : null;
-  } catch { return null; }
-}
 /* Modelo .glb → grupo normalizado (cabe en 'size', apoyado en y=0 y centrado) */
 const gltfLoader = new GLTFLoader();
 async function loadModel(blob, size = 0.62) {
@@ -909,337 +513,10 @@ function imageTexture(img, repeatX = 1, repeatY = 1) {
   return t;
 }
 
-/* ---------- Paquete incluido «Temporada 1»: diez niveles de dificultad creciente, de 20 a 70 (levelDifficulty) ----------
-   Se puede desactivar en Configuración (meta 'levelGroups'.builtinOff). No se edita: se exporta como paquete. */
-const BUILTIN_PACK = { id: 'builtin-pack', name: 'Temporada 1', levels: [
-  { id: 'builtin-fb01', name: 'Primeros pasos', rules: {timeLimit:310,lives:5,victory:'enemies-exit'}, skins: {},
-    player: {x:1,y:1}, exit: {x:8,y:9},
-    tiles: [
-      '#############',
-      '#..B.B.B...B#',
-      '#.#.#B#B#.#.#',
-      '#BB.B...B.BB#',
-      '#B#B#B#B#B#.#',
-      '#BB.BB.BB.B.#',
-      '#B#.#B#B#.#.#',
-      '#B.B.....B.B#',
-      '#B#B#B#B#B#.#',
-      '#...BBBBB...#',
-      '#############',
-    ],
-    enemies: [{type:'wander',x:11,y:5},{type:'wander',x:3,y:9},{type:'wander',x:11,y:9}],
-    items: [{type:'bomb',x:5,y:2},{type:'bomb',x:8,y:3},{type:'bomb',x:5,y:5},{type:'fire',x:4,y:9},{type:'fire',x:5,y:4},{type:'fire',x:1,y:4},{type:'speed',x:7,y:6},{type:'kick',x:11,y:1},{type:'life',x:3,y:7},{type:'coin',x:5,y:6},{type:'coin',x:10,y:5},{type:'coin',x:2,y:5},{type:'coin',x:9,y:8},{type:'coin',x:3,y:4},{type:'coin',x:3,y:5},{type:'coin',x:9,y:5}] },
-  { id: 'builtin-fb02', name: 'Opiniones en cadena', rules: {timeLimit:210,lives:5,victory:'enemies-exit'}, skins: {},
-    player: {x:1,y:1}, exit: {x:8,y:7},
-    tiles: [
-      '#############',
-      '#..BBBBBBB.B#',
-      '#.#B#B#B#B#B#',
-      '#BB...B...BB#',
-      '#.#B..BB.B#.#',
-      '#.BBB...BBB.#',
-      '#.#...B...#.#',
-      '#.B.BBBBB.B.#',
-      '#.#.#.#.#.#.#',
-      '#..BB...BB..#',
-      '#############',
-    ],
-    enemies: [{type:'wander',x:5,y:5},{type:'wander',x:7,y:5},{type:'wander',x:1,y:9},{type:'wander',x:11,y:9}],
-    items: [{type:'bomb',x:1,y:3},{type:'bomb',x:7,y:4},{type:'bomb',x:7,y:7},{type:'fire',x:4,y:9},{type:'fire',x:9,y:5},{type:'fire',x:3,y:4},{type:'speed',x:5,y:2},{type:'speed',x:11,y:2},{type:'shield',x:6,y:6},{type:'coin',x:10,y:3},{type:'coin',x:6,y:7},{type:'coin',x:2,y:3},{type:'coin',x:10,y:7},{type:'coin',x:3,y:5},{type:'coin',x:4,y:7},{type:'coin',x:3,y:7},{type:'coin',x:9,y:7}] },
-  { id: 'builtin-fb03', name: 'Hilo infinito', rules: {timeLimit:280,lives:4}, skins: {},
-    player: {x:1,y:1}, exit: {x:13,y:6},
-    tiles: [
-      '###############',
-      '#..B.B.B.B.B..#',
-      '#.#B#B#.#B#B#B#',
-      '#B.BB.B.B.BB.B#',
-      '#.###B###B###.#',
-      '#B.B.BB.BB.B.B#',
-      '#B#B#B#.#B#B#B#',
-      '#....BBBBB....#',
-      '#.###.###.###.#',
-      '#BBB..B.B..B..#',
-      '###############',
-    ],
-    enemies: [{type:'wander',x:5,y:9},{type:'wander',x:9,y:9},{type:'chaser',x:13,y:9}],
-    items: [{type:'key',x:6,y:5},{type:'bomb',x:9,y:5},{type:'bomb',x:5,y:6},{type:'bomb',x:3,y:5},{type:'fire',x:8,y:5},{type:'fire',x:1,y:9},{type:'fire',x:9,y:4},{type:'speed',x:2,y:9},{type:'kick',x:6,y:9},{type:'coin',x:3,y:2},{type:'coin',x:13,y:5},{type:'coin',x:8,y:7},{type:'coin',x:5,y:4},{type:'coin',x:13,y:2},{type:'coin',x:5,y:7},{type:'shield',x:3,y:3}] },
-  { id: 'builtin-fb04', name: 'Estreno exclusivo', rules: {timeLimit:280,lives:4}, skins: {},
-    player: {x:1,y:1}, exit: {x:13,y:11},
-    tiles: [
-      '###############',
-      '#..BBB...BBB..#',
-      '#.#B#B#.#B#B#B#',
-      '#B.BB.....BB.B#',
-      '#.#.#B#B#B#.#.#',
-      '#.BBB..B..BBB.#',
-      '#.#B#B#.#B#B#.#',
-      '#B..B..B..B..B#',
-      '#B#.#.#.#.#.#B#',
-      '#.BB.......BB.#',
-      '#.#B#.#.#.#B#B#',
-      '#..B.......BBB#',
-      '###############',
-    ],
-    enemies: [{type:'wander',x:13,y:1},{type:'wander',x:1,y:11},{type:'chaser',x:5,y:11},{type:'chaser',x:9,y:11}],
-    items: [{type:'key',x:10,y:5},{type:'bomb',x:5,y:1},{type:'bomb',x:3,y:6},{type:'bomb',x:3,y:2},{type:'fire',x:10,y:1},{type:'fire',x:4,y:5},{type:'fire',x:13,y:3},{type:'speed',x:2,y:9},{type:'shield',x:9,y:1},{type:'coin',x:4,y:1},{type:'coin',x:12,y:11},{type:'coin',x:5,y:6},{type:'coin',x:11,y:3},{type:'coin',x:3,y:5},{type:'coin',x:11,y:6},{type:'coin',x:7,y:1},{type:'coin',x:7,y:1}] },
-  { id: 'builtin-fb05', name: 'Trending topic', rules: {timeLimit:340,lives:4}, skins: {},
-    player: {x:1,y:1}, exit: {x:13,y:7},
-    tiles: [
-      '###############',
-      '#..BB.BBB.BB..#',
-      '#.#B#.#B#.#B#B#',
-      '#B..BB.B.BB..B#',
-      '#.#B#B#.#B#B#.#',
-      '#BBB.BB#BB.BBB#',
-      '#B#.#B#.#B#.#B#',
-      '#B..B........B#',
-      '#B#.#.#B#.#.#B#',
-      '#B.BB..#..BB.B#',
-      '#.#B#.#B#.#B#B#',
-      '#..BBBBBBBBB..#',
-      '###############',
-    ],
-    enemies: [{type:'wander',x:13,y:1},{type:'wander',x:1,y:11},{type:'chaser',x:5,y:7},{type:'chaser',x:9,y:7},{type:'bomber',x:13,y:11}],
-    items: [{type:'key',x:8,y:5},{type:'bomb',x:6,y:11},{type:'bomb',x:3,y:2},{type:'bomb',x:11,y:1},{type:'fire',x:8,y:1},{type:'fire',x:3,y:10},{type:'fire',x:3,y:11},{type:'speed',x:1,y:7},{type:'pass',x:5,y:6},{type:'life',x:7,y:2},{type:'coin',x:5,y:3},{type:'coin',x:11,y:5},{type:'coin',x:13,y:9},{type:'coin',x:9,y:11},{type:'coin',x:13,y:5},{type:'coin',x:10,y:11},{type:'coin',x:7,y:11}] },
-  { id: 'builtin-fb06', name: 'Zona de spoilers', rules: {timeLimit:290,lives:3}, skins: {},
-    player: {x:1,y:1}, exit: {x:10,y:11},
-    tiles: [
-      '#################',
-      '#..BBBB...BBB...#',
-      '#.#.#B#.#.#B#.#.#',
-      '#B.B..BBBBB..B.B#',
-      '#.#B#.#.#.#.#B#.#',
-      '#.BB...B.B...BB.#',
-      '#.#.#.B.B.B.#.#.#',
-      '#B..BBB.B.BBB..B#',
-      '#.#B#.#.#.#.#B#.#',
-      '#B.BBBB...BBBB.B#',
-      '#.#B#B#B#B#B#B#.#',
-      '#...BBBBBBBBB...#',
-      '#################',
-    ],
-    enemies: [{type:'wander',x:15,y:1},{type:'wander',x:1,y:11},{type:'chaser',x:15,y:11},{type:'bomber',x:8,y:1}],
-    items: [{type:'key',x:15,y:3},{type:'bomb',x:10,y:6},{type:'bomb',x:3,y:9},{type:'fire',x:6,y:3},{type:'fire',x:7,y:5},{type:'speed',x:4,y:9},{type:'shield',x:5,y:7},{type:'coin',x:12,y:7},{type:'coin',x:10,y:7},{type:'coin',x:4,y:7},{type:'coin',x:6,y:6},{type:'coin',x:5,y:1},{type:'coin',x:7,y:11},{type:'coin',x:15,y:9},{type:'kick',x:6,y:9}] },
-  { id: 'builtin-fb07', name: 'Granja de trolls', rules: {timeLimit:260,lives:3}, skins: {},
-    player: {x:1,y:1}, exit: {x:14,y:9},
-    tiles: [
-      '#################',
-      '#..BBBB.B.BBB...#',
-      '#.#B#.#B#B#.#B#.#',
-      '#B..B##.#.##B...#',
-      '#B#.###.#.###.#B#',
-      '#.BBB.......BBB.#',
-      '#.#.###.#.###.#.#',
-      '#BB....B.B....BB#',
-      '#.#.###.#.###.#.#',
-      '#B...##B#B##..BB#',
-      '#.#.#B#.#.#B#.#.#',
-      '#.BB..B...B..BB.#',
-      '#################',
-    ],
-    enemies: [{type:'wander',x:15,y:1},{type:'chaser',x:3,y:9},{type:'chaser',x:13,y:9},{type:'bomber',x:7,y:5},{type:'bomber',x:9,y:5}],
-    items: [{type:'key',x:12,y:3},{type:'bomb',x:1,y:3},{type:'bomb',x:9,y:9},{type:'fire',x:14,y:5},{type:'fire',x:12,y:5},{type:'speed',x:12,y:1},{type:'kick',x:13,y:2},{type:'coin',x:3,y:2},{type:'coin',x:1,y:7},{type:'coin',x:7,y:2},{type:'coin',x:1,y:4},{type:'coin',x:15,y:4},{type:'coin',x:9,y:2},{type:'coin',x:11,y:10},{type:'shield',x:6,y:11}] },
-  { id: 'builtin-fb08', name: 'Guerra de flames', rules: {timeLimit:330,lives:3}, skins: {enemies:{chaser:{speed:2.5}}},
-    player: {x:1,y:1}, exit: {x:17,y:5},
-    tiles: [
-      '###################',
-      '#..BBBBBBBBBBBB...#',
-      '#.#B#.#.#B#.#.#B#.#',
-      '#BB..BBB.B.BBB..B.#',
-      '#.#.#.#B#B#B#.#.#.#',
-      '#BBBB.B.......BBBB#',
-      '#.#B#B#.#B#B#B#B#.#',
-      '#.BBB...B.B...BBB.#',
-      '#B#.#B#B#.#B#.#.#B#',
-      '#BB....BBBBBB.B.BB#',
-      '#.#.#.#.#B#.#.#.#.#',
-      '#.BB..BB...BB..BB.#',
-      '###################',
-    ],
-    enemies: [{type:'wander',x:17,y:1},{type:'chaser',x:7,y:5},{type:'chaser',x:11,y:5},{type:'chaser',x:9,y:11},{type:'bomber',x:5,y:9},{type:'bomber',x:13,y:9}],
-    items: [{type:'key',x:9,y:10},{type:'bomb',x:7,y:4},{type:'bomb',x:14,y:1},{type:'bomb',x:4,y:5},{type:'fire',x:10,y:7},{type:'fire',x:15,y:2},{type:'speed',x:11,y:6},{type:'shield',x:9,y:2},{type:'coin',x:5,y:3},{type:'coin',x:16,y:3},{type:'coin',x:3,y:2},{type:'coin',x:5,y:1},{type:'coin',x:11,y:4},{type:'coin',x:16,y:11},{type:'coin',x:1,y:9},{type:'coin',x:9,y:9},{type:'kick',x:6,y:3}] },
-  { id: 'builtin-fb09', name: 'El algoritmo', rules: {timeLimit:270,lives:3}, skins: {enemies:{chaser:{speed:2.6},bomber:{speed:2.3}}},
-    player: {x:1,y:1}, exit: {x:13,y:9},
-    tiles: [
-      '###################',
-      '#..B..BB...BB..B..#',
-      '#.#B#B#B#.#B#B#B#B#',
-      '#BBBBBBB.B.BBBBBBB#',
-      '#B#.#B#.#B#.#.#.#B#',
-      '#.....BB.#.B......#',
-      '#.#.#.#B#.#B#.#.#.#',
-      '#.....B..B..B.....#',
-      '#B#B#B#.#B#.#B#B#B#',
-      '#..BBB..B#B..BBB..#',
-      '#B#B#.#B#B#.#.#B#B#',
-      '#.BB.BBBBBBBBB.BB.#',
-      '#.#.#.#.#.#.#.#.#B#',
-      '#.B..BB.B.B.BB..BB#',
-      '###################',
-    ],
-    enemies: [{type:'wander',x:17,y:1},{type:'wander',x:1,y:13},{type:'chaser',x:5,y:5},{type:'chaser',x:13,y:5},{type:'bomber',x:7,y:9},{type:'bomber',x:11,y:9}],
-    items: [{type:'key',x:14,y:3},{type:'bomb',x:10,y:11},{type:'fire',x:12,y:11},{type:'fire',x:11,y:11},{type:'speed',x:6,y:7},{type:'pass',x:12,y:3},{type:'coin',x:2,y:11},{type:'coin',x:9,y:10},{type:'coin',x:15,y:9},{type:'coin',x:15,y:3},{type:'coin',x:3,y:2},{type:'coin',x:16,y:11},{type:'coin',x:10,y:9},{type:'coin',x:13,y:3},{type:'shield',x:5,y:13}] },
-  { id: 'builtin-fb10', name: 'Final de temporada', rules: {timeLimit:310,lives:3}, skins: {enemies:{chaser:{speed:2.7},bomber:{speed:2.4}}},
-    player: {x:1,y:1}, exit: {x:19,y:8},
-    tiles: [
-      '#####################',
-      '#..BBBBB.B.B.BBBB..B#',
-      '#.#B#B#.#.#.#.#B#B#B#',
-      '#BBBBBBB.B.B.BBBBBB.#',
-      '#.#B#B###B#B###.#B#.#',
-      '#.BBB..#.....#...BB.#',
-      '#.#B#.###.#.###.#B#.#',
-      '#...BB.#B....#.BB...#',
-      '#B#.#B###B#.###B#.#B#',
-      '#B..B.B#.B.B.#B.B..B#',
-      '#.#B#.###B#B###.#B#.#',
-      '#......B.B.B.B......#',
-      '#.#B#.#.#B#B#.#B#B#.#',
-      '#BBBB.B.......B.BBBB#',
-      '#####################',
-    ],
-    enemies: [{type:'chaser',x:5,y:5},{type:'chaser',x:15,y:5},{type:'chaser',x:5,y:11},{type:'chaser',x:15,y:11},{type:'bomber',x:9,y:7},{type:'bomber',x:11,y:7}],
-    items: [{type:'key',x:14,y:3},{type:'bomb',x:4,y:1},{type:'bomb',x:2,y:3},{type:'fire',x:9,y:9},{type:'fire',x:11,y:10},{type:'speed',x:11,y:12},{type:'shield',x:6,y:3},{type:'coin',x:3,y:1},{type:'coin',x:13,y:1},{type:'coin',x:5,y:7},{type:'coin',x:4,y:13},{type:'coin',x:5,y:8},{type:'coin',x:5,y:2},{type:'coin',x:3,y:3},{type:'coin',x:17,y:10},{type:'coin',x:4,y:5}] },
-  { id: 'builtin-fb11', name: 'Maximus Influencer', rules: {timeLimit:380,lives:3}, skins: {},
-    player: {x:1,y:1}, exit: {x:21,y:15},
-    tiles: [
-      '#########################',
-      '#..BBBBB.B.....B.BBBB...#',
-      '#.#.#B#B#.#.#.#.#B#B#.#.#',
-      '#BBBB....B.BBB.B....BBB.#',
-      '#B#B#...............#B#B#',
-      '#BBBB.B...........B.BBBB#',
-      '#B#B#...#.......#...#B#B#',
-      '#.B.BB.B.........B.BB.B.#',
-      '#.#.#...............#.#.#',
-      '#.B.BB..B.......B..BB.B.#',
-      '#B#B#BB.#.......#.BB#B#B#',
-      '#BB.B...............B.BB#',
-      '#.#B#......B.B......#B#.#',
-      '#.BB.BBB..B...B..BBB.BB.#',
-      '#.#.#.#.#B#B#B#B#.#.#.#.#',
-      '#..BB...BB.....BB...BB..#',
-      '#########################',
-    ],
-    enemies: [{type:'boss',x:11,y:7},{type:'chaser',x:23,y:15},{type:'bomber',x:1,y:15},{type:'wander',x:23,y:1},{type:'chaser',x:23,y:8},{type:'bomber',x:1,y:8}],
-    items: [{type:'key',x:22,y:3},{type:'bomb',x:1,y:11},{type:'bomb',x:11,y:3},{type:'fire',x:3,y:1},{type:'fire',x:5,y:1},{type:'speed',x:13,y:3},{type:'kick',x:3,y:6},{type:'shield',x:3,y:13},{type:'life',x:1,y:10},{type:'coin',x:21,y:6},{type:'coin',x:8,y:15},{type:'coin',x:4,y:5},{type:'coin',x:5,y:10},{type:'coin',x:17,y:2},{type:'coin',x:14,y:13},{type:'coin',x:17,y:13},{type:'coin',x:9,y:15},{type:'coin',x:6,y:1},{type:'coin',x:2,y:3},{type:'coin',x:4,y:11},{type:'coin',x:19,y:9}] },
-] };
 const builtinLevel = id => { const L = BUILTIN_PACK.levels.find(x => x.id === id); return L ? normalizeLevel(L) : null; };
 const getAnyLevel = async id => builtinLevel(id) || await Store.getLevel(id);
 const isBuiltin = id => String(id).startsWith('builtin-');
 
-/* ---------- Dificultad estimada de un nivel (1-100) ----------
-   Tiempo necesario (estimateLevelTime): lo que tarda un jugador normal en cumplir el objetivo, en segundos:
-     recorrido   camino más barato inicio → llave → salida (Dijkstra): cada casilla cuesta 1/velocidad efectiva
-                 (70 % de la inicial, por giros y esperas) y cada bloque además mecha + llama + 1 s de ir y volver;
-                 si la llave o la salida están escondidas bajo un bloque, ese tramo ×1,6 (hay que buscarlas)
-     enemigos    por cada uno: la mitad del camino hasta su sitio (se mueven y salen al encuentro)
-                 + intentos × (mecha + 1,5 s); intentos: Opinólogo 1,5 · Spoiler 1,2 · Troll 1,5 por cada vida
-                 · jefe 0,8 por cada vida (es grande: cuesta poco acertarle, pero aguanta 20)
-     margen      10 s
-   Dificultad: suma ponderada de ocho factores, cada uno entre 0 y 1:
-     tiempo   25   (tiempo necesario / tiempo límite − 0,25) / 0,65: hasta un 25 % del límite no aprieta; desde el 90 %, al máximo
-     enemigos 30   peso de cada enemigo (Opinólogo 1, Spoiler 2,2, Troll 3, jefe 12) × velocidad y vida respecto a las normales, /22
-     mejoras  12   1 − (mejoras del mapa + bombas y alcance iniciales de más + velocidad inicial de más) /12
-     vidas    10   (5 − vidas) /4
-     densidad  8   enemigos por cada 100 casillas transitables, /8
-     cercanía  7   (14 − pasos desde el inicio al enemigo más cercano) /10
-     objetivo  4   solo enemigos 0 · con salida 0,5 · con llave 1
-     tamaño    4   (casillas transitables − 60) /200 */
-const DIFFICULTY_WEIGHTS = { time: 25, enemies: 30, upgrades: 12, lives: 10, density: 8, closeness: 7, goal: 4, size: 4 };
-const DIFFICULTY_NAMES = { time: 'Tiempo', enemies: 'Enemigos', upgrades: 'Mejoras', lives: 'Vidas', density: 'Densidad', closeness: 'Cercanía', goal: 'Objetivo', size: 'Tamaño' };
-function levelPathCosts(L, from, R) {
-  const W = L.tiles[0].length, H = L.tiles.length;
-  const step = 1 / (R.startSpeed * 0.7), crate = R.bombTimer + R.flameTime + 1;
-  const cost = new Float64Array(W * H).fill(Infinity), done = new Uint8Array(W * H);
-  cost[from.y * W + from.x] = 0;
-  // Dijkstra sencillo (los mapas son pequeños)
-  for (;;) {
-    let k = -1, best = Infinity;
-    for (let i = 0; i < W * H; i++) if (!done[i] && cost[i] < best) { best = cost[i]; k = i; }
-    if (k < 0) break;
-    done[k] = 1;
-    const x = k % W, y = (k - x) / W;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const a = x + dx, b = y + dy, t = L.tiles[b]?.[a];
-      if (!t || t === '#') continue;
-      const c = best + step + (t === 'B' ? crate : 0);
-      if (c < cost[b * W + a]) cost[b * W + a] = c;
-    }
-  }
-  return p => cost[p.y * W + p.x];
-}
-function estimateLevelTime(L) {
-  const R = { ...DEFAULT_RULES, ...(L.rules || {}) };
-  const mode = R.victory, enemies = L.enemies || [];
-  const needEnemies = mode.startsWith('enemies') && enemies.length > 0, needKey = mode.includes('key'), needExit = mode.endsWith('exit');
-  const hidden = p => L.tiles[p.y]?.[p.x] === 'B';
-  let route = 0, at = L.player;
-  const key = (L.items || []).find(i => i.type === 'key');
-  for (const target of [needKey && key, needExit && L.exit]) {
-    if (!target) continue;
-    const c = levelPathCosts(L, at, R)(target);
-    if (c < Infinity) route += c * (hidden(target) ? 1.6 : 1);
-    at = target;
-  }
-  let hunt = 0;
-  if (needEnemies) {
-    const fromStart = levelPathCosts(L, L.player, R);
-    const TRIES = { wander: 1.5, chaser: 1.2, bomber: 1.5, boss: 0.8 };
-    for (const e of enemies) {
-      const base = ENEMY_TYPES[e.type], hp = L.skins?.enemies?.[e.type]?.hp || base.hp;
-      const c = fromStart(e);
-      hunt += (c < Infinity ? c / 2 : 0) + (TRIES[e.type] || 1.5) * (e.type === 'bomber' || e.type === 'boss' ? hp : 1) * (R.bombTimer + 1.5);
-    }
-  }
-  const needed = Math.round(route + hunt + 10);
-  return { needed, route: Math.round(route), hunt: Math.round(hunt), limit: R.timeLimit };
-}
-function levelDifficulty(L, detail = false) {
-  const R = { ...DEFAULT_RULES, ...(L.rules || {}) };
-  const W = L.tiles[0].length, H = L.tiles.length;
-  const clamp = v => Math.max(0, Math.min(1, v));
-  let open = 0;
-  for (const r of L.tiles) for (const c of r) if (c !== '#') open++;
-  const ENEMY_WEIGHT = { wander: 1, chaser: 2.2, bomber: 3, boss: 12 };
-  let threat = 0;
-  for (const e of L.enemies || []) {
-    const base = ENEMY_TYPES[e.type], sk = L.skins?.enemies?.[e.type] || {};
-    threat += (ENEMY_WEIGHT[e.type] || 1) * ((sk.speed || base.speed) / base.speed) * ((sk.hp || base.hp) / base.hp);
-  }
-  // Pasos desde el inicio hasta el enemigo más cercano (los bloques cuentan como paso: hay que abrirlos)
-  const d = new Array(W * H).fill(Infinity), q = [L.player];
-  d[L.player.y * W + L.player.x] = 0;
-  for (let i = 0; i < q.length; i++) {
-    const { x, y } = q[i];
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const a = x + dx, b = y + dy;
-      if (L.tiles[b]?.[a] && L.tiles[b][a] !== '#' && d[b * W + a] === Infinity) { d[b * W + a] = d[y * W + x] + 1; q.push({ x: a, y: b }); }
-    }
-  }
-  const near = Math.min(99, ...(L.enemies || []).map(e => d[e.y * W + e.x]));
-  const UPGRADE = { bomb: 1, fire: 1, speed: 1, kick: 1, pass: 1, shield: 1, life: 2 };
-  const ups = (L.items || []).reduce((s, it) => s + (UPGRADE[it.type] || 0), 0)
-            + (R.startBombs - 1) * 2 + (R.startRange - 2) * 2 + Math.max(0, R.startSpeed - DEFAULT_RULES.startSpeed) * 2;
-  const n = (L.enemies || []).length;
-  const time = estimateLevelTime(L);
-  const parts = {
-    time: clamp((time.needed / R.timeLimit - 0.25) / 0.65),
-    enemies: clamp(threat / 22),
-    upgrades: clamp(1 - ups / 12),
-    lives: clamp((5 - R.lives) / 4),
-    density: clamp(n / open * 100 / 8),
-    closeness: n ? clamp((14 - near) / 10) : 0,
-    goal: { 'enemies': 0, 'enemies-exit': 0.5, 'enemies-key-exit': 1, 'exit': 0.5, 'key-exit': 1 }[R.victory] ?? 0.5,
-    size: clamp((open - 60) / 200),
-  };
-  let total = 0;
-  for (const k in parts) total += parts[k] * DIFFICULTY_WEIGHTS[k];
-  total = Math.max(1, Math.min(100, Math.round(total)));
-  if (!detail) return total;
-  for (const k in parts) parts[k] = Math.round(parts[k] * DIFFICULTY_WEIGHTS[k] * 10) / 10;
-  return { total, parts, time };
-}
 
 /* =====================================================================
    2. RENDER
@@ -1312,106 +589,10 @@ const crateDefaultTex = canvasTex(128, 128, (x, w, h) => {
   x.lineWidth = 10; x.beginPath(); x.moveTo(10, 10); x.lineTo(w - 10, h - 10); x.stroke();
 });
 
-function roundRect(x, X, Y, W, H, r) {
-  x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r);
-  x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath();
-}
-
 /* Tarjeta de cara: imagen (o cara por defecto) en un marco redondeado */
 // style: 'player' | 'wander' | 'chaser' | 'bomber' (cara por defecto si no hay imagen)
 function makeFaceTexture(img, color, style = 'player', up = 1) {
   return canvasTex(256 * up, 256 * up, (x) => { x.scale(up, up); drawFaceCard(x, img, color, style, up); });
-}
-/* Amplía una imagen a w×h con interpolación de calidad y, si se agranda, un leve desenfoque (filtro de suavizado)
-   para que no se vean escalones ni bloques. La usan las caras del jefe, que se ven al doble de tamaño */
-function smoothUpscale(img, w, h) {
-  w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d');
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  const ratio = w / (img.width || w);
-  if (ratio > 1.05) g.filter = `blur(${Math.min(2, ratio / 3).toFixed(2)}px)`;
-  g.drawImage(img, 0, 0, w, h);
-  return c;
-}
-// Dibuja la tarjeta en un lienzo de 256×256 (también se usa para la vista previa del creador de caras)
-function drawFaceCard(x, img, color, style = 'player', up = 1) {
-  const S = 256;
-  {
-    x.clearRect(0, 0, S, S);
-    roundRect(x, 6, 6, S - 12, S - 12, 44); x.fillStyle = '#fff'; x.fill();
-    x.save(); roundRect(x, 20, 20, S - 40, S - 40, 32); x.clip();
-    if (img) {
-      // Fondo de color: se ve a través de las zonas transparentes (cara con el fondo quitado)
-      const g = x.createRadialGradient(128, 100, 20, 128, 128, 150);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(.15, color); g.addColorStop(1, color);
-      x.fillStyle = g; x.fillRect(0, 0, S, S);
-      const k = Math.max((S - 40) / img.width, (S - 40) / img.height);
-      const w = img.width * k, h = img.height * k;
-      x.drawImage(up > 1 ? smoothUpscale(img, w * up, h * up) : img, (S - w) / 2, (S - h) / 2, w, h);
-    } else {
-      x.fillStyle = color; x.fillRect(0, 0, S, S);
-      const INK = '#1d1d2e';
-      const eyes = (r, pr, dx = 6, dy = 4) => {
-        x.fillStyle = '#fff'; x.beginPath(); x.arc(92, 110, r, 0, 7); x.arc(164, 110, r, 0, 7); x.fill();
-        x.fillStyle = INK; x.beginPath(); x.arc(92 + dx, 110 + dy, pr, 0, 7); x.arc(164 + dx, 110 + dy, pr, 0, 7); x.fill();
-      };
-      x.strokeStyle = INK; x.lineWidth = 10; x.lineCap = 'round'; x.lineJoin = 'round';
-      if (style === 'wander') {            // bizco y despistado
-        eyes(30, 13, 0, 0);
-        x.fillStyle = INK; x.beginPath(); x.arc(102, 104, 13, 0, 7); x.arc(152, 118, 13, 0, 7); x.fill();
-        x.beginPath(); x.moveTo(90, 170); x.quadraticCurveTo(110, 150, 128, 168); x.quadraticCurveTo(146, 186, 166, 164); x.stroke();
-      } else if (style === 'chaser') {     // cejas enfadadas y dientes
-        eyes(24, 12, 0, 6);
-        x.beginPath(); x.moveTo(62, 74); x.lineTo(116, 96); x.moveTo(194, 74); x.lineTo(140, 96); x.stroke();
-        x.fillStyle = '#fff'; x.fillRect(84, 156, 88, 30); x.strokeRect(84, 156, 88, 30);
-        x.lineWidth = 5; x.beginPath(); for (let i = 1; i < 4; i++) { x.moveTo(84 + i * 22, 156); x.lineTo(84 + i * 22, 186); } x.stroke();
-      } else if (style === 'bomber') {     // gafas de aviador
-        x.fillStyle = '#3d3d55'; roundRect(x, 48, 84, 160, 56, 26); x.fill();
-        x.fillStyle = '#ffd166'; x.beginPath(); x.arc(92, 112, 22, 0, 7); x.arc(164, 112, 22, 0, 7); x.fill();
-        x.fillStyle = '#fff'; x.beginPath(); x.arc(84, 104, 7, 0, 7); x.arc(156, 104, 7, 0, 7); x.fill();
-        x.beginPath(); x.moveTo(100, 172); x.lineTo(156, 172); x.stroke();
-      } else if (style === 'boss') {       // influencer: gafas de sol, sonrisa de anuncio e insignia de verificado
-        x.fillStyle = INK; roundRect(x, 46, 86, 74, 46, 18); x.fill(); roundRect(x, 136, 86, 74, 46, 18); x.fill();
-        x.fillRect(112, 96, 32, 8);
-        x.fillStyle = 'rgba(255,255,255,.55)';
-        x.beginPath(); x.moveTo(58, 96); x.lineTo(78, 96); x.lineTo(62, 120); x.fill();
-        x.beginPath(); x.moveTo(148, 96); x.lineTo(168, 96); x.lineTo(152, 120); x.fill();
-        x.fillStyle = '#fff'; x.lineWidth = 8;
-        x.beginPath(); x.moveTo(70, 158); x.quadraticCurveTo(128, 222, 186, 158); x.closePath(); x.fill(); x.stroke();
-        x.lineWidth = 4; x.beginPath(); x.moveTo(78, 166); x.lineTo(178, 166); x.stroke();
-        x.fillStyle = '#1d9bf0'; x.beginPath();
-        for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 2 ? 22 : 28; x.lineTo(200 + Math.cos(a) * r, 56 + Math.sin(a) * r); }
-        x.fill();
-        x.strokeStyle = '#fff'; x.lineWidth = 7;
-        x.beginPath(); x.moveTo(188, 56); x.lineTo(197, 66); x.lineTo(213, 47); x.stroke();
-      } else {                             // jugador: sonriente
-        eyes(26, 12);
-        x.beginPath(); x.arc(128, 150, 38, .2 * Math.PI, .8 * Math.PI); x.stroke();
-      }
-    }
-    x.restore();
-    x.lineWidth = 10; x.strokeStyle = color; roundRect(x, 11, 11, S - 22, S - 22, 40); x.stroke();
-  }
-}
-
-/* Cara recortada: sólo la imagen (con el fondo quitado) y un borde de pegatina blanco y negro, estilo cómic */
-function drawCutout(x, img, S = 256) {
-  if (!img) return;
-  const pad = S * 0.07, k = Math.min((S - 2 * pad) / img.width, (S - 2 * pad) / img.height);
-  const w = img.width * k, h = img.height * k, X = (S - w) / 2, Y = (S - h) / 2;
-  if (S > 256) img = smoothUpscale(img, w, h);   // cara del jefe (512): ampliada con suavizado
-  const sil = color => {
-    const c = document.createElement('canvas'); c.width = c.height = S;
-    const g = c.getContext('2d');
-    g.drawImage(img, X, Y, w, h);
-    g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, S, S);
-    return c;
-  };
-  const ring = (c, r) => { for (let a = 0; a < 16; a++) x.drawImage(c, Math.cos(a * Math.PI / 8) * r, Math.sin(a * Math.PI / 8) * r); };
-  ring(sil('#1d1d2e'), S * 0.035);
-  ring(sil('#ffffff'), S * 0.022);
-  x.drawImage(img, X, Y, w, h);
 }
 const makeCutoutTexture = img => canvasTex(256, 256, x => drawCutout(x, img));
 // Cara de un personaje según su estilo (sin imagen, la recortada no tiene sentido: se usa la tarjeta).
@@ -3527,7 +2708,7 @@ function updateCamera(dt) {
   camera.position.lerp(camPos, k);
   camera.userData.look = (camera.userData.look || camTarget.clone()).lerp(camTarget, k);
   camera.lookAt(camera.userData.look);
-  if (G.shake > 0) {
+  if (G.shake > 0 && dt > 0) { // con el reloj parado (pruebas) no tiembla: así no gasta azar fuera de la partida
     camera.position.add(tmpV.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(G.shake));
     G.shake = Math.max(0, G.shake - dt * 0.8);
   }
@@ -4463,21 +3644,25 @@ for (const el of ['#joy', '#bombBtn', '#arBar', '.topbtns', '.overlay'])
    ===================================================================== */
 const clock = new THREE.Clock();
 let loopErrors = 0, lastLoopError = null;
+/* Pruebas automáticas: con ?prueba el tiempo de juego no corre solo; lo avanza FB.avanzar(segundos) */
+const MANUAL_CLOCK = new URLSearchParams(location.search).has('prueba');
+function stepGame(dt, frame) {
+  if (AR.mode === 'xr' && frame) updateXRHitTest(frame);
+  // En AR el juego espera mientras se coloca el tablero
+  const arWait = AR.placing;
+  if (G?.state === 'intro' && !arWait) updateIntro(dt);
+  if (G && G.state === 'playing' && !arWait) update(dt);
+  if (G?.state === 'preview') updateItems(dt);
+  if (!AR.mode) updateCamera(dt);
+  // Fuera de la partida (presentación, pausa, fin, vista previa) nadie anima a los personajes: las caras
+  // recortadas se colocan aquí, ya con la cámara en su sitio, para que no queden metidas dentro del cuerpo
+  if (G?.player && G.state !== 'playing') [G.player, ...G.enemies].forEach(e => placeCard(e.mesh));
+}
 renderer.setAnimationLoop((time, frame) => {
   const dt = Math.min(0.05, clock.getDelta());
   // Un error en un fotograma no debe parar el bucle (Three.js no vuelve a programarlo si se lanza)
-  try {
-    if (AR.mode === 'xr' && frame) updateXRHitTest(frame);
-    // En AR el juego espera mientras se coloca el tablero
-    const arWait = AR.placing;
-    if (G?.state === 'intro' && !arWait) updateIntro(dt);
-    if (G && G.state === 'playing' && !arWait) update(dt);
-    if (G?.state === 'preview') updateItems(dt);
-    if (!AR.mode) updateCamera(dt);
-    // Fuera de la partida (presentación, pausa, fin, vista previa) nadie anima a los personajes: las caras
-    // recortadas se colocan aquí, ya con la cámara en su sitio, para que no queden metidas dentro del cuerpo
-    if (G?.player && G.state !== 'playing') [G.player, ...G.enemies].forEach(e => placeCard(e.mesh));
-  } catch (e) { lastLoopError = e; if (loopErrors++ < 5) console.error('Error en el bucle del juego:', e); }
+  try { stepGame(MANUAL_CLOCK ? 0 : dt, frame); }
+  catch (e) { lastLoopError = e; if (loopErrors++ < 5) console.error('Error en el bucle del juego:', e); }
   renderer.render(scene, camera);
 });
 
@@ -4491,6 +3676,7 @@ renderer.setAnimationLoop((time, frame) => {
   const id = params.get('level');
   if (id) await playLevelById(id);
   else await showMenu();
+  window.FB.listo = true; // las pruebas automáticas esperan a esto
 })();
 
 /* Vista previa para el editor: recibe el nivel por postMessage (mismo origen) y lo monta sin lógica de juego */
@@ -4544,7 +3730,44 @@ function startPreview() {
 window.FB = { get G() { return G; }, Store, normalizeLevel, startLevel, levelDifficulty, estimateLevelTime, BUILTIN_PACK, exportLevelZip, importLevelFile, ITEM_TYPES, ENEMY_TYPES, VICTORY_MODES,
   AR, startXR, exitAR, enemySeesBomb, placeBombAt, camera, renderer, ic, ICONS, MODELS, PROC_MODELS, modelsReady, makeCharacterMesh, THREE,
   wallOrientations, WALL_FACE_AT, WALL_ROTS, wallModel, endGame,
-  get lastLoopError() { return lastLoopError; } };
+  get lastLoopError() { return lastLoopError; },
+  listo: false,
+  /* ---- Para las pruebas automáticas (con ?prueba el tiempo solo avanza con avanzar) ---- */
+  manual: MANUAL_CLOCK,
+  // Vuelve a poner la semilla del azar (solo con ?semilla)
+  semilla(n) { window.reiniciarSemilla?.(n); },
+  // Empieza un nivel con el azar recién sembrado (la primera vez se crea el paquete de caras, que también gasta azar)
+  async jugar(L, semilla = 1) { await loadProfile(); this.semilla(semilla); await startLevel(L); return this.estado(); },
+  // Avanza el juego `segundos` en pasos de `paso` (y dibuja un fotograma al final)
+  avanzar(segundos, paso = 1 / 60) {
+    for (let t = 0; t < segundos - 1e-9; t += paso) stepGame(Math.min(paso, segundos - t));
+    renderer.render(scene, camera);
+    return this.estado();
+  },
+  // Salta la presentación del nivel y empieza a jugar
+  empezar() { if (G?.state === 'intro') updateIntro(G.introT + 0.01); return this.estado(); },
+  // Pulsa una dirección ('u' | 'd' | 'l' | 'r', según la cámara) durante `segundos`
+  mover(dir, segundos) { input.keys.add(dir); try { return this.avanzar(segundos); } finally { input.keys.delete(dir); } },
+  // Lleva al jugador al centro de una casilla
+  irA(x, y) { const P = G.player; P.x = x; P.y = y; P.mesh.position.set(x, 0, y); return this.estado(); },
+  bomba() { placeBomb(); return this.estado(); },
+  // Resumen serializable del estado de la partida
+  estado() {
+    if (!G) return null;
+    const P = G.player, T = { [FLOOR]: '.', [WALL]: '#', [CRATE]: 'B', [BURNING]: '*' };
+    return {
+      nivel: G.L.id, estado: G.state, tiempo: G.time, puntos: G.score, llave: G.hasKey,
+      jugador: P && { x: P.x, y: P.y, vivo: P.alive, vidas: P.lives, bombas: P.maxBombs, alcance: P.range, velocidad: P.speed, escudo: P.shield },
+      enemigos: G.enemies.map(e => ({ tipo: e.type, x: e.x, y: e.y, vida: e.hp })),
+      bombas: G.bombs.map(b => ({ x: b.x, y: b.y })),
+      llamas: G.flames.size,
+      objetos: [...G.items.values()].map(it => ({ tipo: it.type, x: it.x, y: it.y, visible: it.revealed })),
+      salida: G.exit && { x: G.exit.x, y: G.exit.y, visible: G.exit.revealed, abierta: G.exit.open },
+      casillas: Array.from({ length: G.H }, (_, y) => Array.from({ length: G.W }, (_, x) => T[G.grid[idx(x, y)]]).join('')),
+      pantalla: document.querySelector('.overlay:not(.hidden)')?.id || null,
+    };
+  },
+};
 </script>
 </body>
 </html>

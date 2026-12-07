@@ -3,11 +3,16 @@ Un jueguecillo para pasar el rato...
 # Frikibomber
 
 Juego tipo Bomberman en 3D, jugable en AR, con caras personalizables a partir de fotos.
-Cada archivo HTML lleva su CSS y JS embebidos; Three.js se carga desde CDN.
+Cada página HTML lleva su CSS y su JS propio; lo común está en módulos de `js/` (sin compilar). Three.js se carga desde CDN.
+El plan de trabajo está en [PLAN.md](PLAN.md).
 
 - `juego.html` — el juego.
 - `caras.html` — caras y paquetes de personajes: creador de caras (cámara o foto), repartos por temática, exportar/importar.
 - `editor.html` — editor de niveles: mapa 2D, vista previa 3D, reglas, aspecto (imágenes y modelos `.glb`) y gestor de assets.
+- `js/core/` — capa de datos común, sin DOM ni Three.js: catálogos, formato de nivel, IndexedDB, `.zip`, dificultad e iconos.
+- `js/web/` — piezas comunes del navegador: descargas, iconos como imagen y dibujo de las caras.
+- `js/contenido/` — niveles del paquete incluido «Temporada 1».
+- `tests/` — pruebas automáticas; ver [docs/PRUEBAS.md](docs/PRUEBAS.md).
 - `modelos/` — todos los modelos 3D (`.glb`) para retocarlos en Blender: personaje, bomba, llama, muro, bloque, objeto, llave y salida. Ver [modelos/LEEME.md](modelos/LEEME.md).
 
 ## Probar en local
@@ -15,6 +20,8 @@ Cada archivo HTML lleva su CSS y JS embebidos; Three.js se carga desde CDN.
 ```
 python -m http.server 8765
 ```
+
+(o `npm run serve`, sin Python). Pruebas: `npm test` y `npm run test:e2e` (ver [docs/PRUEBAS.md](docs/PRUEBAS.md)).
 
 Abre <http://localhost:8765/juego.html> (o `caras.html`, `editor.html`).
 También está publicado en <https://skymaker.github.io/FrikimalismoGAME/juego.html>. Para jugar en el móvil (y para la AR en Android) hace falta servirlo por HTTPS.
@@ -47,7 +54,7 @@ Controles: joystick táctil + botón de bomba, o WASD/flechas + espacio en PC (E
 
 ## Paquete incluido: «Temporada 1»
 
-Once niveles integrados en `juego.html` (`BUILTIN_PACK`, ids `builtin-fb01` … `builtin-fb11`): diez de dificultad creciente
+Once niveles integrados (`BUILTIN_PACK` en `js/contenido/temporada1.js`, ids `builtin-fb01` … `builtin-fb11`): diez de dificultad creciente
 y uno extra con el jefe final. El tiempo necesario estimado va apretando cada vez más el límite (del 37 % al 80 %):
 
 | Nº | Nivel | Tamaño | Enemigos | Vidas | Tiempo necesario / límite | Dificultad |
@@ -73,7 +80,7 @@ Cada vez hay menos mejoras escondidas.
 
 ### Dificultad (1-100)
 
-`levelDifficulty(L)` (igual en `juego.html` y `editor.html`) suma ocho factores ponderados, cada uno entre 0 y 1:
+`levelDifficulty(L)` (`js/core/dificultad.js`; `editor.html` lleva todavía su copia) suma ocho factores ponderados, cada uno entre 0 y 1:
 
 - **Tiempo 25**: tiempo necesario estimado / tiempo límite. Hasta un 25 % no aprieta; desde el 90 %, al máximo.
 - **Enemigos 30**: Opinólogo 1, Spoiler 2,2, Troll 3, por su velocidad y vida respecto a las normales (/22).
@@ -229,5 +236,5 @@ Tocar a un enemigo es morir, pero solo cuenta su cuerpo: sus centros tienen que 
 - **Probar** guarda el nivel y lo abre en `juego.html?level=<id>`. Deshacer/rehacer con Ctrl+Z / Ctrl+Y y guardar con Ctrl+S.
 - La vista 3D es `juego.html?preview=1` dentro de un iframe (mismo motor que el juego).
 - Los iconos son SVG propios (sin emojis), definidos en el objeto `ICONS` de la capa de datos.
-- La capa de datos (formato de nivel, IndexedDB, `.zip`, paquetes de caras) está copiada en `juego.html`, `editor.html` y `caras.html`
-  (esta, además, con el dibujo de las caras y el creador): si cambia, hay que mantenerlas iguales.
+- La capa de datos (formato de nivel, IndexedDB, `.zip`, paquetes de caras) está en `js/core/` y la usan `juego.html` y
+  `caras.html`. `editor.html` lleva todavía su propia copia: se retira en la fase 1 del plan.

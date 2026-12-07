@@ -1,0 +1,14 @@
+{
+  "_nota": "Dificultad y tiempo necesario (s) de los niveles de «Temporada 1», tal como figuran en el README. Si cambian, es un cambio de diseño: actualizar aquí y en el README a la vez.",
+  "builtin-fb01": { "dificultad": 20, "necesario": 115, "limite": 310 },
+  "builtin-fb02": { "dificultad": 26, "necesario": 88, "limite": 210 },
+  "builtin-fb03": { "dificultad": 31, "necesario": 144, "limite": 280 },
+  "builtin-fb04": { "dificultad": 37, "necesario": 149, "limite": 280 },
+  "builtin-fb05": { "dificultad": 42, "necesario": 196, "limite": 340 },
+  "builtin-fb06": { "dificultad": 48, "necesario": 185, "limite": 290 },
+  "builtin-fb07": { "dificultad": 53, "necesario": 171, "limite": 260 },
+  "builtin-fb08": { "dificultad": 59, "necesario": 236, "limite": 330 },
+  "builtin-fb09": { "dificultad": 64, "necesario": 209, "limite": 270 },
+  "builtin-fb10": { "dificultad": 70, "necesario": 249, "limite": 310 },
+  "builtin-fb11": { "dificultad": 74, "necesario": 305, "limite": 380 }
+}
