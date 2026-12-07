@@ -1,0 +1,146 @@
+{
+  "id": "builtin-fb05",
+  "name": "Trending topic",
+  "rules": {
+    "timeLimit": 340,
+    "lives": 4
+  },
+  "skins": {},
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 13,
+    "y": 7
+  },
+  "tiles": [
+    "###############",
+    "#..BB.BBB.BB..#",
+    "#.#B#.#B#.#B#B#",
+    "#B..BB.B.BB..B#",
+    "#.#B#B#.#B#B#.#",
+    "#BBB.BB#BB.BBB#",
+    "#B#.#B#.#B#.#B#",
+    "#B..B........B#",
+    "#B#.#.#B#.#.#B#",
+    "#B.BB..#..BB.B#",
+    "#.#B#.#B#.#B#B#",
+    "#..BBBBBBBBB..#",
+    "###############"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 13,
+      "y": 1
+    },
+    {
+      "type": "wander",
+      "x": 1,
+      "y": 11
+    },
+    {
+      "type": "chaser",
+      "x": 5,
+      "y": 7
+    },
+    {
+      "type": "chaser",
+      "x": 9,
+      "y": 7
+    },
+    {
+      "type": "bomber",
+      "x": 13,
+      "y": 11
+    }
+  ],
+  "items": [
+    {
+      "type": "key",
+      "x": 8,
+      "y": 5
+    },
+    {
+      "type": "bomb",
+      "x": 6,
+      "y": 11
+    },
+    {
+      "type": "bomb",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "bomb",
+      "x": 11,
+      "y": 1
+    },
+    {
+      "type": "fire",
+      "x": 8,
+      "y": 1
+    },
+    {
+      "type": "fire",
+      "x": 3,
+      "y": 10
+    },
+    {
+      "type": "fire",
+      "x": 3,
+      "y": 11
+    },
+    {
+      "type": "speed",
+      "x": 1,
+      "y": 7
+    },
+    {
+      "type": "pass",
+      "x": 5,
+      "y": 6
+    },
+    {
+      "type": "life",
+      "x": 7,
+      "y": 2
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "type": "coin",
+      "x": 13,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 9,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 13,
+      "y": 5
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 7,
+      "y": 11
+    }
+  ]
+}

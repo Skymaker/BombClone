@@ -25,14 +25,18 @@
     "paquetesDeNiveles": "[APARTADO PAQUETES DE NIVELES]",
     "ayudaPaquetes": "[AYUDA DE LOS PAQUETES DE NIVELES]",
     "nuevoGrupo": "[TEXTO DEL BOTÓN NUEVO GRUPO]",
-    "volver": "[TEXTO DEL BOTÓN VOLVER]"
+    "volver": "[TEXTO DEL BOTÓN VOLVER]",
+    "mejorasAleatoriasSi": "[VALOR: MEJORAS ALEATORIAS ACTIVADAS]",
+    "mejorasAleatoriasNo": "[VALOR: MEJORAS DEL NIVEL]",
+    "si": "[VALOR SÍ]",
+    "no": "[VALOR NO]"
   },
   "ayuda": {
     "titulo": "[TÍTULO DE CÓMO JUGAR]",
     "controles": "[APARTADO CONTROLES]",
     "controlesMovil": "[EXPLICACIÓN DE LOS CONTROLES EN MÓVIL]",
     "controlesOrdenador": "[EXPLICACIÓN DE LOS CONTROLES EN ORDENADOR]",
-    "camara": "[EXPLICACIÓN DE LA CÁMARA Y LA REALIDAD AUMENTADA]",
+    "camara": "[EXPLICACIÓN DEL BOTÓN DE CÁMARA]",
     "objetivo": "[APARTADO OBJETIVO]",
     "reglas": [
       "[REGLA 1 DE CÓMO JUGAR]",
@@ -41,7 +45,8 @@
       "[REGLA 4 DE CÓMO JUGAR]"
     ],
     "objetos": "[APARTADO OBJETOS]",
-    "enemigos": "[APARTADO ENEMIGOS]"
+    "enemigos": "[APARTADO ENEMIGOS]",
+    "camaraAR": "[EXPLICACIÓN DEL BOTÓN DE REALIDAD AUMENTADA]"
   },
   "objetivos": {
     "exit": "[OBJETIVO: LLEGAR A LA SALIDA]",
@@ -60,20 +65,22 @@
     "salidaAbiertaSinEncontrar": "[AVISO SALIDA ABIERTA SIN ENCONTRAR]",
     "llaveAparece": "[AVISO HA APARECIDO LA LLAVE]",
     "mejorasPerdidas": "[AVISO MEJORAS PERDIDAS]",
-    "enemigoDerrotado": "[AVISO AL DERROTAR A UN ENEMIGO (usa {enemigo})]",
+    "enemigoDerrotado": "[AVISO AL ELIMINAR A UN ENEMIGO (usa {enemigo} y {puntos})]",
     "jefeDerrotado": "[AVISO AL DERROTAR AL JEFE (usa {enemigo})]",
     "fogueo": "[AVISO DE BOMBA DE FOGUEO (usa {objeto})]",
-    "relojDeArena": "[AVISO DEL RELOJ DE ARENA]",
+    "relojDeArena": "[AVISO DEL RELOJ DE ARENA (usa {objeto})]",
     "segundosExtra": "[AVISO DE SEGUNDOS EXTRA (usa {segundos})]",
     "camaraSeguir": "[AVISO CÁMARA SIGUIENDO AL JUGADOR]",
     "camaraTablero": "[AVISO CÁMARA DEL TABLERO COMPLETO]",
-    "personajesDe": "[AVISO DE CAMBIO DE PAQUETE DE CARAS (usa {paquete})]"
+    "personajesDe": "[AVISO DE CAMBIO DE PAQUETE DE CARAS (usa {paquete})]",
+    "vidaDelJefe": "[ETIQUETA DE LA VIDA DEL JEFE]"
   },
   "pausa": {
     "titulo": "[TÍTULO DE LA PAUSA]",
     "continuar": "[TEXTO DEL BOTÓN CONTINUAR]",
     "reiniciar": "[TEXTO DEL BOTÓN REINICIAR NIVEL]",
-    "menu": "[TEXTO DEL BOTÓN MENÚ PRINCIPAL]"
+    "menu": "[TEXTO DEL BOTÓN MENÚ PRINCIPAL]",
+    "mejorasAleatorias": "[AVISO DE MEJORAS ALEATORIAS EN LA PAUSA]"
   },
   "fin": {
     "victoria": "[TÍTULO DE VICTORIA]",

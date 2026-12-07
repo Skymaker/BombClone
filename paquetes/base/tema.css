@@ -1,0 +1,9 @@
+/* Tema del paquete base: el sobrio que trae el juego (sus estilos ya están en juego.html).
+   Un paquete puede cambiar estas variables y añadir reglas para las clases del juego; ver paquetes/vacio/tema.css. */
+:root {
+  --tema-1: #ffd166;
+  --tema-2: #ef476f;
+  --tema-3: #4cc9f0;
+  --fuente-titulos: system-ui, "Segoe UI", Roboto, sans-serif;
+  --fuente-texto: system-ui, "Segoe UI", Roboto, sans-serif;
+}

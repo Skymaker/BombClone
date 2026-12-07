@@ -1,0 +1,152 @@
+{
+  "id": "builtin-fb09",
+  "name": "El algoritmo",
+  "rules": {
+    "timeLimit": 270,
+    "lives": 3
+  },
+  "skins": {
+    "enemies": {
+      "chaser": {
+        "speed": 2.6
+      },
+      "bomber": {
+        "speed": 2.3
+      }
+    }
+  },
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 13,
+    "y": 9
+  },
+  "tiles": [
+    "###################",
+    "#..B..BB...BB..B..#",
+    "#.#B#B#B#.#B#B#B#B#",
+    "#BBBBBBB.B.BBBBBBB#",
+    "#B#.#B#.#B#.#.#.#B#",
+    "#.....BB.#.B......#",
+    "#.#.#.#B#.#B#.#.#.#",
+    "#.....B..B..B.....#",
+    "#B#B#B#.#B#.#B#B#B#",
+    "#..BBB..B#B..BBB..#",
+    "#B#B#.#B#B#.#.#B#B#",
+    "#.BB.BBBBBBBBB.BB.#",
+    "#.#.#.#.#.#.#.#.#B#",
+    "#.B..BB.B.B.BB..BB#",
+    "###################"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 17,
+      "y": 1
+    },
+    {
+      "type": "wander",
+      "x": 1,
+      "y": 13
+    },
+    {
+      "type": "chaser",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "type": "chaser",
+      "x": 13,
+      "y": 5
+    },
+    {
+      "type": "bomber",
+      "x": 7,
+      "y": 9
+    },
+    {
+      "type": "bomber",
+      "x": 11,
+      "y": 9
+    }
+  ],
+  "items": [
+    {
+      "type": "key",
+      "x": 14,
+      "y": 3
+    },
+    {
+      "type": "bomb",
+      "x": 10,
+      "y": 11
+    },
+    {
+      "type": "fire",
+      "x": 12,
+      "y": 11
+    },
+    {
+      "type": "fire",
+      "x": 11,
+      "y": 11
+    },
+    {
+      "type": "speed",
+      "x": 6,
+      "y": 7
+    },
+    {
+      "type": "pass",
+      "x": 12,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 2,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 9,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 15,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "coin",
+      "x": 16,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 13,
+      "y": 3
+    },
+    {
+      "type": "shield",
+      "x": 5,
+      "y": 13
+    }
+  ]
+}

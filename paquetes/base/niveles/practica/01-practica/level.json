@@ -1,0 +1,63 @@
+{
+  "id": "builtin-base01",
+  "name": "Práctica",
+  "rules": {
+    "timeLimit": 240,
+    "lives": 5,
+    "victory": "enemies-exit"
+  },
+  "skins": {},
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 9,
+    "y": 7
+  },
+  "tiles": [
+    "###########",
+    "#...B.B...#",
+    "#.#B#.#B#.#",
+    "#.B..B..B.#",
+    "#B#.#B#.#B#",
+    "#..B...B..#",
+    "#.#B#.#B#.#",
+    "#...B.B...#",
+    "###########"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 9,
+      "y": 1
+    },
+    {
+      "type": "wander",
+      "x": 1,
+      "y": 7
+    }
+  ],
+  "items": [
+    {
+      "type": "bomb",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "type": "fire",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "coin",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "speed",
+      "x": 5,
+      "y": 4
+    }
+  ]
+}

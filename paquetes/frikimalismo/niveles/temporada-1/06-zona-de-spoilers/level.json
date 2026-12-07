@@ -1,0 +1,131 @@
+{
+  "id": "builtin-fb06",
+  "name": "Zona de spoilers",
+  "rules": {
+    "timeLimit": 290,
+    "lives": 3
+  },
+  "skins": {},
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 10,
+    "y": 11
+  },
+  "tiles": [
+    "#################",
+    "#..BBBB...BBB...#",
+    "#.#.#B#.#.#B#.#.#",
+    "#B.B..BBBBB..B.B#",
+    "#.#B#.#.#.#.#B#.#",
+    "#.BB...B.B...BB.#",
+    "#.#.#.B.B.B.#.#.#",
+    "#B..BBB.B.BBB..B#",
+    "#.#B#.#.#.#.#B#.#",
+    "#B.BBBB...BBBB.B#",
+    "#.#B#B#B#B#B#B#.#",
+    "#...BBBBBBBBB...#",
+    "#################"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 15,
+      "y": 1
+    },
+    {
+      "type": "wander",
+      "x": 1,
+      "y": 11
+    },
+    {
+      "type": "chaser",
+      "x": 15,
+      "y": 11
+    },
+    {
+      "type": "bomber",
+      "x": 8,
+      "y": 1
+    }
+  ],
+  "items": [
+    {
+      "type": "key",
+      "x": 15,
+      "y": 3
+    },
+    {
+      "type": "bomb",
+      "x": 10,
+      "y": 6
+    },
+    {
+      "type": "bomb",
+      "x": 3,
+      "y": 9
+    },
+    {
+      "type": "fire",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "type": "fire",
+      "x": 7,
+      "y": 5
+    },
+    {
+      "type": "speed",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "type": "shield",
+      "x": 5,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 12,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 4,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 6,
+      "y": 6
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "coin",
+      "x": 7,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "type": "kick",
+      "x": 6,
+      "y": 9
+    }
+  ]
+}

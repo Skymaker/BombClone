@@ -1,4 +1,4 @@
-import { DEFAULT_RULES, ENEMY_TYPES } from './catalogo.js';
+import { DEFAULT_RULES, ENEMY_TYPES, itemEffect } from './catalogo.js';
 /* Módulo puro: sin DOM ni Three.js (se prueba con node --test). */
 /* ---------- Dificultad estimada de un nivel (1-100) ----------
    Tiempo necesario (estimateLevelTime): lo que tarda un jugador normal en cumplir el objetivo, en segundos:
@@ -6,12 +6,13 @@ import { DEFAULT_RULES, ENEMY_TYPES } from './catalogo.js';
                  (70 % de la inicial, por giros y esperas) y cada bloque además mecha + llama + 1 s de ir y volver;
                  si la llave o la salida están escondidas bajo un bloque, ese tramo ×1,6 (hay que buscarlas)
      enemigos    por cada uno: la mitad del camino hasta su sitio (se mueven y salen al encuentro)
-                 + intentos × (mecha + 1,5 s); intentos: Opinólogo 1,5 · Spoiler 1,2 · Troll 1,5 por cada vida
+                 + intentos × (mecha + 1,5 s); intentos según el comportamiento: vagabundo 1,5 · perseguidor 1,2 ·
+                 bombardero 1,5 por cada vida
                  · jefe 0,8 por cada vida (es grande: cuesta poco acertarle, pero aguanta 20)
      margen      10 s
    Dificultad: suma ponderada de ocho factores, cada uno entre 0 y 1:
      tiempo   25   (tiempo necesario / tiempo límite − 0,25) / 0,65: hasta un 25 % del límite no aprieta; desde el 90 %, al máximo
-     enemigos 30   peso de cada enemigo (Opinólogo 1, Spoiler 2,2, Troll 3, jefe 12) × velocidad y vida respecto a las normales, /22
+     enemigos 30   peso de cada enemigo (vagabundo 1, perseguidor 2,2, bombardero 3, jefe 12) × velocidad y vida respecto a las normales, /22
      mejoras  12   1 − (mejoras del mapa + bombas y alcance iniciales de más + velocidad inicial de más) /12
      vidas    10   (5 − vidas) /4
      densidad  8   enemigos por cada 100 casillas transitables, /8
@@ -47,7 +48,7 @@ export function estimateLevelTime(L) {
   const needEnemies = mode.startsWith('enemies') && enemies.length > 0, needKey = mode.includes('key'), needExit = mode.endsWith('exit');
   const hidden = p => L.tiles[p.y]?.[p.x] === 'B';
   let route = 0, at = L.player;
-  const key = (L.items || []).find(i => i.type === 'key');
+  const key = (L.items || []).find(i => itemEffect(i.type) === 'llave');
   for (const target of [needKey && key, needExit && L.exit]) {
     if (!target) continue;
     const c = levelPathCosts(L, at, R)(target);
@@ -57,11 +58,11 @@ export function estimateLevelTime(L) {
   let hunt = 0;
   if (needEnemies) {
     const fromStart = levelPathCosts(L, L.player, R);
-    const TRIES = { wander: 1.5, chaser: 1.2, bomber: 1.5, boss: 0.8 };
+    const TRIES = { vagabundo: 1.5, perseguidor: 1.2, bombardero: 1.5, jefe: 0.8 };
     for (const e of enemies) {
-      const base = ENEMY_TYPES[e.type], hp = L.skins?.enemies?.[e.type]?.hp || base.hp;
+      const base = ENEMY_TYPES[e.type], hp = L.skins?.enemies?.[e.type]?.hp || base.hp, b = base.comportamiento;
       const c = fromStart(e);
-      hunt += (c < Infinity ? c / 2 : 0) + (TRIES[e.type] || 1.5) * (e.type === 'bomber' || e.type === 'boss' ? hp : 1) * (R.bombTimer + 1.5);
+      hunt += (c < Infinity ? c / 2 : 0) + (TRIES[b] || 1.5) * (b === 'bombardero' || b === 'jefe' ? hp : 1) * (R.bombTimer + 1.5);
     }
   }
   const needed = Math.round(route + hunt + 10);
@@ -73,11 +74,11 @@ export function levelDifficulty(L, detail = false) {
   const clamp = v => Math.max(0, Math.min(1, v));
   let open = 0;
   for (const r of L.tiles) for (const c of r) if (c !== '#') open++;
-  const ENEMY_WEIGHT = { wander: 1, chaser: 2.2, bomber: 3, boss: 12 };
+  const ENEMY_WEIGHT = { vagabundo: 1, perseguidor: 2.2, bombardero: 3, jefe: 12 };
   let threat = 0;
   for (const e of L.enemies || []) {
     const base = ENEMY_TYPES[e.type], sk = L.skins?.enemies?.[e.type] || {};
-    threat += (ENEMY_WEIGHT[e.type] || 1) * ((sk.speed || base.speed) / base.speed) * ((sk.hp || base.hp) / base.hp);
+    threat += (ENEMY_WEIGHT[base.comportamiento] || 1) * ((sk.speed || base.speed) / base.speed) * ((sk.hp || base.hp) / base.hp);
   }
   // Pasos desde el inicio hasta el enemigo más cercano (los bloques cuentan como paso: hay que abrirlos)
   const d = new Array(W * H).fill(Infinity), q = [L.player];
@@ -90,8 +91,8 @@ export function levelDifficulty(L, detail = false) {
     }
   }
   const near = Math.min(99, ...(L.enemies || []).map(e => d[e.y * W + e.x]));
-  const UPGRADE = { bomb: 1, fire: 1, speed: 1, kick: 1, pass: 1, shield: 1, life: 2 };
-  const ups = (L.items || []).reduce((s, it) => s + (UPGRADE[it.type] || 0), 0)
+  const UPGRADE = { bomba: 1, alcance: 1, velocidad: 1, patada: 1, atravesar: 1, escudo: 1, vida: 2 };   // por efecto
+  const ups = (L.items || []).reduce((s, it) => s + (UPGRADE[itemEffect(it.type)] || 0), 0)
             + (R.startBombs - 1) * 2 + (R.startRange - 2) * 2 + Math.max(0, R.startSpeed - DEFAULT_RULES.startSpeed) * 2;
   const n = (L.enemies || []).length;
   const time = estimateLevelTime(L);

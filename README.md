@@ -8,12 +8,27 @@ El plan de trabajo está en [PLAN.md](PLAN.md).
 
 - `juego.html` — el juego.
 - `caras.html` — caras y paquetes de personajes: creador de caras (cámara o foto), repartos por temática, exportar/importar.
-- `js/core/` — capa de datos común, sin DOM ni Three.js: catálogos, formato de nivel, IndexedDB, `.zip`, dificultad e iconos.
-- `js/web/` — piezas comunes del navegador: descargas, iconos como imagen y dibujo de las caras.
-- `js/contenido/` — niveles del paquete incluido «Temporada 1».
-- `paquetes/vacio/` — plantilla de paquete de personalización, con todo lo personalizable entre corchetes (el juego aún no carga paquetes).
+- `js/core/` — capa de datos común, sin DOM ni Three.js: paquetes, catálogos, textos, formato de nivel, IndexedDB, `.zip`, dificultad e iconos.
+- `js/web/` — piezas comunes del navegador: el paquete activo (`paquete.js`), descargas, iconos como imagen y dibujo de las caras.
+- `paquetes/` — **paquetes de personalización** (ver más abajo): `base` (neutro), `frikimalismo` (Frikibomber: el que se
+  usa por defecto) y `vacio` (plantilla con todo lo personalizable entre corchetes). `paquetes/index.json` dice cuáles se sirven.
 - `tests/` — pruebas automáticas; ver [docs/PRUEBAS.md](docs/PRUEBAS.md).
-- `modelos/` — todos los modelos 3D (`.glb`) para retocarlos en Blender: personaje, bomba, llama, muro, bloque, objeto, llave y salida. Ver [modelos/LEEME.md](modelos/LEEME.md).
+- `docs/` — formato de paquete ([paquete.schema.json](docs/paquete.schema.json)), modelos 3D ([MODELOS.md](docs/MODELOS.md)) y pruebas.
+
+## Paquetes de personalización
+
+Todo lo que da personalidad al juego sale de un **paquete**: nombre, título, lema y logo; tema (CSS y fuentes); textos;
+reglas por defecto; enemigos, objetos y trajes (nombre, icono, color, valores) con el comportamiento o el efecto que tienen
+en el motor; modelos 3D, muros, fondos, iconos, sonidos y niveles incluidos. Un paquete es una carpeta con un
+`paquete.json` (formato en [docs/paquete.schema.json](docs/paquete.schema.json), plantilla comentada en
+[paquetes/vacio/](paquetes/vacio/LEEME.md)) que **hereda** del paquete `base` lo que no trae. Solo datos, CSS e imágenes:
+nada de código.
+
+- Por defecto se usa el primero de `paquetes/index.json` (`frikimalismo`); `juego.html?paquete=base` fuerza otro.
+- `base` es el juego neutro: sin marca, con los modelos hechos por código y un nivel de práctica.
+- Claves técnicas del motor que no son de la marca y no cambian (para no perder datos guardados): la base de datos
+  `frikibomber`, las claves `fb…` de `localStorage`, la extensión `.frikibomber.zip`, los mensajes `frikibomber-preview`
+  del visor y los ids de tipo `wander`, `coin`… de los niveles.
 
 ## Probar en local
 
@@ -36,8 +51,8 @@ Controles: joystick táctil + botón de bomba, o WASD/flechas + espacio en PC (E
 - **Estilo Cómic** en toda la interfaz del juego: paneles amarillos con tramado de puntos, contornos negros gruesos,
   sombras duras y letra de viñeta (Bangers). El marcador y los avisos son bocadillos blancos (las vidas, en rojo), el
   botón de bomba es un estallido amarillo y el título FRIKIBOMBER va en rojo inclinado. La bomba del logo de
-  Frikimalismo FM es la de siempre. Todo está en el bloque «Tema Cómic» al final del CSS de `juego.html`; la página de caras
-  (`caras.html`) tiene el suyo, con los mismos colores y la misma letra.
+  Frikimalismo FM es la de siempre. Todo está en el tema del paquete, `paquetes/frikimalismo/tema.css` (también las
+  reglas de la página de caras, `caras.html`); con el paquete `base` el juego tiene su estilo sobrio.
 - El menú principal solo tiene **Jugar**, **Cómo jugar**, **Configuración** y el **carrusel de niveles**: el nivel elegido
   en el centro (vista previa del mapa y nombre) y sus vecinos cortados a los lados, desvaneciéndose hacia fuera. Se cambia
   deslizando, con las flechas (también del teclado) o tocando uno de los lados; tocar el del centro o Intro lo juega.
@@ -46,7 +61,7 @@ Controles: joystick táctil + botón de bomba, o WASD/flechas + espacio en PC (E
 - **Configuración**: mejoras aleatorias, sonido, pantalla completa, fondo, paquete de personajes y caras, la lista de niveles
   (exportar, borrar, con su dificultad), importar y los paquetes de niveles.
 - **Fondo** (en Configuración): el degradado de siempre, con un selector para cambiarle el color (el centro es el color
-  elegido; el medio y el borde salen oscureciéndolo), el incluido **Cómic** (`fondos/comic.webp`, 1920×1080) o imágenes
+  elegido; el medio y el borde salen oscureciéndolo), los del paquete (**Cómic**, `paquetes/frikimalismo/fondos/comic.webp`, 1920×1080) o imágenes
   propias con **Subir imagen**. Las subidas se reducen a 1920 px por el lado más largo, se recomprimen (WebP, o JPEG si el
   navegador no sabe hacer WebP) y se guardan en el dispositivo (IndexedDB, meta `background`); se pueden borrar.
   La imagen cubre toda la pantalla (recortada al centro si la proporción no coincide). En realidad aumentada no hay fondo.
@@ -54,7 +69,7 @@ Controles: joystick táctil + botón de bomba, o WASD/flechas + espacio en PC (E
 
 ## Paquete incluido: «Temporada 1»
 
-Once niveles integrados (`BUILTIN_PACK` en `js/contenido/temporada1.js`, ids `builtin-fb01` … `builtin-fb11`): diez de dificultad creciente
+Once niveles integrados (`paquetes/frikimalismo/niveles/temporada-1/`, ids `builtin-fb01` … `builtin-fb11`): diez de dificultad creciente
 y uno extra con el jefe final. El tiempo necesario estimado va apretando cada vez más el límite (del 37 % al 80 %):
 
 | Nº | Nivel | Tamaño | Enemigos | Vidas | Tiempo necesario / límite | Dificultad |
@@ -142,18 +157,18 @@ En el resto de dispositivos (iPhone incluido) el botón de AR no aparece y se ju
 
 ## Salida
 
-La salida es un anillo tipo Stargate (`modelos/salida.glb`, modelo propio de 19 KB). Gira despacio sobre sí misma; si está
+La salida es un anillo tipo Stargate (`paquetes/frikimalismo/modelos/salida.glb`, modelo propio de 19 KB). Gira despacio sobre sí misma; si está
 entre dos muros arriba y abajo empieza girada 45°. Cerrada, el anillo está vacío y las luces apagadas; al abrirse, sale del
 centro un remolino de olas azules. Con una imagen propia del nivel, la imagen gira dentro del anillo; un `.glb` propio
 sustituye al anillo.
 
 ## Llave
 
-La llave es un ZPM propio (`modelos/llave.glb`, 20 KB, sin texturas) con los colores de una vidriera: ámbar, verde y
+La llave es un ZPM propio (`paquetes/frikimalismo/modelos/llave.glb`, 20 KB, sin texturas) con los colores de una vidriera: ámbar, verde y
 rojo con líneas de plomo y la tapa en flor. Flota, gira y brilla con un halo ámbar que late, para que destaque entre los
 bloques. Bloqueada (mientras quedan enemigos) se ve semitransparente y sin brillo.
 
-Las llamas son **lenguas de fuego** (`modelos/llama.glb`, una sola lengua amarilla en la base y roja en la punta):
+Las llamas son **lenguas de fuego** (`paquetes/frikimalismo/modelos/llama.glb`, una sola lengua amarilla en la base y roja en la punta):
 7 en la casilla de la bomba y 5 en cada casilla de los brazos, cada una con su altura y su baile. La explosión **se
 expande** desde el centro: llega a cada casilla 0,05 s después que a la anterior (0,2 s en total como mucho, por largo
 que sea el alcance) y cada tramo sale estirándose hacia fuera con un pequeño rebote. Es solo el dibujo: la llama quema
@@ -195,7 +210,7 @@ Tocar a un enemigo es morir, pero solo cuenta su cuerpo: sus centros tienen que 
 
 ## Personajes
 
-- Cuerpo propio (`modelos/personaje.glb`, 61 KB): campesino low-poly sin cabeza con capucha, cinturón y botas, textura de
+- Cuerpo propio (`paquetes/frikimalismo/modelos/personaje.glb`, 61 KB): campesino low-poly sin cabeza con capucha, cinturón y botas, textura de
   paleta propia; la camisa se pinta del color de cada personaje. Los codos se doblan al andar.
 - Cara en **tarjeta** (sobre los hombros) o **recortada** (sin marco, con borde de pegatina, grande y delante del cuerpo).
 - Trajes del jugador: básico, superhéroe (capa y emblema) y locutor (micrófono y chapa FM).

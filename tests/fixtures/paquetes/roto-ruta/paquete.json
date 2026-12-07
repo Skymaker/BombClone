@@ -1,0 +1,3 @@
+{ "formato": "paquete-juego", "version": 1, "id": "roto-ruta", "tema": { "css": "../../juego.css" },
+  "fondos": [{ "id": "a", "imagen": "/etc/fondo.png" }, { "id": "b", "imagen": "https://ejemplo.com/b.png" }],
+  "iconos": { "x": "iconos/x.js" } }

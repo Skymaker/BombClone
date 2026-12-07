@@ -36,7 +36,7 @@ test('importar un paquete .caras.zip con reparto y exportarlo igual', async ({ p
   expect(info.reparto.enemies.wander.face).toBe(info.caras[1]);
   // Cada PNG exportado lleva la marca tEXt con su nombre e id
   const png = Buffer.from(await out.file(info.caras[0]).async('uint8array'));
-  expect(png.includes(Buffer.from('tEXtFrikibomber\0', 'latin1'))).toBe(true);
+  expect(png.includes(Buffer.from('tEXtCaraJuego\0', 'latin1'))).toBe(true);
 });
 
 test('un .zip sin imágenes da un aviso', async ({ page }) => {

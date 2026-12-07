@@ -1,0 +1,10 @@
+[
+  {
+    "id": "frikimalismo",
+    "ruta": "paquetes/frikimalismo"
+  },
+  {
+    "id": "base",
+    "ruta": "paquetes/base"
+  }
+]

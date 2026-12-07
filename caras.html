@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="pag-caras">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,9 +7,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Frikibomber — Caras y paquetes</title>
+<title>Caras y paquetes</title>
+<!-- Las fuentes, el tema y el nombre del juego los pone el paquete activo (js/web/paquete.js) -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&display=swap">
 <style>
   :root{--accent:#ffb703;--card:#262d52;--row:#323a68}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -94,49 +94,6 @@
   #toast.show{opacity:1}
   .ic{width:1.2em;height:1.2em;vertical-align:-.25em;flex:none;display:inline-block}
   .row button .ic{width:20px;height:20px;vertical-align:middle}
-  /* ===================== Tema Cómic (como en el juego) =====================
-     Tramado de puntos, contornos negros gruesos, sombras duras, letra de viñeta (Bangers) y bocadillos.
-     Va al final para sustituir a los estilos de arriba. */
-  :root{--ink:#111;--comicY:#ffe14d;--comicR:#ff3b30;--comicB:#4dc9ff;--comicFont:"Bangers",system-ui,sans-serif;
-    --dots:radial-gradient(circle,rgba(0,0,0,.12) 1.3px,transparent 1.7px) 0 0/10px 10px}
-  html{color:var(--ink)}
-  .top h1{font-family:var(--comicFont);font-weight:400;font-size:34px;letter-spacing:1px;color:var(--comicR);
-    -webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
-  .top h1 .ic{filter:drop-shadow(2px 2px 0 var(--ink))}
-  .top a{background:var(--comicB);color:var(--ink);border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink);
-    font-family:var(--comicFont);font-weight:400;font-size:20px;letter-spacing:.5px;padding:6px 12px}
-  .card{background:var(--comicY) var(--dots);color:var(--ink);border:4px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink)}
-  .card h2{font-family:var(--comicFont);font-weight:400;font-size:22px;letter-spacing:1px;opacity:1;text-transform:none;color:var(--ink)}
-  .hint{opacity:.8}
-  .btn{background:var(--comicR);color:#fff;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;border:3px solid var(--ink);border-radius:6px;
-    box-shadow:4px 4px 0 var(--ink);font-family:var(--comicFont);font-weight:400;font-size:22px;letter-spacing:1px;padding:8px}
-  .btn.sec{background:var(--comicB);color:var(--ink);-webkit-text-stroke:0}
-  .btn.small{font-size:18px;padding:5px}
-  .btn.danger{background:#ff8a80;color:var(--ink);-webkit-text-stroke:0}
-  .btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-  .row{background:#fff;border:3px solid var(--ink);border-radius:6px}
-  .row.sel{outline:3px solid var(--comicR);outline-offset:1px;border-color:var(--ink)}
-  .row button{background:var(--comicB);color:var(--ink);border:2.5px solid var(--ink);border-radius:6px;box-shadow:2px 2px 0 var(--ink)}
-  .row button.on{background:var(--comicR);color:#fff}
-  .row .faces span{border:2px solid var(--ink);background-color:#fff3b0}
-  .badge{background:var(--comicR);color:#fff;border:2px solid var(--ink)}
-  .packHead input,.faceBar input{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:6px}
-  .tabs button,.seg button{background:#fff;color:var(--ink);border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
-    font-family:var(--comicFont);font-weight:400;font-size:17px;letter-spacing:.5px}
-  .tabs button{border-radius:16px}.seg button{border-radius:6px}
-  .tabs button.on,.seg button.on{background:var(--comicR);color:#fff;-webkit-text-stroke:.6px var(--ink);paint-order:stroke fill}
-  .tabs button img{border:1.5px solid var(--ink)}
-  .who,.faceBar{background:#fff;border:3px solid var(--ink);border-radius:6px}
-  .stageBox{border:4px solid var(--ink);border-radius:6px;box-shadow:5px 5px 0 var(--ink);
-    background:repeating-conic-gradient(#fff 0 25%,#fff3b0 0 50%) 0 0/24px 24px}
-  .busy{background:rgba(255,225,77,.92);color:var(--ink)}
-  .gallery .face{background-color:#fff;border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink)}
-  .gallery .face.on{outline:3px solid var(--comicR);outline-offset:1px;border-color:var(--ink)}
-  .gallery .face.who::after{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
-  .gallery .face button{background:var(--comicB);color:var(--ink);border:2px solid var(--ink)}
-  .gallery .face button.del{background:var(--comicR);color:#fff}
-  .faceBar .thumb{border:2px solid var(--ink);border-radius:6px}
-  #toast{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
 </style>
 </head>
 <body>
@@ -147,7 +104,7 @@
 
 <section class="card">
   <h2>Paquetes</h2>
-  <p class="hint">Cada paquete es un reparto completo con sus caras: el jugador, Opinólogo, Spoiler y Troll. El juego usa el paquete <b>en uso</b> y cambia a todos los personajes a la vez.</p>
+  <p class="hint">Cada paquete es un reparto completo con sus caras: el jugador, <span id="castNames">y los enemigos</span>. El juego usa el paquete <b>en uso</b> y cambia a todos los personajes a la vez.</p>
   <div id="packList"></div>
   <div class="row2">
     <button class="btn" id="btnPackNew"><i data-ic="plus"></i> Nuevo paquete</button>
@@ -230,6 +187,7 @@
 <div id="toast"></div>
 
 <script type="module">
+import { Pack } from './js/web/paquete.js';   // el primero: carga el paquete activo
 import { uid, esc, slug } from './js/core/util.js';
 import { ENEMY_TYPES, PLAYER_COLOR, FACE_STYLES, COSTUMES, FACE_STYLE_ICON, COSTUME_ICON, DEFAULT_COSTUME } from './js/core/catalogo.js';
 import { ic } from './js/core/iconos.js';
@@ -245,11 +203,16 @@ import { roundRect, drawFaceCard, drawCutout } from './js/web/caras-dibujo.js';
 const $ = s => document.querySelector(s);
 
 /* =====================================================================
-   3. PNG CON LA MARCA DE FRIKIBOMBER
-   Las caras exportadas llevan un bloque tEXt «Frikibomber» con {"tipo":"cara","nombre":…,"id":…}: al importarlas
-   se recupera su nombre y, si ya estaban en este navegador, no se duplican (mismo id).
+   3. PNG CON MARCA
+   Las caras exportadas llevan un bloque tEXt «CaraJuego» con {"tipo":"cara","nombre":…,"id":…}: al importarlas
+   se recupera su nombre y, si ya estaban en este navegador, no se duplican (mismo id). Se siguen leyendo las que
+   exportaban las versiones anteriores, con la marca del juego original (FACE_PNG_OLD_KEYS).
    ===================================================================== */
-const FACE_PNG_KEY = 'Frikibomber';
+const FACE_PNG_KEY = 'CaraJuego', FACE_PNG_OLD_KEYS = ['Frikibomber'];
+{
+  const names = Object.values(ENEMY_TYPES).filter(T => T.comportamiento !== 'jefe').map(T => T.name);
+  if (names.length) $('#castNames').textContent = names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names.at(-1)}` : names[0];
+}
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
   for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
@@ -258,7 +221,11 @@ const CRC_TABLE = (() => {
 const crc32 = bytes => { let c = 0xffffffff; for (const b of bytes) c = CRC_TABLE[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 const PNG_SIG = [137, 80, 78, 71, 13, 10, 26, 10];
 const isPng = u => u.length > 8 && PNG_SIG.every((b, i) => u[i] === b);
-const isOurChunk = (u, at, len) => new TextDecoder('latin1').decode(u.subarray(at + 8, at + 8 + Math.min(len, 12))) === FACE_PNG_KEY + '\0';
+// La marca de un bloque tEXt nuestro (la actual o una antigua), o null
+const ourChunkKey = (u, at, len) => {
+  const head = new TextDecoder('latin1').decode(u.subarray(at + 8, at + 8 + Math.min(len, 16)));
+  return [FACE_PNG_KEY, ...FACE_PNG_OLD_KEYS].find(k => head.startsWith(k + '\0')) || null;
+};
 
 // Quita la marca que tuviera y, si se pasa meta, pone una nueva justo después de IHDR
 function rewritePng(u, meta = null) {
@@ -267,7 +234,7 @@ function rewritePng(u, meta = null) {
   let at = 8, insertAfter = 1;
   while (at + 8 <= u.length) {
     const len = dv.getUint32(at), type = String.fromCharCode(...u.subarray(at + 4, at + 8)), end = at + 12 + len;
-    if (!(type === 'tEXt' && isOurChunk(u, at, len))) parts.push(u.subarray(at, end));
+    if (!(type === 'tEXt' && ourChunkKey(u, at, len))) parts.push(u.subarray(at, end));
     if (type === 'IHDR') insertAfter = parts.length;
     at = end;
   }
@@ -290,8 +257,9 @@ function faceMetaFromPng(u) {
   for (let at = 8; at + 8 <= u.length;) {
     const len = dv.getUint32(at), type = String.fromCharCode(...u.subarray(at + 4, at + 8));
     if (type === 'IDAT' || type === 'IEND') break;
-    if (type === 'tEXt' && isOurChunk(u, at, len)) {
-      try { const m = JSON.parse(new TextDecoder('latin1').decode(u.subarray(at + 8 + FACE_PNG_KEY.length + 1, at + 8 + len)));
+    const key = type === 'tEXt' && ourChunkKey(u, at, len);
+    if (key) {
+      try { const m = JSON.parse(new TextDecoder('latin1').decode(u.subarray(at + 8 + key.length + 1, at + 8 + len)));
             return m?.tipo === 'cara' ? m : null; } catch { return null; }
     }
     at += 12 + len;
@@ -308,7 +276,7 @@ async function toPngBytes(blob) {
 }
 const facePng = async a => rewritePng(await toPngBytes(a.blob), { tipo: 'cara', nombre: a.name, version: 1, id: a.id });
 const faceLabel = name => String(name || '').replace(/^cara\s*·?\s*/i, '') || 'cara';
-const faceFileName = a => `cara-${slug(faceLabel(a.name)) || 'frikibomber'}.png`;
+const faceFileName = a => `cara-${slug(faceLabel(a.name)) || 'personaje'}.png`;
 
 // Las imágenes de más de 1024 px se reducen
 async function fitFaceImage(blob) {
@@ -683,7 +651,7 @@ $('#addIn').onchange = e => { const fs = [...e.target.files]; e.target.value = '
 /* --- Exportar e importar paquetes (.zip) ---
    paquete.json: { tipo: 'paquete-caras', version: 1, nombre, reparto: { player: {face: 'caras/…png', color, faceStyle, costume},
                    enemies: { wander: {…}, chaser: {…}, bomber: {…} } }, caras: ['caras/…png', …] }
-   y cada cara en caras/ como PNG con la marca de Frikibomber (nombre e id). */
+   y cada cara en caras/ como PNG con su marca (nombre e id). */
 async function exportPack(p) {
   try {
     toast('Preparando el .zip…');

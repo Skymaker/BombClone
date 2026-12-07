@@ -1,6 +1,10 @@
-# Modelos 3D de Frikibomber
+# Modelos 3D
 
-Todos los modelos 3D del juego están en esta carpeta, en formato `.glb`.
+Los modelos 3D los pone cada paquete (`modelos` y `muros` de su `paquete.json`), en formato `.glb`; los de
+Frikibomber están en `paquetes/frikimalismo/modelos/`. Lo que el paquete no trae (el paquete `base` no trae ninguno)
+lo hace el juego con código. Esta guía vale para cualquier paquete: el juego busca por nombre las piezas que anima y
+los materiales que cambia. Los accesorios de los enemigos (`acc_<accesorio>`) y los trajes (`traje_<pieza>`) se
+eligen con los campos `accesorio` y `pieza` del paquete.
 Se pueden abrir y retocar en Blender (*Archivo → Importar → glTF 2.0*) y volver a guardar con
 *Archivo → Exportar → glTF 2.0*, formato **glTF Binary (.glb)** y el mismo nombre de archivo.
 El juego los carga al arrancar.

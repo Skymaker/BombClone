@@ -1,0 +1,14 @@
+{
+  "formato": "paquete-juego", "version": 1, "id": "ok-hereda", "hereda": "ok-minimo", "nombre": "Hereda",
+  "identidad": { "nombreJuego": "Prueba", "titulo": "PRUEBA" },
+  "reglas": { "lives": 9 },
+  "enemigos": {
+    "wander": { "nombre": "Fantasma" },
+    "zombi": { "comportamiento": "perseguidor", "nombre": "Zombi", "icono": "monster", "color": "#33aa33", "velocidad": 1.5, "vida": 3, "puntos": 400 }
+  },
+  "objetos": { "coin": { "nombre": "Gema", "aviso": "¡Gemas!" } },
+  "jugador": { "trajes": [{ "id": "hero", "emblema": "P" }, { "id": "ninja", "nombre": "Ninja", "icono": "person" }] },
+  "muros": [{ "id": "ladrillo", "nombre": "Ladrillo", "modelo": "modelos/ladrillo.glb" }],
+  "textos": { "es": "textos/es.json" },
+  "niveles": []
+}

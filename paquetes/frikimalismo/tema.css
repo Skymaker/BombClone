@@ -1,0 +1,115 @@
+/* Tema Cómic del paquete frikimalismo: tramado de puntos, contornos negros gruesos, sombras duras, letra de viñeta (Bangers) y bocadillos.
+   El juego lo carga después de sus estilos, así que los sustituye; la bomba del logo del menú es la de siempre. */
+:root{--ink:#111;--tema-1:#ffe14d;--tema-2:#ff3b30;--tema-3:#4dc9ff;--fuente-titulos:"Bangers","Lilita One",system-ui,sans-serif;
+  --fuente-texto:system-ui,"Segoe UI",Roboto,sans-serif;
+  --dots:radial-gradient(circle,rgba(0,0,0,.12) 1.3px,transparent 1.7px) 0 0/10px 10px}
+.card{background:var(--tema-1) var(--dots);color:var(--ink);border:4px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink)}
+.card h1{font-family:var(--fuente-titulos);font-weight:400;letter-spacing:1px;font-size:36px;color:var(--tema-2);
+  -webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
+.card h1 .ic{filter:drop-shadow(2px 2px 0 var(--ink))}
+.card h2{font-family:var(--fuente-titulos);font-weight:400;font-size:21px;letter-spacing:1px;opacity:1;color:var(--ink)}
+.card p{opacity:1}
+.card .hint{opacity:.8}
+/* Cabecera del menú: la bomba se queda igual; el título, de viñeta */
+#menu .card{transform:rotate(-1deg)}
+.card h1.logo{text-shadow:none;-webkit-text-stroke:0}
+.logoTitle{font-family:var(--fuente-titulos);font-size:min(56px,14vw);letter-spacing:2px;transform:rotate(-3deg);padding:6px 4px 8px}
+.logoTitle::before{display:none}
+.logoTitle span{background:none;color:var(--tema-2);-webkit-text-fill-color:var(--tema-2);-webkit-text-stroke:2.5px var(--ink);
+  paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink)}
+#menu .card > p{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:4px 12px;font-weight:800;font-size:14px;margin:6px 0 4px}
+/* Botones */
+.btn{font-family:var(--fuente-titulos);font-weight:400;font-size:24px;letter-spacing:1px;padding:10px 12px;border:3px solid var(--ink);border-radius:6px;
+  background:var(--tema-2);color:#fff;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;box-shadow:4px 4px 0 var(--ink);
+  transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.sec{background:var(--tema-3);color:var(--ink);-webkit-text-stroke:0;font-size:20px}
+.btn .ic{-webkit-text-stroke:0}
+/* Listas, filas y casillas */
+.row{background:#fff;border:3px solid var(--ink);border-radius:6px;color:var(--ink)}
+.row small{opacity:.7}
+.row button{background:var(--tema-3);color:var(--ink);border:2.5px solid var(--ink);border-radius:6px;box-shadow:2px 2px 0 var(--ink)}
+.row button.play{background:var(--tema-2)}
+.row button.switch{background:#c9c9c9}
+.row button.switch::after{top:8px;left:5px;border:2px solid var(--ink)}
+.row button.switch.on{background:#39d98a}
+.groupLevels{background:rgba(255,255,255,.7);border:2px solid var(--ink);border-radius:6px}
+.empty{opacity:.75}
+.goal,.stats span,.helpGrid div{background:#fff;border:3px solid var(--ink);border-radius:6px;color:var(--ink)}
+.stats span{border-radius:16px;font-family:var(--fuente-titulos);font-weight:400;font-size:19px;letter-spacing:.5px}
+.record{font-family:var(--fuente-titulos);font-weight:400;font-size:26px;color:var(--tema-2);-webkit-text-stroke:1px var(--ink);text-shadow:2px 2px 0 var(--ink)}
+.bgTile{border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink)}
+.bgTile.on{border-color:var(--tema-2);outline:3px solid var(--ink)}
+.bgTile.add{border:3px dashed var(--ink);color:var(--ink)}
+.bgColor label{background:#fff;border:3px solid var(--ink);border-radius:6px}
+/* Carrusel de niveles */
+.slide canvas{border:3px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink)}
+.slide.cur canvas{outline:4px solid var(--tema-2);outline-offset:2px}
+.carSizer b,.slide b{font-family:var(--fuente-titulos);font-weight:400;font-size:22px;letter-spacing:1px;line-height:26px}
+.carNav{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+/* Foco del teclado en los menús (sólo se ve al usar el teclado) */
+.overlay :focus{outline:none}
+.overlay :focus-visible{outline:4px solid var(--tema-2);outline-offset:3px;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.overlay .btn:focus-visible{transform:scale(1.04);box-shadow:4px 4px 0 var(--ink),0 0 0 3px #fff}
+.overlay .row button:focus-visible,.overlay .bgTile:focus-visible{box-shadow:0 0 0 3px #fff}
+/* Marcador: bocadillos blancos con contorno; las vidas, en rojo */
+.chip{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;font-family:var(--fuente-titulos);font-weight:400;
+  font-size:20px;letter-spacing:.5px;padding:2px 11px;box-shadow:3px 3px 0 var(--ink)}
+.chip b{font-weight:400}
+#cLives{background:var(--tema-2);color:#fff}
+.chip.warn{background:var(--tema-1)}
+.chip.warn b{color:var(--tema-2);-webkit-text-stroke:.6px var(--ink)}
+.iconbtn{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:50%;box-shadow:3px 3px 0 var(--ink)}
+/* Aviso de objeto: bocadillo inclinado */
+.popup{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);
+  font-family:var(--fuente-titulos);font-weight:400;font-size:24px;letter-spacing:1px}
+/* Joystick y botón de bomba (un estallido amarillo) */
+#joyBase{background:rgba(255,255,255,.55);border:3px solid var(--ink);opacity:.75}
+#joyKnob{background:var(--tema-3);border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+#bombBtn{width:116px;height:116px;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 3l9 19 22-9-6 23 21 9-19 13 11 21-24-4-4 24-14-19-15 18-3-24-24 3 12-21-19-14 22-8-7-23 22 10z' fill='%23ffe14d' stroke='%23111' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  box-shadow:none;filter:drop-shadow(4px 4px 0 var(--ink));right:calc(18px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
+#bombBtn.on{transform:translate(3px,3px) scale(.95);box-shadow:none;filter:drop-shadow(1px 1px 0 var(--ink))}
+/* Presentación del nivel, avisos y AR */
+#intro{background:var(--tema-1) var(--dots);color:var(--ink);border:4px solid var(--ink);border-radius:6px;box-shadow:7px 7px 0 var(--ink)}
+#intro h2{font-family:var(--fuente-titulos);font-weight:400;font-size:34px;letter-spacing:1px}
+#intro b{font-family:var(--fuente-titulos);font-weight:400;font-size:40px;color:var(--tema-2);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
+#toast{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+#arHint{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+.loading{background:var(--tema-1) var(--dots);color:var(--ink);font-family:var(--fuente-titulos);font-weight:400;font-size:34px;letter-spacing:1px}
+
+/* Página «Caras y paquetes» (caras.html, <html class="pag-caras">): sus reglas propias del tema Cómic */
+.pag-caras{--dots:radial-gradient(circle,rgba(0,0,0,.12) 1.3px,transparent 1.7px) 0 0/10px 10px}
+html.pag-caras{color:var(--ink)}
+.pag-caras .top h1{font-family:var(--fuente-titulos);font-weight:400;font-size:34px;letter-spacing:1px;color:var(--tema-2); -webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
+.pag-caras .top h1 .ic{filter:drop-shadow(2px 2px 0 var(--ink))}
+.pag-caras .top a{background:var(--tema-3);color:var(--ink);border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink); font-family:var(--fuente-titulos);font-weight:400;font-size:20px;letter-spacing:.5px;padding:6px 12px}
+.pag-caras .card{background:var(--tema-1) var(--dots);color:var(--ink);border:4px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink)}
+.pag-caras .card h2{font-family:var(--fuente-titulos);font-weight:400;font-size:22px;letter-spacing:1px;opacity:1;text-transform:none;color:var(--ink)}
+.pag-caras .hint{opacity:.8}
+.pag-caras .btn{background:var(--tema-2);color:#fff;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;border:3px solid var(--ink);border-radius:6px; box-shadow:4px 4px 0 var(--ink);font-family:var(--fuente-titulos);font-weight:400;font-size:22px;letter-spacing:1px;padding:8px}
+.pag-caras .btn.sec{background:var(--tema-3);color:var(--ink);-webkit-text-stroke:0}
+.pag-caras .btn.small{font-size:18px;padding:5px}
+.pag-caras .btn.danger{background:#ff8a80;color:var(--ink);-webkit-text-stroke:0}
+.pag-caras .btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.pag-caras .row{background:#fff;border:3px solid var(--ink);border-radius:6px}
+.pag-caras .row.sel{outline:3px solid var(--tema-2);outline-offset:1px;border-color:var(--ink)}
+.pag-caras .row button{background:var(--tema-3);color:var(--ink);border:2.5px solid var(--ink);border-radius:6px;box-shadow:2px 2px 0 var(--ink)}
+.pag-caras .row button.on{background:var(--tema-2);color:#fff}
+.pag-caras .row .faces span{border:2px solid var(--ink);background-color:#fff3b0}
+.pag-caras .badge{background:var(--tema-2);color:#fff;border:2px solid var(--ink)}
+.pag-caras .packHead input,.pag-caras .faceBar input{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:6px}
+.pag-caras .tabs button,.pag-caras .seg button{background:#fff;color:var(--ink);border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink); font-family:var(--fuente-titulos);font-weight:400;font-size:17px;letter-spacing:.5px}
+.pag-caras .tabs button{border-radius:16px}
+.pag-caras .seg button{border-radius:6px}
+.pag-caras .tabs button.on,.pag-caras .seg button.on{background:var(--tema-2);color:#fff;-webkit-text-stroke:.6px var(--ink);paint-order:stroke fill}
+.pag-caras .tabs button img{border:1.5px solid var(--ink)}
+.pag-caras .who,.pag-caras .faceBar{background:#fff;border:3px solid var(--ink);border-radius:6px}
+.pag-caras .stageBox{border:4px solid var(--ink);border-radius:6px;box-shadow:5px 5px 0 var(--ink); background:repeating-conic-gradient(#fff 0 25%,#fff3b0 0 50%) 0 0/24px 24px}
+.pag-caras .busy{background:rgba(255,225,77,.92);color:var(--ink)}
+.pag-caras .gallery .face{background-color:#fff;border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink)}
+.pag-caras .gallery .face.on{outline:3px solid var(--tema-2);outline-offset:1px;border-color:var(--ink)}
+.pag-caras .gallery .face.who::after{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.pag-caras .gallery .face button{background:var(--tema-3);color:var(--ink);border:2px solid var(--ink)}
+.pag-caras .gallery .face button.del{background:var(--tema-2);color:#fff}
+.pag-caras .faceBar .thumb{border:2px solid var(--ink);border-radius:6px}
+.pag-caras #toast{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}

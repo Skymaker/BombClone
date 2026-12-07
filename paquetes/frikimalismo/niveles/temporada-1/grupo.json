@@ -1,0 +1,52 @@
+{
+  "tipo": "paquete-niveles",
+  "version": 1,
+  "id": "builtin-pack",
+  "nombre": "Temporada 1",
+  "niveles": [
+    {
+      "carpeta": "01-primeros-pasos/",
+      "nombre": "Primeros pasos"
+    },
+    {
+      "carpeta": "02-opiniones-en-cadena/",
+      "nombre": "Opiniones en cadena"
+    },
+    {
+      "carpeta": "03-hilo-infinito/",
+      "nombre": "Hilo infinito"
+    },
+    {
+      "carpeta": "04-estreno-exclusivo/",
+      "nombre": "Estreno exclusivo"
+    },
+    {
+      "carpeta": "05-trending-topic/",
+      "nombre": "Trending topic"
+    },
+    {
+      "carpeta": "06-zona-de-spoilers/",
+      "nombre": "Zona de spoilers"
+    },
+    {
+      "carpeta": "07-granja-de-trolls/",
+      "nombre": "Granja de trolls"
+    },
+    {
+      "carpeta": "08-guerra-de-flames/",
+      "nombre": "Guerra de flames"
+    },
+    {
+      "carpeta": "09-el-algoritmo/",
+      "nombre": "El algoritmo"
+    },
+    {
+      "carpeta": "10-final-de-temporada/",
+      "nombre": "Final de temporada"
+    },
+    {
+      "carpeta": "11-maximus-influencer/",
+      "nombre": "Maximus Influencer"
+    }
+  ]
+}

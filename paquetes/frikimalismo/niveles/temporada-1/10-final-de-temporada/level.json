@@ -1,0 +1,157 @@
+{
+  "id": "builtin-fb10",
+  "name": "Final de temporada",
+  "rules": {
+    "timeLimit": 310,
+    "lives": 3
+  },
+  "skins": {
+    "enemies": {
+      "chaser": {
+        "speed": 2.7
+      },
+      "bomber": {
+        "speed": 2.4
+      }
+    }
+  },
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 19,
+    "y": 8
+  },
+  "tiles": [
+    "#####################",
+    "#..BBBBB.B.B.BBBB..B#",
+    "#.#B#B#.#.#.#.#B#B#B#",
+    "#BBBBBBB.B.B.BBBBBB.#",
+    "#.#B#B###B#B###.#B#.#",
+    "#.BBB..#.....#...BB.#",
+    "#.#B#.###.#.###.#B#.#",
+    "#...BB.#B....#.BB...#",
+    "#B#.#B###B#.###B#.#B#",
+    "#B..B.B#.B.B.#B.B..B#",
+    "#.#B#.###B#B###.#B#.#",
+    "#......B.B.B.B......#",
+    "#.#B#.#.#B#B#.#B#B#.#",
+    "#BBBB.B.......B.BBBB#",
+    "#####################"
+  ],
+  "enemies": [
+    {
+      "type": "chaser",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "type": "chaser",
+      "x": 15,
+      "y": 5
+    },
+    {
+      "type": "chaser",
+      "x": 5,
+      "y": 11
+    },
+    {
+      "type": "chaser",
+      "x": 15,
+      "y": 11
+    },
+    {
+      "type": "bomber",
+      "x": 9,
+      "y": 7
+    },
+    {
+      "type": "bomber",
+      "x": 11,
+      "y": 7
+    }
+  ],
+  "items": [
+    {
+      "type": "key",
+      "x": 14,
+      "y": 3
+    },
+    {
+      "type": "bomb",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "type": "bomb",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "fire",
+      "x": 9,
+      "y": 9
+    },
+    {
+      "type": "fire",
+      "x": 11,
+      "y": 10
+    },
+    {
+      "type": "speed",
+      "x": 11,
+      "y": 12
+    },
+    {
+      "type": "shield",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "coin",
+      "x": 13,
+      "y": 1
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 4,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 17,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 4,
+      "y": 5
+    }
+  ]
+}

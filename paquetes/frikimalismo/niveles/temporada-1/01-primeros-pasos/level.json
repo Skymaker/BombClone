@@ -1,0 +1,130 @@
+{
+  "id": "builtin-fb01",
+  "name": "Primeros pasos",
+  "rules": {
+    "timeLimit": 310,
+    "lives": 5,
+    "victory": "enemies-exit"
+  },
+  "skins": {},
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 8,
+    "y": 9
+  },
+  "tiles": [
+    "#############",
+    "#..B.B.B...B#",
+    "#.#.#B#B#.#.#",
+    "#BB.B...B.BB#",
+    "#B#B#B#B#B#.#",
+    "#BB.BB.BB.B.#",
+    "#B#.#B#B#.#.#",
+    "#B.B.....B.B#",
+    "#B#B#B#B#B#.#",
+    "#...BBBBB...#",
+    "#############"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "type": "wander",
+      "x": 3,
+      "y": 9
+    },
+    {
+      "type": "wander",
+      "x": 11,
+      "y": 9
+    }
+  ],
+  "items": [
+    {
+      "type": "bomb",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "bomb",
+      "x": 8,
+      "y": 3
+    },
+    {
+      "type": "bomb",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "type": "fire",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "type": "fire",
+      "x": 5,
+      "y": 4
+    },
+    {
+      "type": "fire",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "type": "speed",
+      "x": 7,
+      "y": 6
+    },
+    {
+      "type": "kick",
+      "x": 11,
+      "y": 1
+    },
+    {
+      "type": "life",
+      "x": 3,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 6
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 5
+    },
+    {
+      "type": "coin",
+      "x": 2,
+      "y": 5
+    },
+    {
+      "type": "coin",
+      "x": 9,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 5
+    },
+    {
+      "type": "coin",
+      "x": 9,
+      "y": 5
+    }
+  ]
+}

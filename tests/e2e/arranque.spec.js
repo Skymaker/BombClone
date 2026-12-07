@@ -12,9 +12,9 @@ test('el juego arranca en el menú sin errores', async ({ page }) => {
   expect(errores).toEqual([]);
 });
 
-test('los modelos 3D se cargan de modelos/ (no los de reserva)', async ({ page }) => {
+test('los modelos 3D se cargan del paquete (no los de reserva)', async ({ page }) => {
   const fallos = [];
-  page.on('response', r => { if (r.url().includes('/modelos/') && !r.ok()) fallos.push(r.url()); });
+  page.on('response', r => { if (r.url().endsWith('.glb') && !r.ok()) fallos.push(r.url()); });
   await abrirJuego(page);
   expect(fallos).toEqual([]);
   const nombres = await page.evaluate(() => Object.keys(FB.MODELS).sort());
