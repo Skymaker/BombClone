@@ -1,0 +1,15 @@
+{
+  "tipo": "paquete-caras",
+  "version": 1,
+  "nombre": "[NOMBRE DEL PAQUETE DE CARAS]",
+  "caras": ["caras/[ARCHIVO DE LA CARA 1]"],
+  "reparto": {
+    "player": { "face": "caras/[CARA DEL JUGADOR]", "color": "[COLOR DEL JUGADOR]", "faceStyle": "[ESTILO DE CARA DEL JUGADOR]", "costume": "[ID DEL TRAJE DEL JUGADOR]" },
+    "enemies": {
+      "wander": { "face": "caras/[CARA DEL ENEMIGO VAGABUNDO]", "color": "[COLOR DEL ENEMIGO VAGABUNDO]", "faceStyle": "[ESTILO DE CARA DEL ENEMIGO VAGABUNDO]" },
+      "chaser": { "face": "caras/[CARA DEL ENEMIGO PERSEGUIDOR]", "color": "[COLOR DEL ENEMIGO PERSEGUIDOR]", "faceStyle": "[ESTILO DE CARA DEL ENEMIGO PERSEGUIDOR]" },
+      "bomber": { "face": "caras/[CARA DEL ENEMIGO BOMBARDERO]", "color": "[COLOR DEL ENEMIGO BOMBARDERO]", "faceStyle": "[ESTILO DE CARA DEL ENEMIGO BOMBARDERO]" },
+      "boss":   { "face": "caras/[CARA DEL JEFE FINAL]", "color": "[COLOR DEL JEFE FINAL]", "faceStyle": "[ESTILO DE CARA DEL JEFE FINAL]" }
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "formato": "paquete-juego",
+  "version": 1,
+  "id": "[ID DEL PAQUETE]",
+  "nombre": "[NOMBRE DEL PAQUETE]",
+  "autor": "[AUTOR DEL PAQUETE]",
+  "descripcion": "[DESCRIPCIÓN DEL PAQUETE]",
+  "motorMinimo": "[VERSIÓN MÍNIMA DEL MOTOR]",
+
+  "identidad": {
+    "nombreJuego": "[NOMBRE DEL JUEGO]",
+    "nombreCorto": "[NOMBRE CORTO DEL JUEGO]",
+    "titulo": "[TÍTULO DEL MENÚ PRINCIPAL]",
+    "lema": "[LEMA DEL JUEGO]",
+    "logo": "[ARCHIVO DEL LOGO]",
+    "iconoApp": "[ARCHIVO DEL ICONO DE LA APLICACIÓN]",
+    "manifiesto": "manifest.webmanifest",
+    "idioma": "[IDIOMA POR DEFECTO]"
+  },
+
+  "tema": {
+    "css": "tema.css",
+    "fuentes": ["[URL O ARCHIVO DE LA FUENTE 1]"],
+    "fondo": {
+      "inicial": "[ID DEL FONDO INICIAL]",
+      "colorDegradado": "[COLOR DEL FONDO DEGRADADO]"
+    }
+  },
+
+  "textos": {
+    "[IDIOMA POR DEFECTO]": "textos/[IDIOMA POR DEFECTO].json"
+  },
+
+  "reglas": {
+    "timeLimit": "[TIEMPO LÍMITE POR DEFECTO (s)]",
+    "lives": "[VIDAS POR DEFECTO]",
+    "bombTimer": "[MECHA DE LA BOMBA (s)]",
+    "flameTime": "[DURACIÓN DE LA LLAMA (s)]",
+    "startBombs": "[BOMBAS INICIALES]",
+    "startRange": "[ALCANCE INICIAL]",
+    "startSpeed": "[VELOCIDAD INICIAL DEL JUGADOR]",
+    "victory": "[OBJETIVO POR DEFECTO]",
+    "maxBombs": "[MÁXIMO DE BOMBAS]",
+    "maxRange": "[MÁXIMO DE ALCANCE]",
+    "maxSpeed": "[VELOCIDAD MÁXIMA]",
+    "shieldTime": "[DURACIÓN DEL ESCUDO (s)]",
+    "itemsBurn": "[LAS LLAMAS DESTRUYEN LAS MEJORAS (sí/no)]",
+    "loseUpgrades": "[AL MORIR SE PIERDEN LAS MEJORAS (sí/no)]"
+  },
+
+  "mejorasAleatorias": {
+    "bomb": "[PESO DE +1 BOMBA]",
+    "fire": "[PESO DE +1 ALCANCE]",
+    "speed": "[PESO DE VELOCIDAD]",
+    "kick": "[PESO DE PATADA]",
+    "shield": "[PESO DE ESCUDO]",
+    "pass": "[PESO DE ATRAVESAR BLOQUES]",
+    "life": "[PESO DE VIDA EXTRA]"
+  },
+
+  "jugador": {
+    "color": "[COLOR DEL JUGADOR]",
+    "estiloCara": "[ESTILO DE CARA DEL JUGADOR]",
+    "traje": "[ID DEL TRAJE POR DEFECTO]",
+    "trajes": [
+      {
+        "id": "[ID DEL TRAJE 1]",
+        "nombre": "[NOMBRE DEL TRAJE 1]",
+        "icono": "[ICONO DEL TRAJE 1]",
+        "pieza": "[PIEZA DEL MODELO DEL TRAJE 1]",
+        "emblema": "[EMBLEMA DEL PECHO DEL TRAJE 1]"
+      }
+    ]
+  },
+
+  "enemigos": {
+    "wander": {
+      "comportamiento": "vagabundo",
+      "nombre": "[NOMBRE DEL ENEMIGO VAGABUNDO]",
+      "desc": "[DESCRIPCIÓN DEL ENEMIGO VAGABUNDO]",
+      "icono": "[ICONO DEL ENEMIGO VAGABUNDO]",
+      "color": "[COLOR DEL ENEMIGO VAGABUNDO]",
+      "estiloCara": "[ESTILO DE CARA DEL ENEMIGO VAGABUNDO]",
+      "accesorio": "[PIEZA DEL MODELO DEL ENEMIGO VAGABUNDO]",
+      "velocidad": "[VELOCIDAD DEL ENEMIGO VAGABUNDO]",
+      "vida": "[VIDA DEL ENEMIGO VAGABUNDO]",
+      "puntos": "[PUNTOS DEL ENEMIGO VAGABUNDO]"
+    },
+    "chaser": {
+      "comportamiento": "perseguidor",
+      "nombre": "[NOMBRE DEL ENEMIGO PERSEGUIDOR]",
+      "desc": "[DESCRIPCIÓN DEL ENEMIGO PERSEGUIDOR]",
+      "icono": "[ICONO DEL ENEMIGO PERSEGUIDOR]",
+      "color": "[COLOR DEL ENEMIGO PERSEGUIDOR]",
+      "estiloCara": "[ESTILO DE CARA DEL ENEMIGO PERSEGUIDOR]",
+      "accesorio": "[PIEZA DEL MODELO DEL ENEMIGO PERSEGUIDOR]",
+      "velocidad": "[VELOCIDAD DEL ENEMIGO PERSEGUIDOR]",
+      "vida": "[VIDA DEL ENEMIGO PERSEGUIDOR]",
+      "puntos": "[PUNTOS DEL ENEMIGO PERSEGUIDOR]"
+    },
+    "bomber": {
+      "comportamiento": "bombardero",
+      "nombre": "[NOMBRE DEL ENEMIGO BOMBARDERO]",
+      "desc": "[DESCRIPCIÓN DEL ENEMIGO BOMBARDERO]",
+      "icono": "[ICONO DEL ENEMIGO BOMBARDERO]",
+      "color": "[COLOR DEL ENEMIGO BOMBARDERO]",
+      "estiloCara": "[ESTILO DE CARA DEL ENEMIGO BOMBARDERO]",
+      "accesorio": "[PIEZA DEL MODELO DEL ENEMIGO BOMBARDERO]",
+      "velocidad": "[VELOCIDAD DEL ENEMIGO BOMBARDERO]",
+      "vida": "[VIDA DEL ENEMIGO BOMBARDERO]",
+      "puntos": "[PUNTOS DEL ENEMIGO BOMBARDERO]"
+    },
+    "boss": {
+      "comportamiento": "jefe",
+      "nombre": "[NOMBRE DEL JEFE FINAL]",
+      "desc": "[DESCRIPCIÓN DEL JEFE FINAL]",
+      "icono": "[ICONO DEL JEFE FINAL]",
+      "color": "[COLOR DEL JEFE FINAL]",
+      "estiloCara": "[ESTILO DE CARA DEL JEFE FINAL]",
+      "accesorio": "[PIEZA DEL MODELO DEL JEFE FINAL]",
+      "velocidad": "[VELOCIDAD DEL JEFE FINAL]",
+      "vida": "[VIDA DEL JEFE FINAL]",
+      "puntos": "[PUNTOS DEL JEFE FINAL]",
+      "ajustes": {
+        "esperaEntreOleadas": "[ESPERA ENTRE OLEADAS DEL JEFE (s)]",
+        "quietoTrasOleada": "[TIEMPO QUIETO TRAS UNA OLEADA (s)]",
+        "alcance": "[DISTANCIA A LA QUE ATACA EL JEFE (casillas)]",
+        "bombasPorOleada": "[BOMBAS POR OLEADA DEL JEFE]",
+        "probabilidadFogueo": "[PROBABILIDAD DE BOMBA DE FOGUEO (0-1)]",
+        "mejorasDeFogueo": {
+          "bomb": "[PESO DE +1 BOMBA EN EL FOGUEO]",
+          "fire": "[PESO DE +1 ALCANCE EN EL FOGUEO]",
+          "speed": "[PESO DE VELOCIDAD EN EL FOGUEO]",
+          "shield": "[PESO DE ESCUDO EN EL FOGUEO]",
+          "kick": "[PESO DE PATADA EN EL FOGUEO]",
+          "life": "[PESO DE VIDA EXTRA EN EL FOGUEO]"
+        },
+        "tiempoParaReloj": "[SEGUNDOS RESTANTES PARA SOLTAR EL RELOJ DE ARENA]"
+      }
+    }
+  },
+
+  "objetos": {
+    "coin":      { "efecto": "puntos",     "nombre": "[NOMBRE DE LA MONEDA]",              "desc": "[DESCRIPCIÓN DE LA MONEDA]",              "icono": "[ICONO DE LA MONEDA]",              "color": "[COLOR DE LA MONEDA]",              "puntos": "[PUNTOS DE LA MONEDA]",              "quema": "[LA LLAMA DESTRUYE LA MONEDA (sí/no)]",       "aviso": "[AVISO AL COGER LA MONEDA]" },
+    "bomb":      { "efecto": "bomba",      "nombre": "[NOMBRE DE +1 BOMBA]",               "desc": "[DESCRIPCIÓN DE +1 BOMBA]",               "icono": "[ICONO DE +1 BOMBA]",               "color": "[COLOR DE +1 BOMBA]",               "puntos": "[PUNTOS DE +1 BOMBA]",               "quema": "[LA LLAMA DESTRUYE +1 BOMBA (sí/no)]" },
+    "fire":      { "efecto": "alcance",    "nombre": "[NOMBRE DE +1 ALCANCE]",             "desc": "[DESCRIPCIÓN DE +1 ALCANCE]",             "icono": "[ICONO DE +1 ALCANCE]",             "color": "[COLOR DE +1 ALCANCE]",             "puntos": "[PUNTOS DE +1 ALCANCE]",             "quema": "[LA LLAMA DESTRUYE +1 ALCANCE (sí/no)]" },
+    "speed":     { "efecto": "velocidad",  "nombre": "[NOMBRE DE VELOCIDAD]",              "desc": "[DESCRIPCIÓN DE VELOCIDAD]",              "icono": "[ICONO DE VELOCIDAD]",              "color": "[COLOR DE VELOCIDAD]",              "puntos": "[PUNTOS DE VELOCIDAD]",              "quema": "[LA LLAMA DESTRUYE VELOCIDAD (sí/no)]" },
+    "kick":      { "efecto": "patada",     "nombre": "[NOMBRE DE PATADA]",                 "desc": "[DESCRIPCIÓN DE PATADA]",                 "icono": "[ICONO DE PATADA]",                 "color": "[COLOR DE PATADA]",                 "puntos": "[PUNTOS DE PATADA]",                 "quema": "[LA LLAMA DESTRUYE PATADA (sí/no)]" },
+    "pass":      { "efecto": "atravesar",  "nombre": "[NOMBRE DE ATRAVESAR BLOQUES]",      "desc": "[DESCRIPCIÓN DE ATRAVESAR BLOQUES]",      "icono": "[ICONO DE ATRAVESAR BLOQUES]",      "color": "[COLOR DE ATRAVESAR BLOQUES]",      "puntos": "[PUNTOS DE ATRAVESAR BLOQUES]",      "quema": "[LA LLAMA DESTRUYE ATRAVESAR BLOQUES (sí/no)]" },
+    "shield":    { "efecto": "escudo",     "nombre": "[NOMBRE DE ESCUDO]",                 "desc": "[DESCRIPCIÓN DE ESCUDO]",                 "icono": "[ICONO DE ESCUDO]",                 "color": "[COLOR DE ESCUDO]",                 "puntos": "[PUNTOS DE ESCUDO]",                 "quema": "[LA LLAMA DESTRUYE ESCUDO (sí/no)]" },
+    "life":      { "efecto": "vida",       "nombre": "[NOMBRE DE VIDA EXTRA]",             "desc": "[DESCRIPCIÓN DE VIDA EXTRA]",             "icono": "[ICONO DE VIDA EXTRA]",             "color": "[COLOR DE VIDA EXTRA]",             "puntos": "[PUNTOS DE VIDA EXTRA]",             "quema": "[LA LLAMA DESTRUYE VIDA EXTRA (sí/no)]" },
+    "key":       { "efecto": "llave",      "nombre": "[NOMBRE DE LA LLAVE]",               "desc": "[DESCRIPCIÓN DE LA LLAVE]",               "icono": "[ICONO DE LA LLAVE]",               "color": "[COLOR DE LA LLAVE]",               "puntos": "[PUNTOS DE LA LLAVE]",               "quema": "[LA LLAMA DESTRUYE LA LLAVE (sí/no)]" },
+    "hourglass": { "efecto": "tiempo",     "nombre": "[NOMBRE DEL RELOJ DE ARENA]",        "desc": "[DESCRIPCIÓN DEL RELOJ DE ARENA]",        "icono": "[ICONO DEL RELOJ DE ARENA]",        "color": "[COLOR DEL RELOJ DE ARENA]",        "puntos": "[PUNTOS DEL RELOJ DE ARENA]",        "quema": "[LA LLAMA DESTRUYE EL RELOJ DE ARENA (sí/no)]", "segundos": "[SEGUNDOS QUE DA EL RELOJ DE ARENA]", "especial": true }
+  },
+
+  "modelos": {
+    "personaje": "[MODELO DEL PERSONAJE]",
+    "bomba": "[MODELO DE LA BOMBA]",
+    "llama": "[MODELO DE LA LLAMA]",
+    "bloque": "[MODELO DEL BLOQUE]",
+    "objeto": "[MODELO DE LA FICHA DE OBJETO]",
+    "llave": "[MODELO DE LA LLAVE]",
+    "salida": "[MODELO DE LA SALIDA]"
+  },
+
+  "muros": [
+    { "id": "[ID DEL MURO 1]", "nombre": "[NOMBRE DEL MURO 1]", "modelo": "[MODELO DEL MURO 1]" }
+  ],
+  "muroPorDefecto": "[ID DEL MURO POR DEFECTO]",
+
+  "fondos": [
+    { "id": "[ID DEL FONDO 1]", "nombre": "[NOMBRE DEL FONDO 1]", "imagen": "[IMAGEN DEL FONDO 1]" }
+  ],
+
+  "iconos": {
+    "[NOMBRE DEL ICONO 1]": "[ARCHIVO SVG DEL ICONO 1]"
+  },
+
+  "sonidos": {
+    "bomba": "[SONIDO AL PONER UNA BOMBA]",
+    "explosion": "[SONIDO DE LA EXPLOSIÓN]",
+    "muerte": "[SONIDO AL MORIR]",
+    "moneda": "[SONIDO AL COGER LA MONEDA]",
+    "mejora": "[SONIDO AL COGER UNA MEJORA]",
+    "aparece": "[SONIDO AL APARECER LA LLAVE O LA SALIDA]",
+    "patada": "[SONIDO DE LA PATADA]",
+    "golpe": "[SONIDO AL GOLPEAR A UN ENEMIGO]",
+    "enemigoMuere": "[SONIDO AL ELIMINAR A UN ENEMIGO]",
+    "victoria": "[SONIDO DE VICTORIA]",
+    "cuentaAtras": "[SONIDO DE LA SALIDA DE LA PRESENTACIÓN]"
+  },
+
+  "niveles": ["niveles/[CARPETA DEL PAQUETE DE NIVELES 1]"],
+  "caras": "caras"
+}
