@@ -1,0 +1,12 @@
+{
+  "name": "Frikibomber",
+  "short_name": "Frikibomber",
+  "lang": "es",
+  "start_url": "juego.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#1d2340",
+  "theme_color": "#1d2340"
+}
