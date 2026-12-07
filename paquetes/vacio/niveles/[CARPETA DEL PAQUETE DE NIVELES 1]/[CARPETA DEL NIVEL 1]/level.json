@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "[ID DEL NIVEL 1]",
+  "name": "[NOMBRE DEL NIVEL 1]",
+  "tiles": [
+    "[FILA 1 DEL MAPA]",
+    "[FILA 2 DEL MAPA]",
+    "[FILA 3 DEL MAPA]"
+  ],
+  "player": { "x": "[COLUMNA DE INICIO DEL JUGADOR]", "y": "[FILA DE INICIO DEL JUGADOR]" },
+  "enemies": [
+    { "type": "[TIPO DEL ENEMIGO 1]", "x": "[COLUMNA DEL ENEMIGO 1]", "y": "[FILA DEL ENEMIGO 1]" }
+  ],
+  "items": [
+    { "type": "[TIPO DEL OBJETO 1]", "x": "[COLUMNA DEL OBJETO 1]", "y": "[FILA DEL OBJETO 1]" }
+  ],
+  "exit": { "x": "[COLUMNA DE LA SALIDA]", "y": "[FILA DE LA SALIDA]" },
+  "rules": {
+    "timeLimit": "[TIEMPO LÍMITE DEL NIVEL (s)]",
+    "lives": "[VIDAS DEL NIVEL]",
+    "victory": "[OBJETIVO DEL NIVEL]"
+  },
+  "skins": {}
+}

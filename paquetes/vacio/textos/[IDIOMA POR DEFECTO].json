@@ -1,0 +1,98 @@
+{
+  "menu": {
+    "jugar": "[TEXTO DEL BOTÓN JUGAR]",
+    "comoJugar": "[TEXTO DEL BOTÓN CÓMO JUGAR]",
+    "configuracion": "[TEXTO DEL BOTÓN CONFIGURACIÓN]",
+    "nivelAnterior": "[TEXTO DEL BOTÓN NIVEL ANTERIOR]",
+    "nivelSiguiente": "[TEXTO DEL BOTÓN NIVEL SIGUIENTE]",
+    "cargando": "[TEXTO DE CARGANDO]"
+  },
+  "configuracion": {
+    "titulo": "[TÍTULO DE CONFIGURACIÓN]",
+    "juego": "[APARTADO JUEGO]",
+    "mejorasAleatorias": "[OPCIÓN MEJORAS ALEATORIAS (usa {valor})]",
+    "sonido": "[OPCIÓN SONIDO (usa {valor})]",
+    "pantallaCompleta": "[OPCIÓN PANTALLA COMPLETA (usa {valor})]",
+    "fondo": "[APARTADO FONDO]",
+    "colorDegradado": "[TEXTO DEL COLOR DEL DEGRADADO]",
+    "subirImagen": "[TEXTO DEL BOTÓN SUBIR IMAGEN]",
+    "personajes": "[APARTADO PERSONAJES]",
+    "carasYPaquetes": "[TEXTO DEL BOTÓN CARAS Y PAQUETES]",
+    "niveles": "[APARTADO NIVELES]",
+    "importar": "[TEXTO DEL BOTÓN IMPORTAR]",
+    "ayudaImportar": "[AYUDA DE IMPORTAR NIVELES]",
+    "sinNiveles": "[AVISO SIN NIVELES PROPIOS]",
+    "paquetesDeNiveles": "[APARTADO PAQUETES DE NIVELES]",
+    "ayudaPaquetes": "[AYUDA DE LOS PAQUETES DE NIVELES]",
+    "nuevoGrupo": "[TEXTO DEL BOTÓN NUEVO GRUPO]",
+    "volver": "[TEXTO DEL BOTÓN VOLVER]"
+  },
+  "ayuda": {
+    "titulo": "[TÍTULO DE CÓMO JUGAR]",
+    "controles": "[APARTADO CONTROLES]",
+    "controlesMovil": "[EXPLICACIÓN DE LOS CONTROLES EN MÓVIL]",
+    "controlesOrdenador": "[EXPLICACIÓN DE LOS CONTROLES EN ORDENADOR]",
+    "camara": "[EXPLICACIÓN DE LA CÁMARA Y LA REALIDAD AUMENTADA]",
+    "objetivo": "[APARTADO OBJETIVO]",
+    "reglas": [
+      "[REGLA 1 DE CÓMO JUGAR]",
+      "[REGLA 2 DE CÓMO JUGAR]",
+      "[REGLA 3 DE CÓMO JUGAR]",
+      "[REGLA 4 DE CÓMO JUGAR]"
+    ],
+    "objetos": "[APARTADO OBJETOS]",
+    "enemigos": "[APARTADO ENEMIGOS]"
+  },
+  "objetivos": {
+    "exit": "[OBJETIVO: LLEGAR A LA SALIDA]",
+    "key-exit": "[OBJETIVO: LLAVE Y SALIDA]",
+    "enemies-exit": "[OBJETIVO: ENEMIGOS Y SALIDA]",
+    "enemies-key-exit": "[OBJETIVO: ENEMIGOS, LLAVE Y SALIDA]",
+    "enemies": "[OBJETIVO: ELIMINAR A LOS ENEMIGOS]",
+    "mejorasAleatorias": "[AVISO DE MEJORAS ALEATORIAS EN EL OBJETIVO]"
+  },
+  "partida": {
+    "preparados": "[TEXTO DE PREPARADOS]",
+    "ya": "[TEXTO DE YA]",
+    "salidaEncontradaAbierta": "[AVISO SALIDA ENCONTRADA Y ABIERTA]",
+    "salidaEncontrada": "[AVISO SALIDA ENCONTRADA]",
+    "salidaAbierta": "[AVISO SALIDA ABIERTA]",
+    "salidaAbiertaSinEncontrar": "[AVISO SALIDA ABIERTA SIN ENCONTRAR]",
+    "llaveAparece": "[AVISO HA APARECIDO LA LLAVE]",
+    "mejorasPerdidas": "[AVISO MEJORAS PERDIDAS]",
+    "enemigoDerrotado": "[AVISO AL DERROTAR A UN ENEMIGO (usa {enemigo})]",
+    "jefeDerrotado": "[AVISO AL DERROTAR AL JEFE (usa {enemigo})]",
+    "fogueo": "[AVISO DE BOMBA DE FOGUEO (usa {objeto})]",
+    "relojDeArena": "[AVISO DEL RELOJ DE ARENA]",
+    "segundosExtra": "[AVISO DE SEGUNDOS EXTRA (usa {segundos})]",
+    "camaraSeguir": "[AVISO CÁMARA SIGUIENDO AL JUGADOR]",
+    "camaraTablero": "[AVISO CÁMARA DEL TABLERO COMPLETO]",
+    "personajesDe": "[AVISO DE CAMBIO DE PAQUETE DE CARAS (usa {paquete})]"
+  },
+  "pausa": {
+    "titulo": "[TÍTULO DE LA PAUSA]",
+    "continuar": "[TEXTO DEL BOTÓN CONTINUAR]",
+    "reiniciar": "[TEXTO DEL BOTÓN REINICIAR NIVEL]",
+    "menu": "[TEXTO DEL BOTÓN MENÚ PRINCIPAL]"
+  },
+  "fin": {
+    "victoria": "[TÍTULO DE VICTORIA]",
+    "derrota": "[TÍTULO DE DERROTA]",
+    "sinVidas": "[MENSAJE SIN VIDAS]",
+    "sinTiempo": "[MENSAJE SIN TIEMPO]",
+    "puntuacion": "[MENSAJE DE PUNTUACIÓN (usa {puntos} y {bonus})]",
+    "primerRecord": "[MENSAJE DE PRIMER RÉCORD]",
+    "nuevoRecord": "[MENSAJE DE NUEVO RÉCORD (usa {anterior})]",
+    "record": "[MENSAJE DE RÉCORD (usa {record})]",
+    "siguienteNivel": "[TEXTO DEL BOTÓN SIGUIENTE NIVEL]",
+    "reintentar": "[TEXTO DEL BOTÓN REINTENTAR]"
+  },
+  "realidadAumentada": {
+    "titulo": "[TÍTULO DE LA REALIDAD AUMENTADA]",
+    "explicacion": "[EXPLICACIÓN DE LA REALIDAD AUMENTADA]",
+    "empezar": "[TEXTO DEL BOTÓN EMPEZAR LA AR]",
+    "volver": "[TEXTO DEL BOTÓN VOLVER AL JUEGO]",
+    "noDisponible": "[AVISO AR NO DISPONIBLE]",
+    "sinControles": "[AVISO AR SIN CONTROLES EN PANTALLA]"
+  }
+}

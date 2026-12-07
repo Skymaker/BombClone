@@ -145,6 +145,10 @@ Objetivo: poder mover piezas sin romper nada.
 
 ## Fase 2 — Definir el formato de paquete
 
+**Plantilla**: [paquetes/vacio/](paquetes/vacio/LEEME.md) es un paquete vacío con todo lo personalizable entre corchetes
+(`"[NOMBRE DEL JUEGO]"`) y el formato detallado campo a campo; `tests/unit/paquete-vacio.test.js` comprueba que no le
+falta nada de lo que tiene el juego. Es la referencia del formato mientras se completa esta fase.
+
 Un **paquete** es una carpeta (o un `.paquete.zip`) con un `paquete.json` y sus archivos:
 
 ```

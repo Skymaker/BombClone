@@ -1,0 +1,26 @@
+/* Tema visual del paquete. Solo variables y reglas para las clases del juego (nada de código).
+   Sustituye cada [VALOR] por un valor CSS: colores (#rrggbb, rgba(...)), fuentes ("Nombre", sans-serif)… */
+:root {
+  /* Interfaz */
+  --accent: [COLOR DE ACENTO];
+  --panel: [COLOR DE LOS PANELES];
+  --card: [COLOR DE LAS TARJETAS];
+  --row: [COLOR DE LAS FILAS DE LAS LISTAS];
+  --ink: [COLOR DE LOS CONTORNOS Y EL TEXTO];
+
+  /* Paleta del tema */
+  --tema-1: [COLOR PRINCIPAL DEL TEMA];
+  --tema-2: [COLOR SECUNDARIO DEL TEMA];
+  --tema-3: [COLOR TERCIARIO DEL TEMA];
+
+  /* Letra */
+  --fuente-titulos: [FUENTE DE LOS TÍTULOS Y BOTONES];
+  --fuente-texto: [FUENTE DEL TEXTO];
+
+  /* Fondo degradado (si el paquete no elige otro) */
+  --bg1: [COLOR CENTRAL DEL FONDO];
+  --bg2: [COLOR MEDIO DEL FONDO];
+  --bg3: [COLOR DEL BORDE DEL FONDO];
+}
+
+/* [REGLAS CSS PROPIAS DEL TEMA] */

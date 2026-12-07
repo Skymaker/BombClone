@@ -1,0 +1,8 @@
+{
+  "tipo": "paquete-niveles",
+  "version": 1,
+  "nombre": "[NOMBRE DEL PAQUETE DE NIVELES 1]",
+  "niveles": [
+    { "carpeta": "[CARPETA DEL NIVEL 1]/", "nombre": "[NOMBRE DEL NIVEL 1]" }
+  ]
+}

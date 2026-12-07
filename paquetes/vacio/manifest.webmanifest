@@ -1,0 +1,15 @@
+{
+  "name": "[NOMBRE DEL JUEGO]",
+  "short_name": "[NOMBRE CORTO DEL JUEGO]",
+  "lang": "[IDIOMA POR DEFECTO]",
+  "start_url": "juego.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "[COLOR DE FONDO AL ABRIR LA APLICACIÓN]",
+  "theme_color": "[COLOR DE LA BARRA DEL SISTEMA]",
+  "icons": [
+    { "src": "[ARCHIVO DEL ICONO DE LA APLICACIÓN]", "sizes": "[TAMAÑO DEL ICONO]", "type": "[TIPO DE IMAGEN DEL ICONO]" }
+  ]
+}

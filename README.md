@@ -12,6 +12,7 @@ El plan de trabajo está en [PLAN.md](PLAN.md).
 - `js/core/` — capa de datos común, sin DOM ni Three.js: catálogos, formato de nivel, IndexedDB, `.zip`, dificultad e iconos.
 - `js/web/` — piezas comunes del navegador: descargas, iconos como imagen y dibujo de las caras.
 - `js/contenido/` — niveles del paquete incluido «Temporada 1».
+- `paquetes/vacio/` — plantilla de paquete de personalización, con todo lo personalizable entre corchetes (el juego aún no carga paquetes).
 - `tests/` — pruebas automáticas; ver [docs/PRUEBAS.md](docs/PRUEBAS.md).
 - `modelos/` — todos los modelos 3D (`.glb`) para retocarlos en Blender: personaje, bomba, llama, muro, bloque, objeto, llave y salida. Ver [modelos/LEEME.md](modelos/LEEME.md).
 
