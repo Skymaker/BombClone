@@ -1,6 +1,6 @@
 /* Iconos SVG en texto. La versión <img> y hydrateIcons están en js/web/iconos.js. */
 /* Módulo puro: sin DOM ni Three.js (se prueba con node --test). */
-/* ---------- Iconos SVG (sustituyen a los emojis; también se dibujan en texturas y en el mapa del editor) ----------
+/* ---------- Iconos SVG (sustituyen a los emojis; también se dibujan en texturas y en las miniaturas de los niveles) ----------
    ic('nombre') → <svg> para meter en el HTML · <i data-ic="nombre"></i> en el HTML estático (hydrateIcons)
    iconImg('nombre') → <img> ya cargada (tras iconsReady) para dibujar en un canvas */
 export const ICON_O = '#1d1d2e';

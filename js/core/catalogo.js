@@ -20,7 +20,7 @@ export const ITEM_TYPES = {
   life:   { name: 'Vida extra',        icon: 'heart', color: '#ef476f', points: 100, burns: false },
   key:    { name: 'Llave',             icon: 'key', color: '#ffbe0b', points: 200, burns: false },
 };
-/* Objetos especiales: no se ponen en el editor ni se aceptan en los niveles; solo aparecen durante la partida.
+/* Objetos especiales: no se ponen ni se aceptan en los niveles; solo aparecen durante la partida.
    hourglass: el reloj de arena que suelta Maximus Influencer cuando quedan 30 s o menos (+60 s) */
 export const SPECIAL_ITEMS = {
   hourglass: { name: 'Reloj de arena', icon: 'hourglass', color: '#f4a261', points: 100, burns: false, seconds: 60 },

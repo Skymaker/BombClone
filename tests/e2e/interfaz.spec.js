@@ -54,10 +54,16 @@ test('pausa: continuar, reiniciar y volver al menú', async ({ page }) => {
   await expect(page.locator('#menu')).toBeVisible();
 });
 
-// Situación de partida antes de la fase 1: el editor solo aparece en ordenador. La fase 1 cambia esta prueba.
-test('accesos al editor de niveles (solo en ordenador)', async ({ page }, testInfo) => {
+// Fase 1: el editor de niveles ya no está dentro del juego (será una aplicación aparte)
+test('no hay accesos a un editor de niveles', async ({ page }) => {
   await page.locator('#btnConfig').click();
-  await expect(page.locator('#config a[href="editor.html"]')).toBeVisible({ visible: !esMovil(testInfo) });
+  await expect(page.locator('a[href*="editor"]')).toHaveCount(0);
+  await expect(page.locator('#levelList [title="Editar"]')).toHaveCount(0);
+  await page.locator('#btnConfigBack').click();
+  await jugar(page, fixture('nivel-prueba.json'));
+  await page.locator('#btnPause').click();
+  await expect(page.locator('#pause')).not.toContainText('Editar');
+  expect(await page.request.get('/editor.html').then(r => r.status())).toBe(404);
 });
 
 /* Capturas de referencia (@captura). Dependen del sistema y de las fuentes: se generan y comprueban en local
