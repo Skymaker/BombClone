@@ -146,3 +146,16 @@ test('el motor no lleva nada de la marca (todo está en paquetes/frikimalismo)',
     assert.deepEqual(lineas.map(([n, l]) => `${f}:${n}: ${l.trim().slice(0, 100)}`), [], f);
   }
 });
+
+test('docs: los esquemas de nivel y de grupo describen los niveles y grupos de los paquetes', () => {
+  const N = json('docs/nivel.schema.json'), G = json('docs/grupo-niveles.schema.json');
+  const fila = new RegExp(N.properties.tiles.items.pattern);
+  for (const g of PAQUETE.nivelesCargados) for (const l of g.niveles) {
+    for (const k of Object.keys(l)) assert.ok(N.properties[k], `nivel.schema.json no describe «${k}» (${l.id})`);
+    assert.ok(l.tiles.every(r => fila.test(r)), l.id);
+  }
+  const grupo = json('paquetes/frikimalismo/niveles/temporada-1/grupo.json');
+  for (const k of Object.keys(grupo)) assert.ok(G.properties[k], `grupo-niveles.schema.json no describe «${k}»`);
+  assert.equal(grupo.tipo, G.properties.tipo.const);
+  assert.ok(existsSync(join(RAIZ, 'docs/ESPEC-EDITOR.md')));
+});

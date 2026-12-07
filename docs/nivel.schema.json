@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nivel.schema.json",
+  "title": "Nivel (level.json)",
+  "description": "Formato 1 (LEVEL_VERSION). Lo normaliza normalizeLevel de js/core/nivel.js, que es la referencia: rellena lo que falta con las reglas del paquete, descarta lo que está fuera del mapa o sobre muro y cambia los tipos de otro paquete por los equivalentes (ver «paquete»).",
+  "type": "object",
+  "required": [
+    "tiles"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "description": "level_<aleatorio>; builtin-… solo en los niveles incluidos en un paquete."
+    },
+    "name": {
+      "type": "string"
+    },
+    "tiles": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 41,
+      "items": {
+        "type": "string",
+        "pattern": "^[#B.]{5,41}$"
+      },
+      "description": "Filas del mapa: # muro fijo, B bloque que se rompe, . suelo. Las filas cortas se rellenan con muro."
+    },
+    "player": {
+      "$ref": "#/$defs/casilla"
+    },
+    "exit": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/casilla"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Sobre un bloque queda escondida hasta que se rompe."
+    },
+    "enemies": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/casilla"
+          },
+          {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Id de enemigos del paquete (wander, chaser, bomber, boss…). El jefe ocupa x..x+1, y..y+1."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "items": {
+      "type": "array",
+      "description": "Como mucho uno por casilla (gana el último). Sobre un bloque, escondido.",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/casilla"
+          },
+          {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Id de objetos del paquete (no especiales)."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "rules": {
+      "type": "object",
+      "description": "Lo que no esté sale de reglas del paquete. Mismas claves que reglas en paquete.schema.json.",
+      "properties": {
+        "victory": {
+          "enum": [
+            "exit",
+            "key-exit",
+            "enemies-exit",
+            "enemies-key-exit",
+            "enemies"
+          ]
+        }
+      }
+    },
+    "skins": {
+      "type": "object",
+      "properties": {
+        "player": {
+          "type": "object",
+          "properties": {
+            "face": {
+              "$ref": "#/$defs/asset"
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "faceStyle": {
+              "enum": [
+                "card",
+                "cutout"
+              ]
+            },
+            "costume": {
+              "type": "string"
+            }
+          }
+        },
+        "enemies": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "face": {
+                "$ref": "#/$defs/asset"
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "faceStyle": {
+                "enum": [
+                  "card",
+                  "cutout"
+                ]
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 8
+              },
+              "hp": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "items": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/asset"
+          },
+          "description": "Tipo de objeto (o exit) → imagen o modelo."
+        },
+        "blocks": {
+          "type": "object",
+          "properties": {
+            "wall": {
+              "$ref": "#/$defs/asset"
+            },
+            "wallStyle": {
+              "type": "string",
+              "description": "Id de muros del paquete."
+            },
+            "crate": {
+              "$ref": "#/$defs/asset"
+            },
+            "floor": {
+              "$ref": "#/$defs/asset"
+            }
+          }
+        }
+      }
+    },
+    "paquete": {
+      "type": "object",
+      "description": "Con qué paquete se hizo y qué es cada tipo en él (anotarPaquete).",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "comportamientos": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "vagabundo",
+              "perseguidor",
+              "bombardero",
+              "jefe"
+            ]
+          }
+        },
+        "efectos": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "puntos",
+              "bomba",
+              "alcance",
+              "velocidad",
+              "patada",
+              "atravesar",
+              "escudo",
+              "vida",
+              "llave",
+              "tiempo"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "casilla": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^asset_",
+      "description": "Id de un asset: en el .zip, en assets.json y assets/."
+    }
+  }
+}

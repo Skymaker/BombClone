@@ -297,6 +297,12 @@ exista se cambia por el que tiene el mismo comportamiento/efecto, o se quita, y 
 
 ## Fase 5 — Especificaciones del editor de niveles separado
 
+**Estado: hecha** (2026-12-07). [docs/ESPEC-EDITOR.md](docs/ESPEC-EDITOR.md), con los esquemas
+[nivel.schema.json](docs/nivel.schema.json) y [grupo-niveles.schema.json](docs/grupo-niveles.schema.json) (una prueba
+comprueba que describen los niveles y grupos de los paquetes). Quedan anotados como pendientes en el juego, para
+cuando se haga el editor: el visor desde otro origen (`?preview=1&origen=…`, versión `v` del protocolo, assets en el
+mensaje) y `juego.html?nivel=<url>` para probar sin importar.
+
 Entregable: `docs/ESPEC-EDITOR.md` (+ esquemas JSON). Contenido:
 
 - **Alcance**: aplicación independiente (otro repo o carpeta), solo escritorio, que produce niveles y paquetes de
