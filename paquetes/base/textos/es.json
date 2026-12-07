@@ -38,6 +38,8 @@
     "paqueteImportado": "importado",
     "usarPaquete": "Usar este paquete",
     "exportarPaquete": "Exportar .paquete.zip",
+    "editarPaquete": "Editar en PakEd",
+    "abrirPaked": "Crear o editar paquetes (PakEd)",
     "borrarPaquete": "Borrar el paquete",
     "confirmarBorrarPaquete": "¿Borrar el paquete «{paquete}»? Se puede volver a importar.",
     "paqueteImportadoAviso": "Paquete importado: «{paquete}»",

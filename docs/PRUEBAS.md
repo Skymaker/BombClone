@@ -34,6 +34,7 @@ tests/
     paquetes-zip importar/exportar .paquete.zip, niveles de otro paquete (tipos por comportamiento/efecto)
     migracion    IndexedDB de la versión 1 a la 2 (almacén packs) sin perder nada
     paquete-vacio  la plantilla paquetes/vacio cubre todo lo personalizable
+    paked        PakEd sin página: caminos (poner/quitar con poda), variables CSS, textos, grupos de niveles
   e2e/           Playwright
     ayuda.js     abrirJuego, jugar, estado, avanzar…
     arranque     el juego y caras.html abren sin errores; los modelos .glb cargan
@@ -45,6 +46,7 @@ tests/
     paquetes     ?paquete=base (juego neutro), sin paquete («Falta Paquete de Personalización»), enlaces entre
                  páginas con el paquete, importar/usar/exportar/borrar un .paquete.zip, rechazar uno inválido
     visor        el visor ?preview=1 para el editor de niveles externo
+    paked        PakEd: crear y editar un paquete, exportarlo, probarlo en el juego, errores, abrir uno incluido
   fixtures/      niveles de prueba, la dificultad esperada de «Temporada 1» y paquetes válidos e inválidos (paquetes/)
   servidor.mjs   servidor estático
   png.js         PNG mínimos para las pruebas

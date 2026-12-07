@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151a2e">
+<title>PakEd — Editor de paquetes</title>
+<!-- PakEd: editor de paquetes de personalización (paquete.json y sus archivos). No necesita ?paquete: edita uno. -->
+<style>
+  :root{--fondo:#11142a;--panel:#1b2040;--fila:#252b52;--borde:#3a4275;--texto:#eef0ff;--suave:#a9b0d6;--acento:#ffb703;
+    --propio:#4cc9f0;--error:#ff6b6b;--aviso:#ffc65c;--ok:#5ee69a}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--fondo);color:var(--texto);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{background:var(--fila);border:1px solid var(--borde);border-radius:6px;padding:6px 10px;cursor:pointer}
+  button:hover:not(:disabled){border-color:var(--acento)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.prin{background:var(--acento);color:#1b1b1b;border-color:var(--acento);font-weight:700}
+  button.mini{padding:1px 7px;font-size:12px}
+  button.peligro:hover{border-color:var(--error);color:var(--error)}
+  input,select,textarea{background:#0d1024;border:1px solid var(--borde);border-radius:5px;padding:5px 7px;width:100%;min-width:0}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--acento);outline-offset:-1px}
+  input::placeholder,textarea::placeholder{color:#6f77a8}
+  input[type=color]{padding:0 2px;width:40px;height:31px;flex:none}
+  input[type=file]{display:none}
+  textarea{resize:vertical;min-height:60px}
+  a{color:var(--propio)}
+  .ic{width:1.25em;height:1.25em;vertical-align:-.25em;flex:none}
+
+  .barra{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#151a2e;border-bottom:1px solid var(--borde);flex-wrap:wrap}
+  .barra h1{margin:0;font-size:20px;letter-spacing:.5px}
+  .barra h1 small{font-size:12px;color:var(--suave);font-weight:400;margin-left:6px}
+  #titPaquete{color:var(--suave);flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #titPaquete b{color:var(--texto)}
+  .acciones{display:flex;gap:6px;flex-wrap:wrap}
+
+  .cuerpo{display:grid;grid-template-columns:190px minmax(0,1fr) 340px;height:calc(100% - 51px)}
+  nav{border-right:1px solid var(--borde);overflow:auto;padding:8px 0}
+  nav button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:8px 14px}
+  nav button.activa{background:var(--fila);box-shadow:inset 3px 0 0 var(--acento)}
+  nav button .cuenta{float:right;color:var(--propio);font-size:12px}
+  main{overflow:auto;padding:14px 20px 60px}
+  main h2{margin:0 0 4px;font-size:19px}
+  main > p.intro{margin:0 0 14px;color:var(--suave)}
+  main h3{margin:22px 0 8px;font-size:15px;color:var(--acento)}
+  aside{border-left:1px solid var(--borde);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+  aside h3{margin:0 0 6px;font-size:14px}
+
+  .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 16px}
+  .campo{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .campo > label,.campo > .cab{font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+  .campo > .cab .mini{margin-left:auto}
+  .campo.propio > label::before,.campo.propio > .cab::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--propio);flex:none}
+  .campo .nota{font-size:12px;color:var(--suave);overflow-wrap:anywhere}
+  .linea{display:flex;gap:6px;align-items:center}
+  .ancho{grid-column:1/-1}
+  .archivo .vista{display:flex;align-items:center;gap:10px;background:#0d1024;border:1px dashed var(--borde);border-radius:6px;padding:6px;min-height:52px}
+  .archivo .vista img{max-width:80px;max-height:60px;object-fit:contain;background:repeating-conic-gradient(#2a2f55 0 25%,#1b2040 0 50%) 0 0/12px 12px}
+  .archivo .vista audio{height:32px;max-width:100%}
+  .archivo .vista .nombre{flex:1;font-size:12px;overflow-wrap:anywhere;color:var(--suave)}
+
+  details.tarjeta{background:var(--panel);border:1px solid var(--borde);border-radius:8px;margin:0 0 8px}
+  details.tarjeta > summary{list-style:none;cursor:pointer;padding:8px 12px;display:flex;align-items:center;gap:8px}
+  details.tarjeta > summary::-webkit-details-marker{display:none}
+  details.tarjeta > summary::before{content:"▸";color:var(--suave)}
+  details.tarjeta[open] > summary::before{content:"▾"}
+  details.tarjeta > summary .id{color:var(--suave);font-size:12px}
+  details.tarjeta > summary .etq{margin-left:auto;font-size:12px;color:var(--suave)}
+  details.tarjeta > summary .muestra{width:14px;height:14px;border-radius:3px;border:1px solid #0006}
+  details.tarjeta > .dentro{padding:4px 12px 12px}
+  .marca{font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid var(--borde);color:var(--suave)}
+  .marca.propio{border-color:var(--propio);color:var(--propio)}
+  .botones{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+
+  .textos .grupo{margin-bottom:14px}
+  .textos .fila{display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:8px;align-items:start;padding:4px 0;border-bottom:1px solid #ffffff0d}
+  .textos .fila code{font-size:12px;color:var(--suave);overflow-wrap:anywhere;padding-top:6px}
+  .textos .fila.propio code{color:var(--propio)}
+
+  .iconos{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+  .iconos div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--suave);padding:4px;background:var(--panel);border-radius:6px;overflow-wrap:anywhere;text-align:center}
+  .iconos .ic{width:28px;height:28px}
+
+  #estado ul{margin:6px 0 0;padding-left:18px}
+  #estado li{margin-bottom:4px;overflow-wrap:anywhere;font-size:13px}
+  #estado .errores li{color:var(--error)}
+  #estado .avisos li{color:var(--aviso)}
+  #estado .ok{color:var(--ok);font-weight:700}
+  #vista iframe{width:100%;height:68vh;border:1px solid var(--borde);border-radius:8px;background:#000}
+  #vista .cab{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  #vista .cab h3{margin:0;flex:1}
+
+  dialog{background:var(--panel);color:var(--texto);border:1px solid var(--borde);border-radius:10px;max-width:min(560px,94vw);width:100%}
+  dialog::backdrop{background:#0009}
+  dialog h2{margin:0 0 10px}
+  dialog .lista{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  dialog .lista .fila{display:flex;align-items:center;gap:8px;background:var(--fila);border-radius:6px;padding:6px 10px}
+  dialog .lista .fila span{flex:1}
+  dialog .lista small{color:var(--suave)}
+  dialog form > * + *{margin-top:10px}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000d;border:1px solid var(--borde);padding:8px 14px;border-radius:8px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;white-space:pre-line;z-index:10}
+  .toast.ver{opacity:1}
+  .vacio{color:var(--suave);font-style:italic}
+
+  @media (max-width:1000px){
+    .cuerpo{grid-template-columns:1fr;height:auto}
+    nav{display:flex;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--borde)}
+    nav button{width:auto}
+    aside{border-left:0;border-top:1px solid var(--borde)}
+    .textos .fila{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header class="barra">
+  <h1>PakEd <small>editor de paquetes</small></h1>
+  <span id="titPaquete"></span>
+  <div class="acciones">
+    <button id="btnNuevo" type="button">Nuevo</button>
+    <button id="btnAbrir" type="button">Abrir…</button>
+    <button id="btnExportar" type="button" title="Descargar el paquete como .paquete.zip">Exportar .paquete.zip</button>
+    <button id="btnGuardar" type="button" title="Guardarlo en el juego de este navegador (como un paquete importado)">Guardar en el juego</button>
+    <button id="btnProbar" class="prin" type="button" title="Guardarlo en el juego y abrirlo en la vista previa">Probar</button>
+  </div>
+</header>
+<div class="cuerpo">
+  <nav id="secciones" aria-label="Apartados del paquete"></nav>
+  <main id="panel"><p class="vacio">Cargando…</p></main>
+  <aside>
+    <section id="estado" aria-live="polite"><h3>Comprobación</h3><div id="estadoCuerpo" class="vacio">—</div></section>
+    <section id="vista" hidden>
+      <div class="cab"><h3>Vista previa</h3><a id="vistaPestana" target="_blank" rel="noopener">Abrir en otra pestaña</a>
+        <button id="vistaCerrar" class="mini" type="button" title="Cerrar la vista previa">✕</button></div>
+      <iframe id="vistaMarco" title="Vista previa del juego con el paquete"></iframe>
+    </section>
+  </aside>
+</div>
+
+<dialog id="dlgNuevo">
+  <form method="dialog" id="formNuevo">
+    <h2>Paquete nuevo</h2>
+    <div class="campo"><label for="nuevoNombre">Nombre</label><input id="nuevoNombre" required placeholder="Mi juego"></div>
+    <div class="campo"><label for="nuevoId">id</label><input id="nuevoId" required pattern="[a-z0-9][a-z0-9\-]{0,63}" placeholder="mi-juego">
+      <div class="nota">Minúsculas, números y guiones. Es también el nombre de su carpeta y lo que va en <code>?paquete=</code>.</div></div>
+    <div class="campo"><label for="nuevoHereda">Hereda de</label><select id="nuevoHereda"></select>
+      <div class="nota">Lo que no cambies se toma de este paquete.</div></div>
+    <div class="botones"><button class="prin" value="crear">Crear</button><button value="cancelar" formnovalidate>Cancelar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgAbrir">
+  <h2>Abrir un paquete</h2>
+  <p class="nota">Del juego (incluidos e importados en este navegador) o un archivo <code>.paquete.zip</code>.</p>
+  <div class="lista" id="abrirLista"></div>
+  <div class="botones">
+    <button id="btnAbrirZip" type="button">Abrir un .paquete.zip…</button><input type="file" id="abrirZip" accept=".zip,application/zip">
+    <button id="btnAbrirCerrar" type="button">Cancelar</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script type="module">
+import { REGLAS, OBJETIVOS, COMPORTAMIENTOS, EFECTOS, ESTILOS_CARA, MODELOS, SONIDOS, AJUSTES_JEFE, ID_PAQUETE, validarPaquete } from './js/core/paquetes.js';
+import { leerPaqueteZip, paqueteZip, archivosDelPaquete, archivosQueFaltan, mimeDe } from './js/core/paquetes-zip.js';
+import { leerDe, ponerEn, quitarDe, vacio, paqueteNuevo, variableCss, ponerVariableCss, textosPlanos, extension,
+  grupoDesdeNiveles, grupoDesdeZip, archivosDeCarpeta } from './js/core/paked.js';
+import { Store, loadGroups } from './js/core/almacen.js';
+import { ICONS, ic } from './js/core/iconos.js';
+import { slug } from './js/core/util.js';
+import { downloadBlob } from './js/web/navegador.js';
+import { crearFuentes, leerJSON } from './js/web/fuentes-paquetes.js';
+
+const $ = s => document.querySelector(s);
+const BORRADOR = 'pakedBorrador';
+
+/* Estado: la capa que se edita (datos + archivos), lo heredado (padre: el paquete del que hereda, ya cargado), y el
+   texto de su hoja de estilo y de sus textos, que viven en archivos */
+const S = { datos: null, archivos: {}, padre: null, padreError: '', cssPadre: {}, css: '', textos: {}, seccion: 'ficha',
+  cambiado: false, fuentes: null, errores: [], avisos: [] };
+
+/* ---------- Utilidades de la página ---------- */
+function h(tag, props = {}, ...hijos) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'value') el.value = v;
+    else if (k === 'html') el.innerHTML = v;               // solo con SVG del motor
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of hijos.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : String(c));
+  return el;
+}
+/* append que aplana listas y se salta null/false */
+const anadir = (el, ...xs) => el.append(...xs.flat(Infinity).filter(x => x !== null && x !== undefined && x !== false));
+let toastT;
+function toast(msg, ms = 3500) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('ver');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('ver'), ms);
+}
+const kb = n => n === undefined ? '' : n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+const nombreArchivo = u => decodeURIComponent(String(u || '').split('#').pop().split('/').pop());
+const fmt = v => v === undefined || v === null ? '' : typeof v === 'boolean' ? (v ? 'sí' : 'no') : String(v);
+const esHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+
+const urlsPropias = new Map();   // ruta → { blob, url }
+function urlDe(ruta) {
+  const b = S.archivos[ruta];
+  if (!b) return '';
+  const c = urlsPropias.get(ruta);
+  if (c?.blob === b) return c.url;
+  if (c) URL.revokeObjectURL(c.url);
+  const url = URL.createObjectURL(b);
+  urlsPropias.set(ruta, { blob: b, url });
+  return url;
+}
+
+/* Valor heredado, propio y el que vale */
+const heredado = camino => leerDe(S.padre, camino);
+const propio = camino => leerDe(S.datos, camino);
+const efectivo = camino => propio(camino) ?? heredado(camino);
+const clavesDe = camino => [...new Set([...Object.keys(heredado(camino) || {}), ...Object.keys(propio(camino) || {})])];
+const idsDe = camino => [...new Set([...(heredado(camino) || []), ...(propio(camino) || [])].map(x => x.id))];
+
+/* ---------- Cambios: se comprueba el paquete y se guarda el borrador (en este navegador) poco después ---------- */
+let pendiente;
+function cambio() {
+  S.cambiado = true;
+  pintarTitulo();
+  clearTimeout(pendiente);
+  pendiente = setTimeout(() => { validar(); guardarBorrador(); }, 400);
+}
+async function guardarBorrador() {
+  if (S.datos) await Store.setMeta(BORRADOR, { datos: S.datos, archivos: S.archivos, cambiado: S.cambiado }).catch(e => console.warn('Borrador:', e));
+}
+function pintarTitulo() {
+  const t = $('#titPaquete');
+  t.replaceChildren();
+  if (!S.datos) return;
+  t.append(h('b', {}, S.datos.nombre || S.datos.id), ` · ${S.datos.id}`, S.cambiado ? ' · sin guardar' : '');
+  document.title = `${S.datos.nombre || S.datos.id} — PakEd`;
+}
+
+/* ---------- Abrir ---------- */
+async function abrir(datos, archivos = {}, { cambiado = false } = {}) {
+  S.datos = JSON.parse(JSON.stringify(datos));
+  S.archivos = { ...archivos };
+  S.cambiado = cambiado;
+  await cargarPadre();
+  await cargarCss();
+  await cargarTextos();
+  pintarTitulo();
+  render();
+  await validar();
+  await guardarBorrador();
+}
+async function cargarPadre() {
+  S.padre = null; S.padreError = ''; S.cssPadre = {};
+  const id = S.datos.hereda || (S.datos.id === 'base' ? '' : 'base');
+  if (!id) return;
+  try {
+    if (id === S.datos.id) throw new Error('un paquete no puede heredar de sí mismo');
+    S.padre = await S.fuentes.probarPaquete(id);
+    for (const url of S.padre.css || []) {
+      const css = await fetch(url).then(r => r.ok ? r.text() : '').catch(() => '');
+      for (const [n] of VARIABLES) { const v = variableCss(css, n); if (v) S.cssPadre[n] = v; }
+    }
+  } catch (e) { S.padreError = `No se puede cargar «${id}», del que hereda: ${e.message}`; }
+}
+async function cargarCss() {
+  const r = S.datos.tema?.css;
+  S.css = r && S.archivos[r] ? await S.archivos[r].text() : '';
+}
+const idioma = () => efectivo(['identidad', 'idioma']) || 'es';
+async function cargarTextos() {
+  const r = S.datos.textos?.[idioma()];
+  try { S.textos = r && S.archivos[r] ? JSON.parse(await S.archivos[r].text()) : {}; }
+  catch { S.textos = {}; toast(`${r} no es JSON válido: se empieza sin textos propios`); }
+}
+function guardarCss() {
+  const ruta = S.datos.tema?.css || 'tema.css';
+  if (S.css.trim()) { S.archivos[ruta] = new Blob([S.css], { type: 'text/css' }); ponerEn(S.datos, ['tema', 'css'], ruta); }
+  else { delete S.archivos[ruta]; quitarDe(S.datos, ['tema', 'css']); }
+  cambio();
+}
+function guardarTextos() {
+  const id = idioma(), ruta = S.datos.textos?.[id] || `textos/${id}.json`;
+  if (vacio(S.textos)) { delete S.archivos[ruta]; quitarDe(S.datos, ['textos', id]); }
+  else { S.archivos[ruta] = new Blob([JSON.stringify(S.textos, null, 2)], { type: 'application/json' }); ponerEn(S.datos, ['textos', id], ruta); }
+  cambio();
+}
+
+async function abrirDelJuego(id) {
+  const e = S.fuentes.indice.find(x => x.id === id);
+  if (!e) throw new Error(`No hay ningún paquete «${id}»`);
+  if (e.importado) {
+    const rec = S.fuentes.importados.find(p => p.id === id);
+    return abrir(rec.datos, rec.archivos);
+  }
+  const datos = await leerJSON(`${e.ruta}/paquete.json`);
+  const archivos = await archivosDelPaquete(datos, async r => {
+    const res = await fetch(`${e.ruta}/${r}`).catch(() => null);
+    return res?.ok ? new Blob([await res.arrayBuffer()], { type: mimeDe(r) || res.headers.get('content-type') || '' }) : null;
+  });
+  return abrir(datos, archivos);
+}
+
+/* ---------- Comprobar: la capa sola, sus archivos y el paquete completo (con lo que hereda) ---------- */
+let validando = 0;
+async function validar() {
+  if (!S.datos) return;
+  const yo = ++validando;
+  const v = validarPaquete(S.datos);
+  const errores = [...v.errores], avisos = [...v.avisos];
+  errores.push(...archivosQueFaltan(S.datos, S.archivos).map(f => `Falta el archivo de ${f}`));
+  if (S.padreError) errores.push(S.padreError);
+  if (!errores.length) {
+    try {
+      const P = await S.fuentes.probarPaquete(S.datos.id, { id: S.datos.id, datos: S.datos, archivos: S.archivos });
+      avisos.push(...P.avisos);
+    } catch (e) { errores.push(...(e.errores?.length ? e.errores : [e.message])); }
+  }
+  if (S.fuentes.servidos.some(s => s.id === S.datos.id))
+    avisos.push(`«${S.datos.id}» es el id de un paquete incluido con el juego: para guardarlo en el juego, cámbiale el id (en Ficha). Exportarlo sí se puede.`);
+  if (yo !== validando) return;
+  S.errores = errores; S.avisos = avisos;
+  const c = $('#estadoCuerpo');
+  c.className = '';
+  c.replaceChildren();
+  anadir(c,
+    errores.length ? h('div', {}, h('b', {}, `${errores.length} ${errores.length === 1 ? 'error' : 'errores'}`), h('ul', { class: 'errores' }, errores.map(x => h('li', {}, x))))
+      : h('div', { class: 'ok' }, '✔ El paquete es válido'),
+    avisos.length ? h('div', {}, h('b', {}, 'Avisos'), h('ul', { class: 'avisos' }, avisos.map(x => h('li', {}, x)))) : null,
+  );
+  const servido = S.fuentes.servidos.some(s => s.id === S.datos.id);
+  $('#btnExportar').disabled = !!errores.length;
+  $('#btnGuardar').disabled = !!errores.length || servido;
+  $('#btnProbar').disabled = !!errores.length || servido;
+}
+
+/* ---------- Campos ---------- */
+/* o: { camino, etiqueta, ayuda, tipo: texto|largo|numero|color|opciones|sino|icono, opciones: [[valor, texto]], min, max, paso,
+        alCambiar, heredado (si no es el del camino) } */
+function campo(o) {
+  const tipo = o.tipo || 'texto';
+  const her = 'heredado' in o ? o.heredado : heredado(o.camino);
+  const caja = h('div', { class: 'campo' + (o.ancho ? ' ancho' : '') });
+  const id = 'c' + Math.random().toString(36).slice(2, 9);
+  const reset = h('button', { class: 'mini', type: 'button', title: 'Quitar el valor propio (vuelve a heredarse)', onclick: () => { poner(undefined); render(); } }, '↺');
+  const nota = h('div', { class: 'nota' });
+  const poner = v => { ponerEn(S.datos, o.camino, v); marcar(); cambio(); o.alCambiar?.(v); };
+  const marcar = () => {
+    const p = propio(o.camino);
+    caja.classList.toggle('propio', p !== undefined);
+    reset.hidden = p === undefined;
+    const textoHer = her === undefined ? (S.padre && !('heredado' in o) ? 'sin valor heredado' : '') : `heredado: ${o.opciones?.find(x => String(x[0]) === String(her))?.[1] ?? fmt(her)}`;
+    nota.textContent = [o.ayuda, textoHer].filter(Boolean).join(' · ');
+  };
+  const val = propio(o.camino);
+  let control;
+  if (tipo === 'texto' || tipo === 'largo') {
+    control = h(tipo === 'largo' ? 'textarea' : 'input', { id, value: fmt(val), placeholder: fmt(her), rows: tipo === 'largo' ? 3 : null,
+      oninput: e => poner(e.target.value === '' ? undefined : e.target.value) });
+  } else if (tipo === 'numero') {
+    control = h('input', { id, type: 'number', value: fmt(val), placeholder: fmt(her), min: o.min, max: o.max, step: o.paso ?? 'any',
+      oninput: e => poner(e.target.value === '' ? undefined : Number(e.target.value)) });
+  } else if (tipo === 'color') {
+    const texto = h('input', { id, value: fmt(val), placeholder: fmt(her), oninput: e => { const v = e.target.value.trim(); if (!v || esHex(v)) { poner(v || undefined); if (v) color.value = v; } } });
+    const color = h('input', { type: 'color', value: esHex(val) ? val : esHex(her) ? her : '#000000', 'aria-label': `${o.etiqueta} (selector)`,
+      oninput: e => { texto.value = e.target.value; poner(e.target.value); } });
+    control = h('div', { class: 'linea' }, color, texto);
+  } else if (tipo === 'opciones' || tipo === 'sino') {
+    const ops = tipo === 'sino' ? [[true, 'Sí'], [false, 'No']] : o.opciones;
+    control = h('select', { id, onchange: e => { const op = ops[e.target.selectedIndex - 1]; poner(op ? op[0] : undefined); } },
+      h('option', { value: '' }, her === undefined ? '— sin valor —' : '— el heredado —'),
+      ops.map(([v, t]) => { const op = h('option', { value: String(v) }, t); if (val !== undefined && String(v) === String(val)) op.selected = true; return op; }));
+  } else if (tipo === 'icono') {
+    const vista = h('span', { class: 'linea' });
+    const verIcono = () => vista.replaceChildren(iconoVista(efectivo(o.camino)));
+    const nombres = [...new Set([...Object.keys(ICONS), ...clavesDe(['iconos'])])].sort();
+    control = h('div', { class: 'linea' }, vista, h('select', { id, onchange: e => { poner(e.target.value || undefined); verIcono(); } },
+      h('option', { value: '' }, her === undefined ? '— sin icono —' : `— el heredado (${her}) —`),
+      nombres.map(n => { const op = h('option', { value: n }, n); if (n === val) op.selected = true; return op; })));
+    verIcono();
+  }
+  caja.append(h('div', { class: 'cab' }, h('label', { for: id }, o.etiqueta), reset), control, nota);
+  marcar();
+  return caja;
+}
+function iconoVista(nombre) {
+  if (!nombre) return h('span', { class: 'vacio' }, '—');
+  const propioSvg = propio(['iconos', nombre]), herSvg = heredado(['iconos', nombre]);
+  if (propioSvg && S.archivos[propioSvg]) return h('img', { src: urlDe(propioSvg), alt: nombre, class: 'ic' });
+  if (herSvg) return h('img', { src: herSvg, alt: nombre, class: 'ic' });
+  if (ICONS[nombre]) return h('span', { html: ic(nombre) });
+  return h('span', { class: 'vacio' }, '?');
+}
+
+const ACEPTA = {
+  imagen: ['.png,.jpg,.jpeg,.webp,.gif,.svg', /\.(png|jpe?g|webp|gif|svg)$/i], svg: ['.svg', /\.svg$/i], modelo: ['.glb', /\.glb$/i],
+  sonido: ['.ogg,.mp3,.wav,.webm,.m4a', /\.(ogg|mp3|wav|webm|m4a)$/i], fuente: ['.woff2,.woff,.ttf,.otf', /\.(woff2?|ttf|otf)$/i],
+  json: ['.webmanifest,.json', /\.(json|webmanifest)$/i],
+};
+/* Archivo: o = { camino, etiqueta, ayuda, tipo (de ACEPTA), carpeta, nombre (sin extensión) } */
+function campoArchivo(o) {
+  const p = propio(o.camino), her = heredado(o.camino);
+  const caja = h('div', { class: 'campo archivo' + (p !== undefined ? ' propio' : '') + (o.ancho ? ' ancho' : '') });
+  const url = p ? urlDe(p) : her;
+  const entrada = h('input', { type: 'file', accept: ACEPTA[o.tipo][0], onchange: async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (!ACEPTA[o.tipo][1].test(f.name)) return toast(`«${f.name}» no vale aquí: tiene que ser ${ACEPTA[o.tipo][0]}`);
+    const ruta = `${o.carpeta ? o.carpeta + '/' : ''}${slug(o.nombre) || 'archivo'}.${extension(f.name)}`;
+    if (p && p !== ruta) delete S.archivos[p];
+    S.archivos[ruta] = new Blob([await f.arrayBuffer()], { type: mimeDe(ruta) || f.type });
+    ponerEn(S.datos, o.camino, ruta); cambio(); o.alCambiar?.(ruta); render();
+  } });
+  let vista;
+  if (!url) vista = h('span', { class: 'vacio' }, o.sinArchivo || 'Sin archivo');
+  else if (o.tipo === 'imagen' || o.tipo === 'svg') vista = h('img', { src: url, alt: '' });
+  else if (o.tipo === 'sonido') vista = h('audio', { src: url, controls: true, preload: 'none' });
+  else vista = h('span', {}, '📄');
+  const falta = p && !S.archivos[p];
+  anadir(caja,
+    h('label', {}, o.etiqueta),
+    h('div', { class: 'vista' }, vista,
+      h('span', { class: 'nombre' }, p ? `${p}${S.archivos[p] ? ` · ${kb(S.archivos[p].size)}` : ''}${falta ? ' · ¡falta el archivo!' : ''}` : her ? `heredado: ${nombreArchivo(her)}` : ''),
+      entrada,
+      h('button', { type: 'button', class: 'mini', onclick: () => entrada.click() }, p ? 'Cambiar…' : 'Subir…'),
+      p !== undefined ? h('button', { type: 'button', class: 'mini peligro', title: 'Quitar el archivo propio', onclick: () => {
+        delete S.archivos[p]; quitarDe(S.datos, o.camino); cambio(); o.alCambiar?.(undefined); render();
+      } }, '✕') : null),
+    o.ayuda ? h('div', { class: 'nota' }, o.ayuda) : null,
+  );
+  return caja;
+}
+const rejilla = (...hijos) => h('div', { class: 'rejilla' }, ...hijos);
+function tarjeta({ titulo, id, color, icono, etiqueta, esPropio, nuevo, abierta, quitar }, ...cuerpo) {
+  const d = h('details', { class: 'tarjeta', 'data-id': id },
+    h('summary', {}, icono ? iconoVista(icono) : null, color ? h('span', { class: 'muestra', style: `background:${color}` }) : null,
+      h('b', {}, titulo || id.split(':').pop()), h('span', { class: 'id' }, id.split(':').pop()),
+      nuevo ? h('span', { class: 'marca propio' }, 'nuevo') : esPropio ? h('span', { class: 'marca propio' }, 'cambiado') : null,
+      etiqueta ? h('span', { class: 'etq' }, etiqueta) : null),
+    h('div', { class: 'dentro' }, ...cuerpo,
+      quitar ? h('div', { class: 'botones' }, h('button', { type: 'button', class: 'peligro', onclick: quitar }, nuevo ? 'Quitar' : 'Deshacer los cambios')) : null));
+  if (abierta || abiertas.has(id)) d.open = true;
+  d.addEventListener('toggle', () => d.open ? abiertas.add(id) : abiertas.delete(id));
+  return d;
+}
+const abiertas = new Set();
+
+/* id nuevo para un tipo o un elemento de lista */
+function pedirId(que, existentes) {
+  const id = (prompt(`id del ${que} nuevo (letras, números, _ y -; empieza por una letra):`) || '').trim();
+  if (!id) return null;
+  if (!/^[a-z][a-zA-Z0-9_-]{0,31}$/.test(id)) { toast('id no válido: letras, números, _ y -, y empezar por una letra minúscula'); return null; }
+  if (existentes.includes(id)) { toast(`Ya hay un ${que} «${id}»`); return null; }
+  return id;
+}
+
+/* ---------- Apartados ---------- */
+const VARIABLES = [
+  ['tema-1', 'Color principal del tema', 'color'], ['tema-2', 'Color secundario', 'color'], ['tema-3', 'Color terciario', 'color'],
+  ['accent', 'Acento (botones, selección)', 'color'], ['panel', 'Paneles', 'color'], ['card', 'Tarjetas', 'color'],
+  ['row', 'Filas de las listas', 'color'], ['ink', 'Contornos y texto', 'color'],
+  ['bg1', 'Fondo degradado: centro', 'color'], ['bg2', 'Fondo degradado: medio', 'color'], ['bg3', 'Fondo degradado: borde', 'color'],
+  ['fuente-titulos', 'Letra de títulos y botones', 'texto'], ['fuente-texto', 'Letra del texto', 'texto'],
+];
+const VAR_MOTOR = { accent: '#ffb703', panel: 'rgba(20,24,46,.82)', card: '#262d52', row: '#323a68', bg1: '#3a4a8c', bg2: '#1d2340', bg3: '#11142a' };
+const REGLA = {
+  timeLimit: ['Tiempo por nivel (s)', 1], lives: ['Vidas', 1], bombTimer: ['Mecha de la bomba (s)', 0.1], flameTime: ['Duración de la llama (s)', 0.1],
+  startBombs: ['Bombas al empezar', 1], startRange: ['Alcance al empezar', 1], startSpeed: ['Velocidad al empezar', 0.1],
+  maxBombs: ['Bombas como máximo', 1], maxRange: ['Alcance máximo', 1], maxSpeed: ['Velocidad máxima', 0.1], shieldTime: ['Duración del escudo (s)', 1],
+  victory: ['Objetivo para ganar'], itemsBurn: ['Las mejoras se queman con las llamas'], loseUpgrades: ['Se pierden las mejoras al morir'],
+};
+const AJUSTE = {
+  esperaEntreOleadas: ['Espera entre oleadas (s)', 0.5], quietoTrasOleada: ['Quieto tras cada oleada (s)', 0.5], alcance: ['Alcance de sus bombas', 1],
+  bombasPorOleada: ['Bombas por oleada', 1], probabilidadFogueo: ['Probabilidad de bomba de fogueo (0–1)', 0.05], tiempoParaReloj: ['Suelta el reloj si quedan (s)', 1],
+};
+const SONIDO = { bomba: 'Poner una bomba', explosion: 'Explosión', muerte: 'Morir', moneda: 'Coger puntos', mejora: 'Coger una mejora', aparece: 'Aparece un objeto',
+  patada: 'Patada a una bomba', golpe: 'Golpe al jefe', enemigoMuere: 'Muere un enemigo', victoria: 'Victoria', cuentaAtras: 'Cuenta atrás' };
+const MODELO = { personaje: 'Personaje (jugador y enemigos)', bomba: 'Bomba', llama: 'Llama', bloque: 'Bloque rompible', objeto: 'Objeto (caja de mejora)', llave: 'Llave', salida: 'Salida' };
+const textoObjetivo = k => S.padre?.textosCargados?.objetivos?.[k] || k;
+
+const SECCIONES = [
+  { id: 'ficha', titulo: 'Ficha', pintar: pintarFicha },
+  { id: 'identidad', titulo: 'Identidad', pintar: pintarIdentidad },
+  { id: 'tema', titulo: 'Tema y letra', pintar: pintarTema },
+  { id: 'textos', titulo: 'Textos', pintar: pintarTextos },
+  { id: 'reglas', titulo: 'Reglas', pintar: pintarReglas },
+  { id: 'jugador', titulo: 'Jugador y trajes', pintar: pintarJugador },
+  { id: 'enemigos', titulo: 'Enemigos', pintar: pintarEnemigos },
+  { id: 'objetos', titulo: 'Objetos', pintar: pintarObjetos },
+  { id: 'modelos', titulo: 'Modelos 3D y muros', pintar: pintarModelos },
+  { id: 'fondos', titulo: 'Fondos', pintar: pintarFondos },
+  { id: 'iconos', titulo: 'Iconos', pintar: pintarIconos },
+  { id: 'sonidos', titulo: 'Sonidos', pintar: pintarSonidos },
+  { id: 'niveles', titulo: 'Niveles', pintar: pintarNiveles },
+  { id: 'avanzado', titulo: 'Avanzado', pintar: pintarAvanzado },
+];
+function render() {
+  const nav = $('#secciones');
+  nav.replaceChildren(...SECCIONES.map(s => h('button', { type: 'button', class: s.id === S.seccion ? 'activa' : '', 'data-seccion': s.id,
+    onclick: () => { S.seccion = s.id; render(); $('#panel').scrollTop = 0; } }, s.titulo)));
+  const panel = $('#panel'), arriba = panel.scrollTop;
+  panel.replaceChildren();
+  if (!S.datos) { panel.append(h('p', { class: 'vacio' }, 'Crea un paquete nuevo o abre uno.')); return; }
+  const s = SECCIONES.find(x => x.id === S.seccion);
+  panel.append(h('h2', {}, s.titulo));
+  if (S.padreError) panel.append(h('p', { class: 'intro', style: 'color:var(--error)' }, S.padreError));
+  s.pintar(panel);
+  panel.scrollTop = arriba;
+}
+const intro = t => h('p', { class: 'intro' }, t);
+
+function pintarFicha(p) {
+  const otros = S.fuentes.indice.map(x => x.id).filter(x => x !== S.datos.id);
+  anadir(p, intro('Los datos del paquete. Un campo vacío toma el valor del paquete del que hereda (lo propio va marcado con un punto azul).'), rejilla(
+    campo({ camino: ['id'], etiqueta: 'id', heredado: undefined, ayuda: 'Minúsculas, números y guiones. Nombre de la carpeta y de ?paquete=', alCambiar: () => { pintarTitulo(); } }),
+    campo({ camino: ['nombre'], etiqueta: 'Nombre del paquete', heredado: undefined, alCambiar: pintarTitulo }),
+    campo({ camino: ['autor'], etiqueta: 'Autor', heredado: undefined }),
+    campo({ camino: ['motorMinimo'], etiqueta: 'Versión mínima del juego', heredado: undefined, ayuda: 'Por ejemplo 1.0' }),
+    campo({ camino: ['hereda'], etiqueta: 'Hereda de', tipo: 'opciones', heredado: S.datos.id === 'base' ? undefined : 'base',
+      opciones: otros.map(x => [x, x]), ayuda: 'Lo que no cambies sale de este paquete',
+      alCambiar: async () => { await cargarPadre(); render(); validar(); } }),
+    campo({ camino: ['descripcion'], etiqueta: 'Descripción', tipo: 'largo', heredado: undefined, ancho: true }),
+  ));
+}
+function pintarIdentidad(p) {
+  anadir(p, intro('Cómo se llama y se presenta el juego.'), rejilla(
+    campo({ camino: ['identidad', 'nombreJuego'], etiqueta: 'Nombre del juego', ayuda: 'Pestaña del navegador y al instalarlo' }),
+    campo({ camino: ['identidad', 'nombreCorto'], etiqueta: 'Nombre corto', ayuda: 'Bajo el icono de la aplicación' }),
+    campo({ camino: ['identidad', 'titulo'], etiqueta: 'Título del menú' }),
+    campo({ camino: ['identidad', 'lema'], etiqueta: 'Lema', ayuda: 'Bajo el título' }),
+    campo({ camino: ['identidad', 'idioma'], etiqueta: 'Idioma', ayuda: 'Código como es o en-GB; elige el archivo de textos',
+      alCambiar: async v => { if (!v || /^[a-z]{2}(-[A-Z]{2})?$/.test(v)) await cargarTextos(); } }),
+  ), rejilla(
+    campoArchivo({ camino: ['identidad', 'logo'], etiqueta: 'Logo del menú', tipo: 'imagen', nombre: 'logo', ayuda: '.svg o .png cuadrado', sinArchivo: 'Sin logo: se ve la bomba del juego' }),
+    campoArchivo({ camino: ['identidad', 'iconoApp'], etiqueta: 'Icono de la aplicación', tipo: 'imagen', nombre: 'icono-app', ayuda: '.png de 512 × 512' }),
+    campoArchivo({ camino: ['identidad', 'manifiesto'], etiqueta: 'Manifiesto para instalarla', tipo: 'json', nombre: 'manifest', ayuda: '.webmanifest (nombre, colores e icono al instalar el juego)' }),
+  ));
+}
+function pintarTema(p) {
+  const area = h('textarea', { rows: 14, spellcheck: 'false', value: S.css, style: 'font-family:ui-monospace,Consolas,monospace;font-size:12px',
+    onchange: e => { S.css = e.target.value; guardarCss(); render(); } });
+  const variable = ([n, etq, tipo]) => {
+    const her = S.cssPadre[n] || VAR_MOTOR[n] || '', val = variableCss(S.css, n);
+    const poner = v => { S.css = ponerVariableCss(S.css, n, v); area.value = S.css; guardarCss(); caja.classList.toggle('propio', !!v); };
+    const texto = h('input', { id: `var-${n}`, value: val, placeholder: her, oninput: e => { poner(e.target.value); if (esHex(e.target.value)) color.value = e.target.value; } });
+    const color = tipo === 'color' ? h('input', { type: 'color', value: esHex(val) ? val : esHex(her) ? her : '#000000', 'aria-label': `${etq} (selector)`,
+      oninput: e => { texto.value = e.target.value; poner(e.target.value); } }) : null;
+    const caja = h('div', { class: 'campo' + (val ? ' propio' : '') }, h('label', { for: `var-${n}` }, etq), h('div', { class: 'linea' }, color, texto),
+      h('div', { class: 'nota' }, `--${n}${her ? ` · heredado: ${her}` : ''}`));
+    return caja;
+  };
+  const fuentes = propio(['tema', 'fuentes']), fuentesHer = heredado(['tema', 'fuentes']) || [];
+  const listaFuentes = fuentes ?? [];
+  const entradaFuente = h('input', { type: 'file', accept: ACEPTA.fuente[0], onchange: async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f || !ACEPTA.fuente[1].test(f.name)) return;
+    const ruta = `fuentes/${slug(f.name.replace(/\.\w+$/, ''))}.${extension(f.name)}`;
+    S.archivos[ruta] = new Blob([await f.arrayBuffer()], { type: mimeDe(ruta) });
+    ponerEn(S.datos, ['tema', 'fuentes'], [...listaFuentes.filter(x => x !== ruta), ruta]); cambio(); render();
+  } });
+  const imgCss = Object.keys(S.archivos).filter(r => r.startsWith('img/'));
+  const entradaImg = h('input', { type: 'file', accept: ACEPTA.imagen[0], onchange: async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f || !ACEPTA.imagen[1].test(f.name)) return;
+    const ruta = `img/${slug(f.name.replace(/\.\w+$/, ''))}.${extension(f.name)}`;
+    S.archivos[ruta] = new Blob([await f.arrayBuffer()], { type: mimeDe(ruta) }); cambio(); render();
+    toast(`Úsala en el CSS con url(${ruta})`);
+  } });
+  anadir(p, intro('Colores y letra. Se guardan en la hoja de estilo del paquete (tema.css), que el juego carga después de las suyas y de las heredadas.'),
+    h('h3', {}, 'Colores y letra'), rejilla(VARIABLES.map(variable)),
+    h('h3', {}, 'Fuentes'),
+    h('p', { class: 'nota' }, fuentes ? 'Estas sustituyen a las heredadas.' : `Se usan las heredadas${fuentesHer.length ? `: ${fuentesHer.map(nombreArchivo).join(', ')}` : ' (ninguna)'}. Si añades alguna, sustituyen a las heredadas.`),
+    h('div', {}, listaFuentes.map((f, i) => h('div', { class: 'linea', style: 'margin-bottom:6px' },
+      h('input', { value: f, readonly: /^https:/.test(f) ? null : true, onchange: e => { const L = [...listaFuentes]; L[i] = e.target.value.trim(); ponerEn(S.datos, ['tema', 'fuentes'], L.filter(Boolean)); cambio(); render(); } }),
+      h('button', { type: 'button', class: 'mini peligro', onclick: () => { if (!/^https:/.test(f)) delete S.archivos[f]; const L = listaFuentes.filter((_, j) => j !== i); ponerEn(S.datos, ['tema', 'fuentes'], L.length ? L : undefined); if (!L.length) quitarDe(S.datos, ['tema', 'fuentes']); cambio(); render(); } }, '✕')))),
+    h('div', { class: 'botones' },
+      h('button', { type: 'button', onclick: () => { const u = (prompt('URL https de la hoja de fuentes (p. ej. de Google Fonts):') || '').trim(); if (!u) return; if (!/^https:\/\//.test(u)) return toast('Tiene que empezar por https://'); ponerEn(S.datos, ['tema', 'fuentes'], [...listaFuentes, u]); cambio(); render(); } }, 'Añadir URL de fuentes…'),
+      entradaFuente, h('button', { type: 'button', onclick: () => entradaFuente.click() }, 'Subir archivo de fuente…'),
+      !fuentes && fuentesHer.length ? h('button', { type: 'button', title: 'Para añadir otras sin perder las heredadas', onclick: () => { ponerEn(S.datos, ['tema', 'fuentes'], fuentesHer.filter(f => /^https:/.test(f))); cambio(); render(); } }, 'Copiar las heredadas') : null),
+    h('p', { class: 'nota' }, 'Un archivo de fuente se puede usar en el CSS por su nombre de archivo, sin extensión (p. ej. "mi-letra").'),
+    h('h3', {}, 'Hoja de estilo completa (CSS)'),
+    h('p', { class: 'nota' }, 'Solo CSS: variables y reglas para las clases del juego. Los cambios se aplican al salir del cuadro.'), area,
+    h('h3', {}, 'Imágenes para el CSS'),
+    imgCss.length ? h('div', {}, imgCss.map(r => h('div', { class: 'linea', style: 'margin-bottom:6px' }, h('img', { src: urlDe(r), alt: '', style: 'max-height:32px' }),
+      h('code', { style: 'flex:1' }, `url(${r})`), h('button', { type: 'button', class: 'mini peligro', onclick: () => { delete S.archivos[r]; cambio(); render(); } }, '✕')))) : h('p', { class: 'vacio' }, 'Ninguna.'),
+    h('div', { class: 'botones' }, entradaImg, h('button', { type: 'button', onclick: () => entradaImg.click() }, 'Subir imagen…')),
+    h('p', { class: 'nota' }, 'Solo se guardan las que nombra el CSS con url(…).'));
+}
+function pintarTextos(p) {
+  const her = S.padre?.textosCargados || {};
+  const claves = [...new Set([...textosPlanos(her).map(x => x[0]), ...textosPlanos(S.textos).map(x => x[0])])];
+  const lista = h('div', { class: 'textos' });
+  const buscar = h('input', { type: 'search', placeholder: 'Buscar por clave o texto…', oninput: () => pintarLista() });
+  const soloPropios = h('input', { type: 'checkbox', onchange: () => pintarLista(), style: 'width:auto' });
+  const herIdioma = S.padre?.identidad?.idioma || 'es';
+  function pintarLista() {
+    const q = buscar.value.trim().toLowerCase();
+    const grupos = new Map();
+    for (const c of claves) {
+      const vh = leerDe(her, c.split('.')), vp = leerDe(S.textos, c.split('.'));
+      if (soloPropios.checked && vp === undefined) continue;
+      if (q && !`${c} ${vh || ''} ${vp || ''}`.toLowerCase().includes(q)) continue;
+      const g = c.split('.')[0];
+      if (!grupos.has(g)) grupos.set(g, []);
+      const fila = h('div', { class: 'fila' + (vp !== undefined ? ' propio' : '') });
+      const largo = String(vh || vp || '').length > 70 || /\n/.test(vh || vp || '');
+      const entrada = h(largo ? 'textarea' : 'input', { value: vp ?? '', placeholder: vh ?? '', rows: largo ? 3 : null, 'aria-label': c,
+        oninput: e => { ponerEn(S.textos, c.split('.'), e.target.value === '' ? undefined : e.target.value); fila.classList.toggle('propio', e.target.value !== ''); reset.hidden = e.target.value === ''; guardarTextos(); } });
+      const reset = h('button', { type: 'button', class: 'mini', title: 'Volver al heredado', hidden: vp === undefined ? true : null,
+        onclick: () => { entrada.value = ''; entrada.dispatchEvent(new Event('input')); } }, '↺');
+      fila.append(h('code', {}, c), entrada, reset);
+      grupos.get(g).push(fila);
+    }
+    lista.replaceChildren(...[...grupos].map(([g, filas]) => h('div', { class: 'grupo' }, h('h3', {}, g), filas)));
+    if (!grupos.size) lista.append(h('p', { class: 'vacio' }, 'Ningún texto coincide.'));
+  }
+  anadir(p, intro(`Todos los textos de la interfaz, en «${idioma()}». Vacío = el heredado. Marcas: **negrita**, {ic:icono} para un icono, y {dato} donde el juego pone un valor (déjalo igual).`),
+    idioma() !== herIdioma ? h('p', { class: 'nota', style: 'color:var(--aviso)' }, `El paquete del que hereda está en «${herIdioma}»: sus textos no se usan en «${idioma()}», así que hay que escribirlos todos (los que se ven son de referencia).`) : null,
+    h('div', { class: 'linea', style: 'margin-bottom:10px' }, buscar, h('label', { class: 'linea', style: 'white-space:nowrap' }, soloPropios, 'Solo los cambiados')),
+    lista);
+  pintarLista();
+}
+function pintarReglas(p) {
+  const objetos = clavesDe(['objetos']).filter(k => !efectivo(['objetos', k, 'especial']));
+  anadir(p, intro('Valores por defecto de las partidas (cada nivel puede cambiarlos).'), rejilla(Object.entries(REGLAS).map(([k, t]) => {
+    const [etq, paso] = REGLA[k];
+    if (t === 'n') return campo({ camino: ['reglas', k], etiqueta: etq, tipo: 'numero', min: 0, max: 10000, paso });
+    if (t === 'b') return campo({ camino: ['reglas', k], etiqueta: etq, tipo: 'sino' });
+    return campo({ camino: ['reglas', k], etiqueta: etq, tipo: 'opciones', opciones: t.map(v => [v, textoObjetivo(v)]) });
+  })),
+  h('h3', {}, 'Mejoras aleatorias'),
+  h('p', { class: 'nota' }, 'Cuando un nivel pide mejoras al azar: lo probable que salga cada objeto frente a los demás (0 = nunca).'),
+  rejilla(objetos.map(k => campo({ camino: ['mejorasAleatorias', k], etiqueta: `${efectivo(['objetos', k, 'nombre']) || k} (${k})`, tipo: 'numero', min: 0, max: 1000, paso: 0.5 }))));
+}
+function pintarJugador(p) {
+  const trajes = idsDe(['jugador', 'trajes']);
+  anadir(p, intro('El personaje del jugador y los trajes que puede elegir.'), rejilla(
+    campo({ camino: ['jugador', 'color'], etiqueta: 'Color del jugador', tipo: 'color' }),
+    campo({ camino: ['jugador', 'estiloCara'], etiqueta: 'Estilo de la cara', tipo: 'opciones', opciones: ESTILOS_CARA.map(v => [v, v === 'card' ? 'Tarjeta' : 'Recortada']) }),
+    campo({ camino: ['jugador', 'traje'], etiqueta: 'Traje con el que empieza', tipo: 'opciones', opciones: trajes.map(t => [t, efectivo(['jugador', 'trajes', { id: t }, 'nombre']) || t]) }),
+  ), h('h3', {}, 'Trajes'), trajes.map(t => {
+    const c = ['jugador', 'trajes', { id: t }];
+    const nuevo = !heredado(c), mio = propio(c);
+    return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `traje:${t}`, icono: efectivo([...c, 'icono']), nuevo, esPropio: mio && Object.keys(mio).length > 1,
+      quitar: mio ? () => { quitarDe(S.datos, c); if (!propio(['jugador', 'trajes'])?.length) quitarDe(S.datos, ['jugador', 'trajes']); cambio(); render(); } : null },
+    rejilla(
+      campo({ camino: [...c, 'nombre'], etiqueta: 'Nombre' }),
+      campo({ camino: [...c, 'icono'], etiqueta: 'Icono', tipo: 'icono' }),
+      campo({ camino: [...c, 'pieza'], etiqueta: 'Pieza del modelo', ayuda: 'Muestra las piezas traje_<pieza> del personaje.glb' }),
+      campo({ camino: [...c, 'emblema'], etiqueta: 'Emblema del pecho', ayuda: 'Texto corto' }),
+    ));
+  }), h('div', { class: 'botones' }, h('button', { type: 'button', onclick: () => {
+    const id = pedirId('traje', trajes); if (!id) return;
+    ponerEn(S.datos, ['jugador', 'trajes', { id }, 'nombre'], id); ponerEn(S.datos, ['jugador', 'trajes', { id }, 'icono'], 'person');
+    abiertas.add(`traje:${id}`); cambio(); render();
+  } }, 'Añadir traje…')));
+}
+function tipos(p, clave, que, cuerpo, nuevoTipo, etiqueta) {
+  const ids = clavesDe([clave]);
+  anadir(p, ids.map(k => {
+    const c = [clave, k], nuevo = !heredado(c), mio = propio(c);
+    return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `${clave}:${k}`, icono: efectivo([...c, 'icono']), color: efectivo([...c, 'color']),
+      etiqueta: etiqueta(k), nuevo, esPropio: !!mio, quitar: mio ? () => { quitarDe(S.datos, c); cambio(); render(); } : null }, cuerpo(c, k));
+  }), h('div', { class: 'botones' }, h('button', { type: 'button', onclick: () => {
+    const id = pedirId(que, ids); if (!id) return;
+    ponerEn(S.datos, [clave, id], nuevoTipo(id)); abiertas.add(`${clave}:${id}`); cambio(); render();
+  } }, `Añadir ${que}…`)));
+}
+function pintarEnemigos(p) {
+  const objetos = clavesDe(['objetos']).filter(k => !efectivo(['objetos', k, 'especial']));
+  anadir(p, intro('Cada enemigo tiene un comportamiento del motor; el paquete pone el nombre, el aspecto y los valores. Los niveles guardan el id del tipo. Solo puede haber un jefe.'));
+  tipos(p, 'enemigos', 'enemigo', (c) => {
+    const jefe = efectivo([...c, 'comportamiento']) === 'jefe';
+    return [rejilla(
+      campo({ camino: [...c, 'comportamiento'], etiqueta: 'Comportamiento', tipo: 'opciones', opciones: COMPORTAMIENTOS.map(v => [v, v]), alCambiar: () => render() }),
+      campo({ camino: [...c, 'nombre'], etiqueta: 'Nombre' }),
+      campo({ camino: [...c, 'icono'], etiqueta: 'Icono', tipo: 'icono' }),
+      campo({ camino: [...c, 'color'], etiqueta: 'Color', tipo: 'color' }),
+      campo({ camino: [...c, 'estiloCara'], etiqueta: 'Estilo de la cara', tipo: 'opciones', opciones: ESTILOS_CARA.map(v => [v, v === 'card' ? 'Tarjeta' : 'Recortada']) }),
+      campo({ camino: [...c, 'accesorio'], etiqueta: 'Accesorio del modelo', ayuda: 'Piezas acc_<accesorio> del personaje.glb' }),
+      campo({ camino: [...c, 'velocidad'], etiqueta: 'Velocidad (casillas/s)', tipo: 'numero', min: 0.5, max: 8, paso: 0.1 }),
+      campo({ camino: [...c, 'vida'], etiqueta: 'Vida (bombazos)', tipo: 'numero', min: 1, max: 50, paso: 1 }),
+      campo({ camino: [...c, 'puntos'], etiqueta: 'Puntos', tipo: 'numero', min: 0, max: 100000, paso: 10 }),
+      campo({ camino: [...c, 'desc'], etiqueta: 'Descripción (ayuda del juego)', tipo: 'largo', ancho: true }),
+    ), jefe ? [h('h3', {}, 'Jefe'), rejilla(AJUSTES_JEFE.map(a => campo({ camino: [...c, 'ajustes', a], etiqueta: AJUSTE[a][0], tipo: 'numero', min: 0, max: a === 'probabilidadFogueo' ? 1 : 1000, paso: AJUSTE[a][1] }))),
+      h('p', { class: 'nota' }, 'Mejoras que pueden salir de una bomba de fogueo (peso de cada una):'),
+      rejilla(objetos.map(k => campo({ camino: [...c, 'ajustes', 'mejorasDeFogueo', k], etiqueta: `${efectivo(['objetos', k, 'nombre']) || k}`, tipo: 'numero', min: 0, max: 1000, paso: 0.5 })))] : null];
+  }, () => ({ comportamiento: 'vagabundo', nombre: 'Nuevo enemigo', icono: 'monster', color: '#888888', estiloCara: 'card', velocidad: 2, vida: 1, puntos: 100 }),
+  k => efectivo(['enemigos', k, 'comportamiento']) || '');
+}
+function pintarObjetos(p) {
+  anadir(p, intro('Cada objeto tiene un efecto del motor. Tiene que haber uno (y solo uno) con efecto «llave». Los «especiales» no se ponen en los niveles: los suelta el jefe.'));
+  tipos(p, 'objetos', 'objeto', (c) => {
+    const ef = efectivo([...c, 'efecto']);
+    return rejilla(
+      campo({ camino: [...c, 'efecto'], etiqueta: 'Efecto', tipo: 'opciones', opciones: EFECTOS.map(v => [v, v]), alCambiar: () => render() }),
+      campo({ camino: [...c, 'nombre'], etiqueta: 'Nombre' }),
+      campo({ camino: [...c, 'icono'], etiqueta: 'Icono', tipo: 'icono' }),
+      campo({ camino: [...c, 'color'], etiqueta: 'Color', tipo: 'color' }),
+      campo({ camino: [...c, 'puntos'], etiqueta: 'Puntos', tipo: 'numero', min: 0, max: 100000, paso: 10 }),
+      campo({ camino: [...c, 'quema'], etiqueta: 'Se quema con las llamas', tipo: 'sino' }),
+      ef === 'puntos' ? campo({ camino: [...c, 'aviso'], etiqueta: 'Rótulo al cogerlo' }) : null,
+      ef === 'tiempo' ? campo({ camino: [...c, 'segundos'], etiqueta: 'Segundos que da', tipo: 'numero', min: 0, max: 3600, paso: 5 }) : null,
+      campo({ camino: [...c, 'especial'], etiqueta: 'Especial (lo suelta el jefe)', tipo: 'sino' }),
+      campo({ camino: [...c, 'desc'], etiqueta: 'Descripción (ayuda del juego)', tipo: 'largo', ancho: true }),
+    );
+  }, () => ({ efecto: 'puntos', nombre: 'Nuevo objeto', icono: 'star', color: '#ffd166', puntos: 100, quema: false }),
+  k => efectivo(['objetos', k, 'efecto']) || '');
+}
+function pintarModelos(p) {
+  const muros = idsDe(['muros']);
+  anadir(p, intro('Modelos 3D (.glb). Sin modelo, el juego usa uno hecho con código. Las piezas y tamaños que se esperan están en docs/MODELOS.md.'),
+    rejilla(MODELOS.map(k => campoArchivo({ camino: ['modelos', k], etiqueta: MODELO[k], tipo: 'modelo', carpeta: 'modelos', nombre: k, sinArchivo: 'Hecho con código' }))),
+    h('h3', {}, 'Muros'),
+    h('p', { class: 'nota' }, 'Texturas de muro que puede elegir un nivel. basalto y mármol tienen versión hecha con código.'),
+    rejilla(campo({ camino: ['muroPorDefecto'], etiqueta: 'Muro por defecto', tipo: 'opciones', opciones: muros.map(m => [m, efectivo(['muros', { id: m }, 'nombre']) || m]) })),
+    muros.map(m => {
+      const c = ['muros', { id: m }], nuevo = !heredado(c), mio = propio(c);
+      return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `muro:${m}`, nuevo, esPropio: mio && Object.keys(mio).length > 1,
+        quitar: mio ? () => { quitarDe(S.datos, c); if (!propio(['muros'])?.length) quitarDe(S.datos, ['muros']); cambio(); render(); } : null },
+      rejilla(campo({ camino: [...c, 'nombre'], etiqueta: 'Nombre' }),
+        campoArchivo({ camino: [...c, 'modelo'], etiqueta: 'Modelo del muro', tipo: 'modelo', carpeta: 'modelos', nombre: `muro-${m}`, sinArchivo: 'Hecho con código (si es basalto o mármol)' })));
+    }),
+    h('div', { class: 'botones' }, h('button', { type: 'button', onclick: () => {
+      const id = pedirId('muro', muros); if (!id) return;
+      ponerEn(S.datos, ['muros', { id }, 'nombre'], id); abiertas.add(`muro:${id}`); cambio(); render();
+    } }, 'Añadir muro…')));
+}
+function pintarFondos(p) {
+  const fondos = idsDe(['fondos']);
+  anadir(p, intro('Imágenes de fondo que el jugador puede elegir en Configuración.'), rejilla(
+    campo({ camino: ['tema', 'fondo', 'inicial'], etiqueta: 'Fondo con el que empieza', tipo: 'opciones', opciones: fondos.map(f => [f, efectivo(['fondos', { id: f }, 'nombre']) || f]), ayuda: 'Sin ninguno: el degradado de color' }),
+    campo({ camino: ['tema', 'fondo', 'colorDegradado'], etiqueta: 'Color del degradado', tipo: 'color' }),
+  ), h('h3', {}, 'Imágenes'), fondos.length ? null : h('p', { class: 'vacio' }, 'Ninguna.'), fondos.map(f => {
+    const c = ['fondos', { id: f }], nuevo = !heredado(c), mio = propio(c);
+    return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `fondo:${f}`, nuevo, esPropio: mio && Object.keys(mio).length > 1,
+      quitar: mio ? () => { const r = propio([...c, 'imagen']); if (r) delete S.archivos[r]; quitarDe(S.datos, c); if (!propio(['fondos'])?.length) quitarDe(S.datos, ['fondos']); cambio(); render(); } : null },
+    rejilla(campo({ camino: [...c, 'nombre'], etiqueta: 'Nombre' }),
+      campoArchivo({ camino: [...c, 'imagen'], etiqueta: 'Imagen', tipo: 'imagen', carpeta: 'fondos', nombre: f })));
+  }), h('div', { class: 'botones' }, h('button', { type: 'button', onclick: () => {
+    const id = pedirId('fondo', fondos); if (!id) return;
+    ponerEn(S.datos, ['fondos', { id }, 'nombre'], id); abiertas.add(`fondo:${id}`); cambio(); render();
+  } }, 'Añadir fondo…')));
+}
+function pintarIconos(p) {
+  const nombres = clavesDe(['iconos']);
+  const entrada = h('input', { type: 'file', accept: '.svg', onchange: async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f || !/\.svg$/i.test(f.name)) return toast('Tiene que ser un .svg');
+    const sugerido = slug(f.name.replace(/\.svg$/i, '')).replace(/-/g, '_');
+    const n = (prompt('Nombre del icono (uno del juego para sustituirlo, u otro nuevo):', sugerido) || '').trim();
+    if (!n) return;
+    if (!/^[a-zA-Z][\w-]{0,31}$/.test(n)) return toast('Nombre no válido');
+    const ruta = `iconos/${slug(n)}.svg`;
+    S.archivos[ruta] = new Blob([await f.arrayBuffer()], { type: 'image/svg+xml' });
+    ponerEn(S.datos, ['iconos', n], ruta); cambio(); render();
+  } });
+  anadir(p, intro('Iconos .svg (24 × 24) del paquete: sustituyen a los del juego con el mismo nombre o añaden otros para enemigos, objetos y trajes. Solo dibujo: el juego quita lo que pueda ejecutar código.'),
+    nombres.length ? rejilla(nombres.map(n => campoArchivo({ camino: ['iconos', n], etiqueta: `${n}${ICONS[n] ? ' (sustituye al del juego)' : ''}`, tipo: 'svg', carpeta: 'iconos', nombre: n }))) : h('p', { class: 'vacio' }, 'Ninguno: se usan los del juego.'),
+    h('div', { class: 'botones' }, entrada, h('button', { type: 'button', onclick: () => entrada.click() }, 'Añadir icono .svg…')),
+    h('details', {}, h('summary', {}, `Iconos del juego (${Object.keys(ICONS).length})`),
+      h('div', { class: 'iconos', style: 'margin-top:8px' }, Object.keys(ICONS).sort().map(n => h('div', {}, h('span', { html: ic(n) }), n)))));
+}
+function pintarSonidos(p) {
+  anadir(p, intro('Un archivo por evento (.ogg, .mp3, .wav…). Lo que falte lo pone el sintetizador del juego.'),
+    rejilla(SONIDOS.map(k => campoArchivo({ camino: ['sonidos', k], etiqueta: SONIDO[k] || k, tipo: 'sonido', carpeta: 'sonidos', nombre: k, sinArchivo: 'Sintetizado' }))));
+}
+function pintarNiveles(p) {
+  const propios = propio(['niveles']);
+  const caja = h('div');
+  const entrada = h('input', { type: 'file', accept: '.zip', onchange: async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { const g = await grupoDesdeZip(S.archivos, f); anadirGrupo(g); toast(`Añadido: ${g.n} niveles`); }
+    catch (err) { toast(err.message); }
+  } });
+  const anadirGrupo = g => { Object.assign(S.archivos, g.archivos); ponerEn(S.datos, ['niveles'], [...(propio(['niveles']) || []), g.carpeta]); cambio(); render(); };
+  anadir(p, intro('Grupos de niveles que trae el paquete (aparecen en el carrusel del menú). Si el paquete pone los suyos, los heredados dejan de usarse. Los niveles se hacen con el editor de niveles; aquí se añaden.'), caja,
+    h('div', { class: 'botones' },
+      entrada, h('button', { type: 'button', onclick: () => entrada.click() }, 'Añadir un .niveles.zip…'),
+      h('button', { type: 'button', onclick: async () => {
+        const Gs = await loadGroups().catch(() => ({ groups: [] }));
+        const todos = await Store.listLevels().catch(() => []);
+        const opciones = [...Gs.groups.map(g => [g.name, g.levels]), ['Todos mis niveles', todos.map(L => L.id)]].filter(o => o[1].length);
+        if (!opciones.length) return toast('No tienes niveles propios en el juego de este navegador');
+        const i = Number(prompt(`¿Qué grupo de tus niveles del juego?\n${opciones.map((o, i) => `${i + 1}. ${o[0]} (${o[1].length})`).join('\n')}`, '1')) - 1;
+        if (!(i >= 0 && i < opciones.length)) return;
+        const niveles = (await Promise.all(opciones[i][1].map(id => Store.getLevel(id)))).filter(Boolean);
+        const conImagenes = niveles.filter(L => JSON.stringify(L).includes('"asset_')).length;
+        anadirGrupo(grupoDesdeNiveles(S.archivos, { nombre: opciones[i][0], niveles }));
+        if (conImagenes) toast(`${conImagenes} nivel(es) usan imágenes o modelos propios: en un paquete no se pueden llevar y se verán sin ellos`, 6000);
+      } }, 'Añadir de mis niveles del juego…'),
+      !propios && S.padre?.nivelesCargados?.length ? h('button', { type: 'button', title: 'Para añadir otros sin perder los heredados', onclick: () => {
+        for (const g of S.padre.nivelesCargados) anadirGrupo(grupoDesdeNiveles(S.archivos, { nombre: g.nombre, niveles: g.niveles, id: g.id }));
+      } }, 'Copiar los heredados') : null));
+  if (!propios) {
+    const g = S.padre?.nivelesCargados || [];
+    caja.append(h('p', {}, g.length ? `Se usan los heredados: ${g.map(x => `${x.nombre || x.id} (${x.niveles.length})`).join(', ')}.` : 'No hay niveles (ni heredados).'));
+    return;
+  }
+  caja.append(...propios.map((carpeta, i) => {
+    const fila = h('details', { class: 'tarjeta', open: true }, h('summary', {}, h('b', {}, carpeta)));
+    const blob = S.archivos[`${carpeta}/grupo.json`];
+    (blob ? blob.text().then(JSON.parse) : Promise.reject(new Error('falta grupo.json'))).then(g => {
+      fila.querySelector('summary b').textContent = g.nombre || carpeta;
+      fila.querySelector('summary').append(h('span', { class: 'id' }, carpeta), h('span', { class: 'etq' }, `${g.niveles.length} niveles`));
+      fila.append(h('div', { class: 'dentro' }, h('ol', {}, g.niveles.map(n => h('li', {}, n.nombre || n.carpeta))),
+        h('div', { class: 'botones' },
+          i > 0 ? h('button', { type: 'button', class: 'mini', onclick: () => { const L = [...propios]; [L[i - 1], L[i]] = [L[i], L[i - 1]]; ponerEn(S.datos, ['niveles'], L); cambio(); render(); } }, '↑ Subir') : null,
+          h('button', { type: 'button', class: 'peligro', onclick: () => {
+            for (const r of archivosDeCarpeta(S.archivos, carpeta)) delete S.archivos[r];
+            const L = propios.filter(x => x !== carpeta);
+            if (L.length) ponerEn(S.datos, ['niveles'], L); else quitarDe(S.datos, ['niveles']);
+            cambio(); render();
+          } }, 'Quitar el grupo'))));
+    }).catch(e => fila.append(h('p', { style: 'color:var(--error)' }, e.message)));
+    return fila;
+  }));
+}
+function pintarAvanzado(p) {
+  const area = h('textarea', { rows: 22, spellcheck: 'false', value: JSON.stringify(S.datos, null, 2), style: 'font-family:ui-monospace,Consolas,monospace;font-size:12px' });
+  const rutas = Object.keys(S.archivos).sort();
+  anadir(p, intro('paquete.json tal cual, para lo que no tenga formulario. Al aplicarlo se sustituye la ficha entera.'), area,
+    h('div', { class: 'botones' }, h('button', { type: 'button', onclick: async () => {
+      let d;
+      try { d = JSON.parse(area.value); } catch (e) { return toast('No es JSON válido: ' + e.message); }
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return toast('Tiene que ser un objeto');
+      const antes = S.datos.hereda;
+      S.datos = d;
+      if (d.hereda !== antes) await cargarPadre();
+      await cargarCss(); await cargarTextos(); cambio(); render(); toast('Aplicado');
+    } }, 'Aplicar')),
+    h('h3', {}, `Archivos (${rutas.length})`),
+    h('p', { class: 'nota' }, 'Al exportar o guardar solo van los que usa el paquete.'),
+    rutas.length ? h('table', { style: 'width:100%;border-collapse:collapse;font-size:13px' }, rutas.map(r => h('tr', {},
+      h('td', { style: 'padding:3px 6px' }, h('code', {}, r)), h('td', { style: 'text-align:right;color:var(--suave)' }, kb(S.archivos[r].size)),
+      h('td', {}, h('button', { type: 'button', class: 'mini', onclick: () => downloadBlob(S.archivos[r], r.split('/').pop()) }, 'Descargar'))))) : h('p', { class: 'vacio' }, 'Ninguno.'));
+}
+
+/* ---------- Exportar, guardar en el juego y probar ---------- */
+const soloLosUsados = () => archivosDelPaquete(S.datos, async r => S.archivos[r] || null);
+$('#btnExportar').onclick = async () => {
+  if (S.errores.length) return toast('Arregla los errores antes de exportarlo');
+  try {
+    const { blob, name } = await paqueteZip(S.datos, async r => S.archivos[r] || null);
+    downloadBlob(blob, name);
+    S.cambiado = false; pintarTitulo(); guardarBorrador();
+    toast(`Exportado: ${name}`);
+  } catch (e) { toast('Error al exportar: ' + e.message); }
+};
+async function guardarEnJuego() {
+  if (S.errores.length) { toast('Arregla los errores antes de guardarlo'); return false; }
+  if (S.fuentes.servidos.some(s => s.id === S.datos.id)) { toast('Ese id es de un paquete incluido con el juego: cámbialo para guardarlo'); return false; }
+  const archivos = await soloLosUsados();
+  await Store.putPack({ id: S.datos.id, datos: JSON.parse(JSON.stringify(S.datos)), archivos });
+  S.fuentes = await crearFuentes();
+  S.cambiado = false; pintarTitulo(); guardarBorrador();
+  return true;
+}
+$('#btnGuardar').onclick = async () => { if (await guardarEnJuego()) toast(`Guardado en el juego. Ábrelo con juego.html?paquete=${S.datos.id}`); };
+$('#btnProbar').onclick = async () => {
+  if (!await guardarEnJuego()) return;
+  const url = `juego.html?paquete=${encodeURIComponent(S.datos.id)}`;
+  $('#vista').hidden = false;
+  $('#vistaMarco').src = `${url}&v=${Date.now()}`;
+  $('#vistaPestana').href = url;
+};
+$('#vistaCerrar').onclick = () => { $('#vista').hidden = true; $('#vistaMarco').src = 'about:blank'; };
+
+/* ---------- Nuevo y abrir ---------- */
+const descartar = () => !S.cambiado || confirm(`«${S.datos.nombre || S.datos.id}» tiene cambios sin exportar ni guardar en el juego. ¿Descartarlos?`);
+$('#btnNuevo').onclick = () => {
+  if (!descartar()) return;
+  const sel = $('#nuevoHereda');
+  sel.replaceChildren(...S.fuentes.indice.map(x => h('option', { value: x.id }, x.id + (x.importado ? ' (importado)' : ''))));
+  sel.value = 'base';
+  $('#dlgNuevo').returnValue = '';
+  $('#dlgNuevo').showModal();
+};
+$('#nuevoNombre').oninput = e => { const id = $('#nuevoId'); if (!id.dataset.tocado) id.value = slug(e.target.value).slice(0, 64); };
+$('#nuevoId').oninput = e => { e.target.dataset.tocado = '1'; };
+$('#dlgNuevo').onclose = async () => {
+  if ($('#dlgNuevo').returnValue !== 'crear') return;
+  try {
+    await abrir(paqueteNuevo({ id: $('#nuevoId').value.trim(), nombre: $('#nuevoNombre').value.trim(), hereda: $('#nuevoHereda').value }), {}, { cambiado: true });
+    S.seccion = 'ficha'; render();
+  } catch (e) { toast(e.message); }
+};
+$('#btnAbrir').onclick = async () => {
+  const lista = $('#abrirLista');
+  lista.replaceChildren(...S.fuentes.indice.map(x => h('div', { class: 'fila' },
+    h('span', {}, x.datos?.nombre || x.id, ' ', h('small', {}, `${x.id} · ${x.importado ? 'importado' : 'incluido en el juego'}`)),
+    h('button', { type: 'button', 'data-abrir': x.id, onclick: async () => {
+      if (!descartar()) return;
+      $('#dlgAbrir').close();
+      try { await abrirDelJuego(x.id); toast(`Abierto: ${x.id}`); } catch (e) { toast(e.message); }
+    } }, 'Abrir'))));
+  $('#dlgAbrir').showModal();
+};
+$('#btnAbrirCerrar').onclick = () => $('#dlgAbrir').close();
+$('#btnAbrirZip').onclick = () => $('#abrirZip').click();
+$('#abrirZip').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || !descartar()) return;
+  $('#dlgAbrir').close();
+  try {
+    const { datos, archivos, ignorados } = await leerPaqueteZip(f);
+    await abrir(datos, archivos);
+    toast(`Abierto: ${f.name}${ignorados.length ? `\nSe han descartado ${ignorados.length} archivos que no pueden ir en un paquete` : ''}`);
+  } catch (err) { toast(err.message, 7000); }
+};
+addEventListener('beforeunload', () => { clearTimeout(pendiente); guardarBorrador(); });
+
+/* ---------- Arranque: ?abrir=<id> abre ese paquete; si no, el borrador de la última vez ---------- */
+S.fuentes = await crearFuentes();
+const pedido = new URLSearchParams(location.search).get('abrir');
+const borrador = await Store.getMeta(BORRADOR).catch(() => null);
+try {
+  if (pedido && (!borrador?.cambiado || borrador.datos?.id === pedido
+      || confirm(`Tienes «${borrador.datos?.nombre || borrador.datos?.id}» a medias, sin exportar ni guardar. ¿Abrir «${pedido}» en su lugar?`))) await abrirDelJuego(pedido);
+  else if (borrador?.datos) await abrir(borrador.datos, borrador.archivos || {}, { cambiado: !!borrador.cambiado });
+  else { render(); $('#btnNuevo').click(); }
+} catch (e) { render(); toast(e.message, 7000); }
+window.PakEd = { S, Store, validar, render, abrir, listo: true };
+</script>
+</body>
+</html>

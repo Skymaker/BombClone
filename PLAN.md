@@ -359,3 +359,19 @@ Entregable: `docs/ESPEC-EDITOR.md` (+ esquemas JSON). Contenido:
 | 3. Extraer contenido | 0, 2 | Grande (11 pasos) |
 | 4. Gestión de paquetes | 3 | Medio |
 | 5. Especificación del editor | 1, 2, 3 | Medio (documento) |
+
+## Después del plan — PakEd, editor de paquetes
+
+**Estado: hecho** (2026-12-07). `paked.html` edita un paquete de personalización con formularios, sin tocar el JSON:
+trabaja sobre una capa (el `paquete.json` y sus archivos) y enseña lo heredado como sugerencia; un campo vacío vuelve a
+heredarse. Cubre todo el formato salvo `caras` (reservado): ficha, identidad, tema (variables, fuentes, CSS e imágenes
+para el CSS), textos, reglas y mejoras, jugador y trajes, enemigos, objetos, modelos, muros, fondos, iconos, sonidos,
+niveles y un editor del `paquete.json` tal cual. Comprueba con `validarPaquete`, los archivos que faltan y la carga
+completa con herencia (`cargarPaquete`); exporta `.paquete.zip`, guarda en IndexedDB (como un importado) y lo prueba en
+un iframe con `juego.html?paquete=<id>`. El borrador se guarda en IndexedDB (`meta 'pakedBorrador'`).
+
+- Código: `paked.html`, `js/core/paked.js` (sin DOM, con pruebas) y `js/web/fuentes-paquetes.js` (de dónde salen los
+  paquetes en el navegador; lo comparten el juego y PakEd).
+- Los niveles no se editan aquí (eso es el editor de niveles de la fase 5): se añaden grupos desde un `.niveles.zip` o
+  desde los niveles propios del juego. Las imágenes y modelos propios de un nivel no pueden ir en un paquete.
+- Un tipo o elemento heredado no se puede quitar (la fusión no borra): solo deshacer sus cambios.

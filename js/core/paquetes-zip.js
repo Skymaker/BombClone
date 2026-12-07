@@ -43,14 +43,20 @@ export async function leerPaqueteZip(file) {
     if (total > MAX_BYTES) throw new ErrorPaquete(`El paquete pasa de ${MAX_BYTES / 1048576} MB`);
     archivos[ruta] = new Blob([datosArchivo], { type: mimeDe(ruta) });
   }
+  const faltan = archivosQueFaltan(datos, archivos);
+  if (faltan.length) throw new ErrorPaquete('Faltan archivos del paquete', faltan);
+  return { id: datos.id, datos, archivos, ignorados };
+}
+
+/* Rutas de paquete.json que no tienen su archivo: ["campo: ruta"] (archivos: { ruta: Blob }) */
+export function archivosQueFaltan(datos, archivos) {
   const faltan = [];
   for (const { campo, ruta, tipo } of rutasDe(datos)) {
     if (tipo === 'fuente' && /^https:\/\//.test(ruta)) continue;
     const r = ruta.replace(/^\.\//, '');
     if (tipo === 'carpeta' ? !Object.keys(archivos).some(a => a.startsWith(r + '/')) : !archivos[r]) faltan.push(`${campo}: ${ruta}`);
   }
-  if (faltan.length) throw new ErrorPaquete('Faltan archivos del paquete', faltan);
-  return { id: datos.id, datos, archivos, ignorados };
+  return faltan;
 }
 
 /* Archivos que nombra la url(…) relativa de una hoja de estilo, como rutas del paquete */

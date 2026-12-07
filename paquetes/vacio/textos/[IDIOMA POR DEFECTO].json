@@ -38,6 +38,8 @@
     "paqueteImportado": "[MARCA DE PAQUETE IMPORTADO]",
     "usarPaquete": "[TEXTO DEL BOTÓN USAR PAQUETE]",
     "exportarPaquete": "[TEXTO DEL BOTÓN EXPORTAR PAQUETE]",
+    "editarPaquete": "[TEXTO DEL BOTÓN EDITAR PAQUETE EN PAKED]",
+    "abrirPaked": "[TEXTO DEL ENLACE AL EDITOR DE PAQUETES PAKED]",
     "borrarPaquete": "[TEXTO DEL BOTÓN BORRAR PAQUETE]",
     "confirmarBorrarPaquete": "[PREGUNTA AL BORRAR UN PAQUETE (usa {paquete})]",
     "paqueteImportadoAviso": "[AVISO PAQUETE IMPORTADO (usa {paquete})]",

@@ -289,6 +289,7 @@
     <p class="hint" data-t="configuracion.ayudaPaquete">El paquete pone el nombre, el aspecto, los personajes y los niveles incluidos.</p>
     <div class="list" id="gamePackList"></div>
     <button class="btn sec" id="btnGamePackImport"><i data-ic="folder"></i> <span data-t="configuracion.importarPaquete">Importar paquete</span></button>
+    <a class="btn sec" id="lnkPaked" href="paked.html" style="text-decoration:none"><i data-ic="palette"></i> <span data-t="configuracion.abrirPaked">Crear o editar paquetes (PakEd)</span></a>
     <input type="file" id="gamePackIn" accept=".zip,application/zip,application/x-zip-compressed" hidden>
     <h2 data-t="configuracion.fondo">Fondo</h2>
     <div class="bgGrid" id="bgGrid"></div>
@@ -3266,6 +3267,7 @@ async function refreshGamePacks() {
     name.appendChild(sub);
     row.appendChild(name);
     if (p.id !== Pack.id) rowButton(row, 'check', t('configuracion.usarPaquete'), () => usePack(p.id), 'play');
+    rowButton(row, 'pencil', t('configuracion.editarPaquete'), () => { location.href = `paked.html?abrir=${encodeURIComponent(p.id)}`; });
     rowButton(row, 'download', t('configuracion.exportarPaquete'), async () => {
       try { const { blob, name } = await exportGamePack(p); downloadBlob(blob, name); }
       catch (e) { toast('Error al exportar: ' + e.message); }
