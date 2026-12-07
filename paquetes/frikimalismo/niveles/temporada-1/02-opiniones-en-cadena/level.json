@@ -1,0 +1,140 @@
+{
+  "id": "builtin-fb02",
+  "name": "Opiniones en cadena",
+  "rules": {
+    "timeLimit": 210,
+    "lives": 5,
+    "victory": "enemies-exit"
+  },
+  "skins": {},
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 8,
+    "y": 7
+  },
+  "tiles": [
+    "#############",
+    "#..BBBBBBB.B#",
+    "#.#B#B#B#B#B#",
+    "#BB...B...BB#",
+    "#.#B..BB.B#.#",
+    "#.BBB...BBB.#",
+    "#.#...B...#.#",
+    "#.B.BBBBB.B.#",
+    "#.#.#.#.#.#.#",
+    "#..BB...BB..#",
+    "#############"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "type": "wander",
+      "x": 7,
+      "y": 5
+    },
+    {
+      "type": "wander",
+      "x": 1,
+      "y": 9
+    },
+    {
+      "type": "wander",
+      "x": 11,
+      "y": 9
+    }
+  ],
+  "items": [
+    {
+      "type": "bomb",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "type": "bomb",
+      "x": 7,
+      "y": 4
+    },
+    {
+      "type": "bomb",
+      "x": 7,
+      "y": 7
+    },
+    {
+      "type": "fire",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "type": "fire",
+      "x": 9,
+      "y": 5
+    },
+    {
+      "type": "fire",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "type": "speed",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "speed",
+      "x": 11,
+      "y": 2
+    },
+    {
+      "type": "shield",
+      "x": 6,
+      "y": 6
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 6,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 5
+    },
+    {
+      "type": "coin",
+      "x": 4,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 9,
+      "y": 7
+    }
+  ]
+}

@@ -149,6 +149,13 @@ WebGL por software a 60 fps las pruebas en paralelo se quedaban sin CPU y fallab
 
 ## Fase 2 — Definir el formato de paquete
 
+**Estado: hecha** (2026-12-07). Esquema en [docs/paquete.schema.json](docs/paquete.schema.json); validador, fusión,
+herencia y carga en `js/core/paquetes.js`; paquete neutro [paquetes/base/](paquetes/base/paquete.json); pruebas en
+`tests/unit/paquetes.test.js` con paquetes válidos e inválidos en `tests/fixtures/paquetes/`. Sobre el borrador de
+abajo: `paquetes/index.json` es una lista `[{id, ruta}]` y el primero es el de por defecto; `trajes`, `muros` y `fondos`
+son listas con `id` que se fusionan por id (los objetos, campo a campo; el resto de listas, como `niveles`, se
+sustituyen); un valor que sigue siendo un hueco de la plantilla (`"[…]"`) es un error.
+
 **Plantilla**: [paquetes/vacio/](paquetes/vacio/LEEME.md) es un paquete vacío con todo lo personalizable entre corchetes
 (`"[NOMBRE DEL JUEGO]"`) y el formato detallado campo a campo; `tests/unit/paquete-vacio.test.js` comprueba que no le
 falta nada de lo que tiene el juego. Es la referencia del formato mientras se completa esta fase.
@@ -217,6 +224,22 @@ Reglas del formato:
 
 ## Fase 3 — Extraer el contenido al paquete `frikimalismo`
 
+**Estado: hecha** (2026-12-07). `js/web/paquete.js` carga el paquete activo antes que nada (`?paquete=<id>`, si no el
+primero del índice) y rellena los catálogos de `js/core/catalogo.js`; la IA, los objetos y la dificultad van por
+`comportamiento`/`efecto`; textos con `t()` y `data-t`; tema, fuentes, logo, fondos, modelos, muros y niveles salen del
+paquete; `modelos/`, `fondos/` y la Temporada 1 están en `paquetes/frikimalismo/`. Las capturas con `frikimalismo` y la
+dificultad de los 11 niveles no cambian; hay pruebas en navegador con `?paquete=base` y una prueba unitaria con el
+criterio de hecho (nada de la marca en `juego.html`, `caras.html` ni `js/`). Diferencias con lo previsto:
+- Textos: pasan a `textos/es.json` los de la plantilla (menús, ayuda, objetivos, avisos de la partida, fin, AR). Los
+  demás textos de interfaz (lista de niveles, errores de importar/exportar, nombres de la dificultad…) siguen en el
+  código, en español: no son de la marca; quedan para cuando haga falta traducir.
+- Caras (paso 10): la marca PNG pasa a `CaraJuego` (se siguen leyendo las `Frikibomber`), pero el reparto por defecto en
+  el paquete (campo `caras`) queda reservado: el juego aún no lo lee.
+- Los niveles de un paquete no pueden llevar assets propios (su `assets.json` se ignora).
+- Los modelos hechos por código de reserva conservan sus piezas (`acc_opinologo`, `acc_spoiler`, `acc_troll`…): el
+  paquete `base` las usa con sus propios nombres de enemigo.
+- `manifest.webmanifest` sigue en la raíz (uno por publicación, como estaba previsto en la fase 4).
+
 Cada paso deja el juego funcionando y se prueba con la lista de la fase 0.
 
 1. **Cargador de paquetes** (`js/core/paquetes.js`): lee `paquetes/index.json`, carga el activo, fusiona con `base`,
@@ -252,6 +275,15 @@ con el paquete `base`.
 
 ## Fase 4 — Gestionar paquetes desde el juego
 
+**Estado: hecha** (2026-12-07). Configuración → **Paquete**: los incluidos y los importados, con usar (recarga la
+página), exportar `.paquete.zip` y borrar (los importados). Importar valida el paquete, descarta lo que no son datos,
+estilos o recursos (`.js`, `.html`…), comprueba que estén todos los archivos que nombra y lo carga de prueba
+(herencia, textos, niveles) antes de guardarlo. IndexedDB pasa a la versión 2 con el almacén `packs` (la migración solo
+lo crea). Los archivos de un paquete importado se sirven como URL `blob:` (también las `url()` de su `tema.css`). Los
+niveles importados y exportados guardan `paquete: { id, comportamientos, efectos }`; con otro paquete, cada tipo que no
+exista se cambia por el que tiene el mismo comportamiento/efecto, o se quita, y se avisa. Pruebas: `migracion`,
+`paquetes-zip` (unitarias) y `paquetes.spec.js` (navegador).
+
 - Configuración → **Paquete**: elegir entre los servidos (`paquetes/index.json`) y los importados.
 - **Importar / exportar** `.paquete.zip` (se guardan en IndexedDB, nuevo almacén `packs`: subir `DB_VER` a 2 con
   migración que no toque `levels`/`assets`/`meta`).
@@ -264,6 +296,12 @@ con el paquete `base`.
   `.paquete.zip`, elegirlo, recargar y ver su título; exportarlo y volver a importarlo; rechazar un paquete inválido.
 
 ## Fase 5 — Especificaciones del editor de niveles separado
+
+**Estado: hecha** (2026-12-07). [docs/ESPEC-EDITOR.md](docs/ESPEC-EDITOR.md), con los esquemas
+[nivel.schema.json](docs/nivel.schema.json) y [grupo-niveles.schema.json](docs/grupo-niveles.schema.json) (una prueba
+comprueba que describen los niveles y grupos de los paquetes). Quedan anotados como pendientes en el juego, para
+cuando se haga el editor: el visor desde otro origen (`?preview=1&origen=…`, versión `v` del protocolo, assets en el
+mensaje) y `juego.html?nivel=<url>` para probar sin importar.
 
 Entregable: `docs/ESPEC-EDITOR.md` (+ esquemas JSON). Contenido:
 

@@ -40,21 +40,21 @@ export function drawFaceCard(x, img, color, style = 'player', up = 1) {
         x.fillStyle = INK; x.beginPath(); x.arc(92 + dx, 110 + dy, pr, 0, 7); x.arc(164 + dx, 110 + dy, pr, 0, 7); x.fill();
       };
       x.strokeStyle = INK; x.lineWidth = 10; x.lineCap = 'round'; x.lineJoin = 'round';
-      if (style === 'wander') {            // bizco y despistado
+      if (style === 'vagabundo') {            // bizco y despistado
         eyes(30, 13, 0, 0);
         x.fillStyle = INK; x.beginPath(); x.arc(102, 104, 13, 0, 7); x.arc(152, 118, 13, 0, 7); x.fill();
         x.beginPath(); x.moveTo(90, 170); x.quadraticCurveTo(110, 150, 128, 168); x.quadraticCurveTo(146, 186, 166, 164); x.stroke();
-      } else if (style === 'chaser') {     // cejas enfadadas y dientes
+      } else if (style === 'perseguidor') {     // cejas enfadadas y dientes
         eyes(24, 12, 0, 6);
         x.beginPath(); x.moveTo(62, 74); x.lineTo(116, 96); x.moveTo(194, 74); x.lineTo(140, 96); x.stroke();
         x.fillStyle = '#fff'; x.fillRect(84, 156, 88, 30); x.strokeRect(84, 156, 88, 30);
         x.lineWidth = 5; x.beginPath(); for (let i = 1; i < 4; i++) { x.moveTo(84 + i * 22, 156); x.lineTo(84 + i * 22, 186); } x.stroke();
-      } else if (style === 'bomber') {     // gafas de aviador
+      } else if (style === 'bombardero') {     // gafas de aviador
         x.fillStyle = '#3d3d55'; roundRect(x, 48, 84, 160, 56, 26); x.fill();
         x.fillStyle = '#ffd166'; x.beginPath(); x.arc(92, 112, 22, 0, 7); x.arc(164, 112, 22, 0, 7); x.fill();
         x.fillStyle = '#fff'; x.beginPath(); x.arc(84, 104, 7, 0, 7); x.arc(156, 104, 7, 0, 7); x.fill();
         x.beginPath(); x.moveTo(100, 172); x.lineTo(156, 172); x.stroke();
-      } else if (style === 'boss') {       // influencer: gafas de sol, sonrisa de anuncio e insignia de verificado
+      } else if (style === 'jefe') {         // influencer: gafas de sol, sonrisa de anuncio e insignia de verificado
         x.fillStyle = INK; roundRect(x, 46, 86, 74, 46, 18); x.fill(); roundRect(x, 136, 86, 74, 46, 18); x.fill();
         x.fillRect(112, 96, 32, 8);
         x.fillStyle = 'rgba(255,255,255,.55)';

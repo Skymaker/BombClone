@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { ITEM_TYPES, SPECIAL_ITEMS, ENEMY_TYPES, COSTUME_ICON, FACE_STYLE_ICON, VICTORY_MODES, GOAL_TEXT, enemyConfig } from '../../js/core/catalogo.js';
 import { ICONS, ic } from '../../js/core/iconos.js';
 import { normalizeLevel } from '../../js/core/nivel.js';
-import { BUILTIN_PACK } from '../../js/contenido/temporada1.js';
+import { nivelesDelPaquete } from './entorno.js';
+const BUILTIN_PACK = { name: 'Temporada 1', levels: nivelesDelPaquete() };   // los niveles de paquetes/frikimalismo
 
 test('todo icono que usan los catálogos existe', () => {
   const usados = [...Object.values({ ...ITEM_TYPES, ...SPECIAL_ITEMS, ...ENEMY_TYPES }).map(t => t.icon),

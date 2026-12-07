@@ -1,0 +1,586 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "paquete.schema.json",
+  "title": "Paquete de personalización del juego (paquete.json)",
+  "description": "Formato 1. Todo es opcional salvo formato, version e id: lo que falta se hereda (hereda, o el paquete base). Orden de fusión: base ← paquetes heredados ← este paquete ← nivel (skins, rules) ← ajustes del usuario. El validador de verdad es js/core/paquetes.js (validarPaquete); este esquema lo describe para editores y herramientas. Plantilla comentada: paquetes/vacio/.",
+  "type": "object",
+  "required": [
+    "formato",
+    "version",
+    "id"
+  ],
+  "properties": {
+    "formato": {
+      "const": "paquete-juego"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "nombre": {
+      "type": "string"
+    },
+    "autor": {
+      "type": "string"
+    },
+    "descripcion": {
+      "type": "string"
+    },
+    "motorMinimo": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d+)*$",
+      "description": "Versión mínima del motor (VERSION_MOTOR en js/core/paquetes.js)."
+    },
+    "hereda": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "description": "Paquete del que hereda. Sin él, hereda de base. Sin ciclos; como mucho 8 niveles."
+    },
+    "identidad": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nombreJuego": {
+          "type": "string"
+        },
+        "nombreCorto": {
+          "type": "string"
+        },
+        "titulo": {
+          "type": "string"
+        },
+        "lema": {
+          "type": "string"
+        },
+        "logo": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "iconoApp": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "manifiesto": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "idioma": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+        }
+      }
+    },
+    "tema": {
+      "type": "object",
+      "properties": {
+        "css": {
+          "type": "string",
+          "description": "Hoja de estilo: variables (--tema-1…) y reglas para las clases del juego. Se carga después de las del juego y de las de los paquetes heredados.",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "fuentes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "URL https de una hoja de fuentes, o archivo .woff2/.woff/.ttf/.otf del paquete."
+          }
+        },
+        "fondo": {
+          "type": "object",
+          "properties": {
+            "inicial": {
+              "type": "string",
+              "description": "id de «fondos» que se usa si el jugador no ha elegido otro."
+            },
+            "colorDegradado": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        }
+      }
+    },
+    "textos": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+        "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+      },
+      "description": "Idioma → archivo de textos (ver paquetes/base/textos/es.json). Se fusionan con los heredados."
+    },
+    "reglas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeLimit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "lives": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "bombTimer": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "flameTime": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "startBombs": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "startRange": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "startSpeed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "maxBombs": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "maxRange": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "maxSpeed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "shieldTime": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "victory": {
+          "enum": [
+            "exit",
+            "key-exit",
+            "enemies-exit",
+            "enemies-key-exit",
+            "enemies"
+          ]
+        },
+        "itemsBurn": {
+          "type": "boolean"
+        },
+        "loseUpgrades": {
+          "type": "boolean"
+        }
+      }
+    },
+    "mejorasAleatorias": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000
+      },
+      "description": "Tipo de objeto → peso (probabilidad relativa)."
+    },
+    "jugador": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "estiloCara": {
+          "enum": [
+            "card",
+            "cutout"
+          ]
+        },
+        "traje": {
+          "type": "string",
+          "description": "id de un traje de «trajes»."
+        },
+        "trajes": {
+          "type": "array",
+          "description": "Se fusionan por id con los heredados.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "icono": {
+                "type": "string",
+                "description": "Nombre de un icono del motor (js/core/iconos.js) o de «iconos» del paquete."
+              },
+              "pieza": {
+                "type": "string",
+                "description": "Piezas traje_<pieza> del modelo del personaje (docs/MODELOS.md)."
+              },
+              "emblema": {
+                "type": "string",
+                "description": "Texto corto de la chapa del pecho."
+              }
+            }
+          }
+        }
+      }
+    },
+    "enemigos": {
+      "type": "object",
+      "description": "id del tipo (el que guardan los niveles) → enemigo.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "comportamiento": {
+            "enum": [
+              "vagabundo",
+              "perseguidor",
+              "bombardero",
+              "jefe"
+            ]
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "icono": {
+            "type": "string",
+            "description": "Nombre de un icono del motor (js/core/iconos.js) o de «iconos» del paquete."
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "estiloCara": {
+            "enum": [
+              "card",
+              "cutout"
+            ]
+          },
+          "accesorio": {
+            "type": "string",
+            "description": "Piezas acc_<accesorio> del modelo del personaje."
+          },
+          "velocidad": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 8
+          },
+          "vida": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "puntos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "ajustes": {
+            "type": "object",
+            "description": "Solo el jefe (como mucho uno).",
+            "properties": {
+              "esperaEntreOleadas": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "quietoTrasOleada": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "alcance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "bombasPorOleada": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "probabilidadFogueo": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "mejorasDeFogueo": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "description": "Tipo de objeto → peso (probabilidad relativa)."
+              },
+              "tiempoParaReloj": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            }
+          }
+        }
+      }
+    },
+    "objetos": {
+      "type": "object",
+      "description": "id del tipo → objeto. Tiene que haber uno (y solo uno) con efecto «llave».",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "efecto": {
+            "enum": [
+              "puntos",
+              "bomba",
+              "alcance",
+              "velocidad",
+              "patada",
+              "atravesar",
+              "escudo",
+              "vida",
+              "llave",
+              "tiempo"
+            ]
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "icono": {
+            "type": "string",
+            "description": "Nombre de un icono del motor (js/core/iconos.js) o de «iconos» del paquete."
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "puntos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "quema": {
+            "type": "boolean"
+          },
+          "aviso": {
+            "type": "string",
+            "description": "Rótulo grande al cogerlo (solo efecto «puntos»)."
+          },
+          "segundos": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "especial": {
+            "type": "boolean",
+            "description": "No se pone en los niveles: lo suelta el jefe (efecto «tiempo»)."
+          }
+        }
+      }
+    },
+    "modelos": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "personaje": {
+          "type": "string",
+          "description": "Archivo .glb; sin él, el modelo hecho con código.",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "bomba": {
+          "type": "string",
+          "description": "Archivo .glb; sin él, el modelo hecho con código.",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "llama": {
+          "type": "string",
+          "description": "Archivo .glb; sin él, el modelo hecho con código.",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "bloque": {
+          "type": "string",
+          "description": "Archivo .glb; sin él, el modelo hecho con código.",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "objeto": {
+          "type": "string",
+          "description": "Archivo .glb; sin él, el modelo hecho con código.",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "llave": {
+          "type": "string",
+          "description": "Archivo .glb; sin él, el modelo hecho con código.",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "salida": {
+          "type": "string",
+          "description": "Archivo .glb; sin él, el modelo hecho con código.",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        }
+      }
+    },
+    "muros": {
+      "type": "array",
+      "description": "Texturas de muro que puede elegir un nivel (skins.blocks.wallStyle). Se fusionan por id.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "modelo": {
+            "type": "string",
+            "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+            "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          }
+        }
+      }
+    },
+    "muroPorDefecto": {
+      "type": "string"
+    },
+    "fondos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "imagen": {
+            "type": "string",
+            "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+            "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          }
+        }
+      }
+    },
+    "iconos": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+        "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+      },
+      "description": "Nombre → archivo .svg (sustituye o añade a los del motor)."
+    },
+    "sonidos": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bomba": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "explosion": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "muerte": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "moneda": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "mejora": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "aparece": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "patada": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "golpe": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "enemigoMuere": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "victoria": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "cuentaAtras": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        }
+      },
+      "description": "Lo que falte usa el sintetizador."
+    },
+    "niveles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+        "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+      },
+      "description": "Carpetas con un paquete de niveles desempaquetado (grupo.json + una carpeta por nivel, como un .niveles.zip). Una lista sustituye a la heredada."
+    },
+    "caras": {
+      "type": "string",
+      "description": "Carpeta con un reparto de caras (como un .caras.zip). Reservado: el juego aún no lo lee.",
+      "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+    }
+  }
+}

@@ -4,7 +4,8 @@ import { archivo, fixture } from './entorno.js';
 import { Store, loadGroups } from '../../js/core/almacen.js';
 import { levelZip, groupZip, importLevelsFile, importLevelFile } from '../../js/core/zip.js';
 import { normalizeLevel } from '../../js/core/nivel.js';
-import { BUILTIN_PACK } from '../../js/contenido/temporada1.js';
+import { nivelesDelPaquete } from './entorno.js';
+const BUILTIN_PACK = { name: 'Temporada 1', levels: nivelesDelPaquete() };   // los niveles de paquetes/frikimalismo
 
 const zipComoArchivo = async ({ blob, name }) => archivo(name, await blob.arrayBuffer(), 'application/zip');
 

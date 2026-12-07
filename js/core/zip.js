@@ -1,6 +1,6 @@
 /* Exportar e importar niveles (.zip / .json) y paquetes de niveles (.niveles.zip). */
 import { uid, slug, EXT, collectAssetIds } from './util.js';
-import { normalizeLevel } from './nivel.js';
+import { normalizeLevel, anotarPaquete } from './nivel.js';
 import { Store, loadGroups, saveGroups, uniqueGroupName } from './almacen.js';
 /* Módulo puro: sin DOM ni Three.js; Blob y File existen en Node (se prueba con node --test). */
 /* ---------- Exportar / importar .zip ---------- */
@@ -17,7 +17,7 @@ export async function addLevelToZip(zip, L, dir = '') {
     zip.file(dir + path, a.blob);
     manifest.push({ id, name: a.name, kind: a.kind, mime: a.mime, path });
   }
-  const { updated, ...clean } = L;
+  const { updated, avisos, ...clean } = anotarPaquete(L);   // con qué es cada tipo, para jugarlo con otro paquete
   zip.file(dir + 'level.json', JSON.stringify(clean, null, 2));
   zip.file(dir + 'assets.json', JSON.stringify(manifest, null, 2));
 }
@@ -34,7 +34,7 @@ export async function readLevelFromZip(zip, dir = '') {
     const blob = new Blob([await f.async('arraybuffer')], { type: m.mime || '' });
     await Store.putAsset({ id: m.id, name: m.name || m.id, kind: m.kind || 'image', mime: m.mime || '', blob, created: Date.now() });
   }
-  await Store.putLevel(L);
+  await Store.putLevel(anotarPaquete(L));
   return L;
 }
 
@@ -68,7 +68,7 @@ export async function importLevelsFile(file) {
   if (/\.json$/i.test(file.name) || file.type === 'application/json') {
     const L = normalizeLevel(JSON.parse(await file.text()));
     if (String(L.id).startsWith('builtin-')) L.id = uid('level');
-    await Store.putLevel(L);
+    await Store.putLevel(anotarPaquete(L));
     return { levels: [L], group: null };
   }
   const JSZip = await loadJSZip();

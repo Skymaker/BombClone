@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { levelDifficulty, estimateLevelTime } from '../../js/core/dificultad.js';
 import { normalizeLevel } from '../../js/core/nivel.js';
-import { BUILTIN_PACK } from '../../js/contenido/temporada1.js';
+import { nivelesDelPaquete } from './entorno.js';
+const BUILTIN_PACK = { name: 'Temporada 1', levels: nivelesDelPaquete() };   // los niveles de paquetes/frikimalismo
 import { fixture } from './entorno.js';
 
 const ESPERADO = fixture('dificultad-temporada1.json');

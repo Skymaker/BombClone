@@ -1,0 +1,6 @@
+{ "formato": "paquete-juego", "version": 1, "id": "roto-tipo",
+  "reglas": { "lives": "tres", "victory": "ganar", "itemsBurn": 1, "inventada": 3 },
+  "enemigos": { "dragon": { "comportamiento": "volador", "color": "rojo", "vida": 0 } },
+  "objetos": { "llave2": { "efecto": "llave" } },
+  "jugador": { "trajes": [{ "id": "a" }, { "id": "a" }] },
+  "motorMinimo": "9.0" }

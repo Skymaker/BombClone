@@ -1,0 +1,92 @@
+{
+  "formato": "paquete-juego",
+  "version": 1,
+  "id": "frikimalismo",
+  "nombre": "Frikimalismo",
+  "autor": "Frikimalismo FM",
+  "descripcion": "Frikibomber: el juego de Frikimalismo FM, con su reparto, su tema de cómic y la Temporada 1.",
+  "motorMinimo": "1.0",
+  "hereda": "base",
+  "identidad": {
+    "nombreJuego": "Frikibomber",
+    "nombreCorto": "Frikibomber",
+    "titulo": "FRIKIBOMBER",
+    "lema": "Si no funciona, no lo toques",
+    "logo": "logo.png",
+    "idioma": "es"
+  },
+  "tema": {
+    "css": "tema.css",
+    "fuentes": [
+      "https://fonts.googleapis.com/css2?family=Bangers&family=Lilita+One&display=swap"
+    ]
+  },
+  "jugador": {
+    "traje": "hero",
+    "trajes": [
+      {
+        "id": "hero",
+        "emblema": "F"
+      }
+    ]
+  },
+  "enemigos": {
+    "wander": {
+      "nombre": "Opinólogo",
+      "desc": "Deambula opinando sin saber",
+      "icono": "speech"
+    },
+    "chaser": {
+      "nombre": "Spoiler",
+      "desc": "Te persigue para contarte el final (y esquiva las bombas)",
+      "icono": "clapper"
+    },
+    "bomber": {
+      "nombre": "Troll",
+      "desc": "Suelta bombas cuando te tiene a tiro",
+      "icono": "troll"
+    },
+    "boss": {
+      "nombre": "Maximus Influencer",
+      "icono": "mic"
+    }
+  },
+  "objetos": {
+    "coin": {
+      "nombre": "MX Dollar",
+      "aviso": "MX Dollars"
+    },
+    "hourglass": {
+      "desc": "60 segundos más. Solo lo suelta Maximus Influencer cuando quedan 30 s o menos"
+    }
+  },
+  "modelos": {
+    "personaje": "modelos/personaje.glb",
+    "bomba": "modelos/bomba.glb",
+    "llama": "modelos/llama.glb",
+    "bloque": "modelos/bloque.glb",
+    "objeto": "modelos/objeto.glb",
+    "llave": "modelos/llave.glb",
+    "salida": "modelos/salida.glb"
+  },
+  "muros": [
+    {
+      "id": "basalto",
+      "modelo": "modelos/muro.glb"
+    },
+    {
+      "id": "marmol",
+      "modelo": "modelos/muro_marmol.glb"
+    }
+  ],
+  "fondos": [
+    {
+      "id": "comic",
+      "nombre": "Cómic",
+      "imagen": "fondos/comic.webp"
+    }
+  ],
+  "niveles": [
+    "niveles/temporada-1"
+  ]
+}

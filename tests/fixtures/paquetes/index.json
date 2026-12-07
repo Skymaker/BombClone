@@ -1,0 +1,12 @@
+[
+  { "id": "base", "ruta": "paquetes/base" },
+  { "id": "frikimalismo", "ruta": "paquetes/frikimalismo" },
+  { "id": "ok-minimo", "ruta": "tests/fixtures/paquetes/ok-minimo" },
+  { "id": "ok-hereda", "ruta": "tests/fixtures/paquetes/ok-hereda" },
+  { "id": "roto-ruta", "ruta": "tests/fixtures/paquetes/roto-ruta" },
+  { "id": "roto-ciclo-a", "ruta": "tests/fixtures/paquetes/roto-ciclo-a" },
+  { "id": "roto-ciclo-b", "ruta": "tests/fixtures/paquetes/roto-ciclo-b" },
+  { "id": "roto-tipo", "ruta": "tests/fixtures/paquetes/roto-tipo" },
+  { "id": "vacio", "ruta": "paquetes/vacio" },
+  { "id": "fuera", "ruta": "../fuera" }
+]

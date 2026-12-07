@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import './entorno.js';
 import { DEFAULT_RULES, ITEM_TYPES, SPECIAL_ITEMS, ENEMY_TYPES, VICTORY_MODES } from '../../js/core/catalogo.js';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
@@ -63,8 +64,10 @@ test('cubre todo lo que tiene el juego', () => {
   assert.deepEqual(ordenado(P.reglas), ordenado(DEFAULT_RULES), 'reglas');
   assert.deepEqual(ordenado(P.enemigos), ordenado(ENEMY_TYPES), 'enemigos');
   assert.deepEqual(ordenado(P.objetos), ordenado({ ...ITEM_TYPES, ...SPECIAL_ITEMS }), 'objetos');
-  assert.deepEqual(ordenado(P.mejorasAleatorias), claves(/const UPGRADES = \{([^}]*)\}/), 'mejoras aleatorias');
-  assert.deepEqual(ordenado(P.enemigos.boss.ajustes.mejorasDeFogueo), claves(/const BOSS_DUD_ITEMS = \{([^}]*)\}/), 'fogueo');
+  const B = JSON.parse(readFileSync(join(RAIZ, 'paquetes/base/paquete.json'), 'utf8'));   // el paquete base tiene todo lo del motor
+  assert.deepEqual(ordenado(P.mejorasAleatorias), ordenado(B.mejorasAleatorias), 'mejoras aleatorias');
+  assert.deepEqual(ordenado(P.enemigos.boss.ajustes), ordenado(B.enemigos.boss.ajustes), 'ajustes del jefe');
+  assert.deepEqual(ordenado(P.enemigos.boss.ajustes.mejorasDeFogueo), ordenado(B.enemigos.boss.ajustes.mejorasDeFogueo), 'fogueo');
   // Modelos: todos los del juego; el muro va en «muros»
   assert.deepEqual([...ordenado(P.modelos), 'muro'].sort(), lista(/const MODEL_NAMES = \[([^\]]*)\]/), 'modelos');
   const T = json('textos/[IDIOMA POR DEFECTO].json');

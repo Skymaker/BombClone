@@ -6,14 +6,13 @@
 <meta name="theme-color" content="#1d2340">
 <!-- Al añadirlo a la pantalla de inicio se abre a pantalla completa (iPhone no permite la pantalla completa en el navegador) -->
 <link rel="manifest" href="manifest.webmanifest">
-<!-- Fuente festiva y redondeada para el aviso «MX Dollars» -->
+<!-- Las fuentes, el tema (tema.css), el título y el logo los pone el paquete activo (js/web/paquete.js) -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Bangers&display=swap">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Frikibomber">
-<title>Frikibomber — Juego</title>
+<meta name="apple-mobile-web-app-title" content="">
+<title>Juego</title>
 <script>
   /* Versión para ordenador: ratón o panel táctil como puntero principal (con posibilidad de «hover»).
      En ella no hay controles táctiles (se juega con el teclado); en móviles y tabletas, sí. */
@@ -93,7 +92,7 @@
   .row button{border:0;border-radius:10px;width:40px;height:40px;font-size:18px;background:#4a5596;color:#fff;cursor:pointer}
   .row button.play{background:var(--accent)}
   .empty{opacity:.6;font-size:14px;padding:6px 2px}
-  /* Aviso «MX Dollars»: letras grandes, verde dólar y en relieve (sombras apiladas), aparición fugaz */
+  /* Aviso de la moneda (el «aviso» del objeto en el paquete): letras grandes, verde dólar y en relieve (sombras apiladas), aparición fugaz */
   #mxBanner{position:fixed;left:50%;top:40%;z-index:15;pointer-events:none;white-space:nowrap;opacity:0;
     font-family:"Lilita One","Arial Rounded MT Bold","Nunito",system-ui,sans-serif;font-size:min(17vw,96px);letter-spacing:.02em;
     color:#85bb65;-webkit-text-stroke:2px #2e6b2f;
@@ -167,7 +166,7 @@
   /* Visor para un editor de niveles externo (juego.html?preview=1 en un iframe; ver docs/ESPEC-EDITOR.md) */
   body.preview .hud,body.preview .topbtns,body.preview #joy,body.preview #bombBtn,body.preview .overlay,body.preview #toast,body.preview #mxBanner{display:none!important}
   body.preview #c{cursor:grab}
-  /* Cabecera del menú: bomba con el logo de Frikimalismo FM y título en relieve */
+  /* Cabecera del menú: bomba con el logo del paquete y título en relieve */
   .card h1.logo{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 2px}
   .logoBomb{width:96px;height:96px;margin-top:10px;flex:none;overflow:visible;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
   .logoBomb .spark{transform-origin:center;transform-box:fill-box;animation:spark .35s infinite alternate}
@@ -208,84 +207,6 @@
   .row button .ic{width:20px;height:20px;vertical-align:middle}
   .helpGrid .ic{width:18px;height:18px}
   .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;z-index:30;background:#1d2340}
-  /* ===================== Tema Cómic =====================
-     Tramado de puntos, contornos negros gruesos, sombras duras, letra de viñeta (Bangers) y bocadillos.
-     Va al final para sustituir a los estilos de arriba; la bomba del logo del menú es la de siempre. */
-  :root{--ink:#111;--comicY:#ffe14d;--comicR:#ff3b30;--comicB:#4dc9ff;--comicFont:"Bangers","Lilita One",system-ui,sans-serif;
-    --dots:radial-gradient(circle,rgba(0,0,0,.12) 1.3px,transparent 1.7px) 0 0/10px 10px}
-  .card{background:var(--comicY) var(--dots);color:var(--ink);border:4px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink)}
-  .card h1{font-family:var(--comicFont);font-weight:400;letter-spacing:1px;font-size:36px;color:var(--comicR);
-    -webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
-  .card h1 .ic{filter:drop-shadow(2px 2px 0 var(--ink))}
-  .card h2{font-family:var(--comicFont);font-weight:400;font-size:21px;letter-spacing:1px;opacity:1;color:var(--ink)}
-  .card p{opacity:1}
-  .card .hint{opacity:.8}
-  /* Cabecera del menú: la bomba se queda igual; el título, de viñeta */
-  #menu .card{transform:rotate(-1deg)}
-  .card h1.logo{text-shadow:none;-webkit-text-stroke:0}
-  .logoTitle{font-family:var(--comicFont);font-size:min(56px,14vw);letter-spacing:2px;transform:rotate(-3deg);padding:6px 4px 8px}
-  .logoTitle::before{display:none}
-  .logoTitle span{background:none;color:var(--comicR);-webkit-text-fill-color:var(--comicR);-webkit-text-stroke:2.5px var(--ink);
-    paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink)}
-  #menu .card > p{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:4px 12px;font-weight:800;font-size:14px;margin:6px 0 4px}
-  /* Botones */
-  .btn{font-family:var(--comicFont);font-weight:400;font-size:24px;letter-spacing:1px;padding:10px 12px;border:3px solid var(--ink);border-radius:6px;
-    background:var(--comicR);color:#fff;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;box-shadow:4px 4px 0 var(--ink);
-    transition:transform .08s,box-shadow .08s}
-  .btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-  .btn.sec{background:var(--comicB);color:var(--ink);-webkit-text-stroke:0;font-size:20px}
-  .btn .ic{-webkit-text-stroke:0}
-  /* Listas, filas y casillas */
-  .row{background:#fff;border:3px solid var(--ink);border-radius:6px;color:var(--ink)}
-  .row small{opacity:.7}
-  .row button{background:var(--comicB);color:var(--ink);border:2.5px solid var(--ink);border-radius:6px;box-shadow:2px 2px 0 var(--ink)}
-  .row button.play{background:var(--comicR)}
-  .row button.switch{background:#c9c9c9}
-  .row button.switch::after{top:8px;left:5px;border:2px solid var(--ink)}
-  .row button.switch.on{background:#39d98a}
-  .groupLevels{background:rgba(255,255,255,.7);border:2px solid var(--ink);border-radius:6px}
-  .empty{opacity:.75}
-  .goal,.stats span,.helpGrid div{background:#fff;border:3px solid var(--ink);border-radius:6px;color:var(--ink)}
-  .stats span{border-radius:16px;font-family:var(--comicFont);font-weight:400;font-size:19px;letter-spacing:.5px}
-  .record{font-family:var(--comicFont);font-weight:400;font-size:26px;color:var(--comicR);-webkit-text-stroke:1px var(--ink);text-shadow:2px 2px 0 var(--ink)}
-  .bgTile{border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink)}
-  .bgTile.on{border-color:var(--comicR);outline:3px solid var(--ink)}
-  .bgTile.add{border:3px dashed var(--ink);color:var(--ink)}
-  .bgColor label{background:#fff;border:3px solid var(--ink);border-radius:6px}
-  /* Carrusel de niveles */
-  .slide canvas{border:3px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink)}
-  .slide.cur canvas{outline:4px solid var(--comicR);outline-offset:2px}
-  .carSizer b,.slide b{font-family:var(--comicFont);font-weight:400;font-size:22px;letter-spacing:1px;line-height:26px}
-  .carNav{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
-  /* Foco del teclado en los menús (sólo se ve al usar el teclado) */
-  .overlay :focus{outline:none}
-  .overlay :focus-visible{outline:4px solid var(--comicR);outline-offset:3px;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
-  .overlay .btn:focus-visible{transform:scale(1.04);box-shadow:4px 4px 0 var(--ink),0 0 0 3px #fff}
-  .overlay .row button:focus-visible,.overlay .bgTile:focus-visible{box-shadow:0 0 0 3px #fff}
-  /* Marcador: bocadillos blancos con contorno; las vidas, en rojo */
-  .chip{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;font-family:var(--comicFont);font-weight:400;
-    font-size:20px;letter-spacing:.5px;padding:2px 11px;box-shadow:3px 3px 0 var(--ink)}
-  .chip b{font-weight:400}
-  #cLives{background:var(--comicR);color:#fff}
-  .chip.warn{background:var(--comicY)}
-  .chip.warn b{color:var(--comicR);-webkit-text-stroke:.6px var(--ink)}
-  .iconbtn{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:50%;box-shadow:3px 3px 0 var(--ink)}
-  /* Aviso de objeto: bocadillo inclinado */
-  .popup{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);
-    font-family:var(--comicFont);font-weight:400;font-size:24px;letter-spacing:1px}
-  /* Joystick y botón de bomba (un estallido amarillo) */
-  #joyBase{background:rgba(255,255,255,.55);border:3px solid var(--ink);opacity:.75}
-  #joyKnob{background:var(--comicB);border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
-  #bombBtn{width:116px;height:116px;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 3l9 19 22-9-6 23 21 9-19 13 11 21-24-4-4 24-14-19-15 18-3-24-24 3 12-21-19-14 22-8-7-23 22 10z' fill='%23ffe14d' stroke='%23111' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
-    box-shadow:none;filter:drop-shadow(4px 4px 0 var(--ink));right:calc(18px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
-  #bombBtn.on{transform:translate(3px,3px) scale(.95);box-shadow:none;filter:drop-shadow(1px 1px 0 var(--ink))}
-  /* Presentación del nivel, avisos y AR */
-  #intro{background:var(--comicY) var(--dots);color:var(--ink);border:4px solid var(--ink);border-radius:6px;box-shadow:7px 7px 0 var(--ink)}
-  #intro h2{font-family:var(--comicFont);font-weight:400;font-size:34px;letter-spacing:1px}
-  #intro b{font-family:var(--comicFont);font-weight:400;font-size:40px;color:var(--comicR);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
-  #toast{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
-  #arHint{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
-  .loading{background:var(--comicY) var(--dots);color:var(--ink);font-family:var(--comicFont);font-weight:400;font-size:34px;letter-spacing:1px}
 </style>
 
 <script type="importmap">
@@ -307,7 +228,7 @@
   <div class="chip"><i data-ic="fire"></i> <b id="hRange">2</b></div>
   <div class="chip"><i data-ic="star"></i> <b id="hScore">0</b></div>
   <div class="chip" id="cEnemies"><i data-ic="monster"></i> <b id="hEnemies">0</b></div>
-  <div class="chip hide" id="cBoss" title="Vida del jefe"><i data-ic="mic"></i> <b id="hBoss"></b></div>
+  <div class="chip hide" id="cBoss" data-t-title="partida.vidaDelJefe" title="Vida del jefe"><i id="bossIcon" data-ic="monster"></i> <b id="hBoss"></b></div>
   <div class="chip hide" id="cKey"><i data-ic="key"></i></div>
   <div class="chip hide" id="cPowers"><b id="hPowers"></b></div>
 </div>
@@ -330,97 +251,102 @@
 <!-- Menú principal -->
 <div class="overlay" id="menu">
   <div class="card">
-    <h1 class="logo" aria-label="Frikibomber">
-      <!-- Bomba: el logo de Frikimalismo FM en blanco sobre una bomba negra, con boquilla, mecha y chispa -->
+    <h1 class="logo" id="logo">
+      <!-- Bomba: el logo del paquete (identidad.logo) sobre una bomba negra, con boquilla, mecha y chispa -->
       <svg class="logoBomb" viewBox="0 0 100 100" aria-hidden="true">
         <defs><radialGradient id="logoShine" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#5a5f86"/><stop offset=".45" stop-color="#23263f"/><stop offset="1" stop-color="#0b0c18"/></radialGradient><linearGradient id="logoCap" x1="0" x2="1"><stop offset="0" stop-color="#8d99ae"/><stop offset=".5" stop-color="#dfe4ee"/><stop offset="1" stop-color="#5c677d"/></linearGradient></defs>
         <circle cx="50" cy="50" r="49" fill="url(#logoShine)"/>
-        <image x="1" y="1" width="98" height="98" href="data:image/png;base64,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"/>
+        <image id="logoImg" x="1" y="1" width="98" height="98" href=""/>
         <ellipse cx="33" cy="26" rx="10" ry="6" fill="#fff" opacity=".18" transform="rotate(-35 33 26)"/>
         <rect x="-9" y="-7" width="18" height="13" rx="3" fill="url(#logoCap)" stroke="#1b1d2e" stroke-width="2.5" transform="translate(83 17) rotate(45)"/>
         <path d="M88 10 C 96 -2, 106 2, 104 -8" fill="none" stroke="#c9a66b" stroke-width="4" stroke-linecap="round"/>
         <path d="M88 10 C 96 -2, 106 2, 104 -8" fill="none" stroke="#7a5a2e" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 4"/>
         <g class="spark"><path d="M104 -20 l3 8 8 -3 -5 7 7 5 -9 0 -1 9 -4 -8 -7 4 3 -8 -8 -4 9 -2z" fill="#ffd166"/><circle cx="104" cy="-8" r="3.5" fill="#fff"/></g>
       </svg>
-      <span class="logoTitle" data-text="FRIKIBOMBER" aria-hidden="true"><span>FRIKIBOMBER</span></span>
+      <span class="logoTitle" id="logoTitle" aria-hidden="true"><span></span></span>
     </h1>
-    <p><i>«Si no funciona, no lo toques»</i></p>
+    <p id="lema"><i></i></p>
     <div class="carousel" id="carousel" aria-roledescription="carrusel" aria-label="Niveles">
       <div class="carTrack" id="carTrack"></div>
-      <button class="carNav prev" id="carPrev" aria-label="Nivel anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="carNav next" id="carNext" aria-label="Nivel siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="carNav prev" id="carPrev" data-t-aria="menu.nivelAnterior" aria-label="Nivel anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="carNav next" id="carNext" data-t-aria="menu.nivelSiguiente" aria-label="Nivel siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <button class="btn" id="btnPlay"><i data-ic="play"></i> Jugar</button>
-    <button class="btn sec" id="btnHelp"><i data-ic="help"></i> Cómo jugar</button>
-    <button class="btn sec" id="btnConfig"><i data-ic="gear"></i> Configuración</button>
+    <button class="btn" id="btnPlay"><i data-ic="play"></i> <span data-t="menu.jugar">Jugar</span></button>
+    <button class="btn sec" id="btnHelp"><i data-ic="help"></i> <span data-t="menu.comoJugar">Cómo jugar</span></button>
+    <button class="btn sec" id="btnConfig"><i data-ic="gear"></i> <span data-t="menu.configuracion">Configuración</span></button>
   </div>
 </div>
 
 <!-- Configuración: opciones, personajes, niveles y grupos -->
 <div class="overlay hidden" id="config">
   <div class="card wide">
-    <h1><i data-ic="gear"></i> Configuración</h1>
-    <h2>Juego</h2>
+    <h1><i data-ic="gear"></i> <span data-t="configuracion.titulo">Configuración</span></h1>
+    <h2 data-t="configuracion.juego">Juego</h2>
     <button class="btn sec" id="btnRandom"></button>
     <button class="btn sec" id="btnSound"></button>
     <button class="btn sec" id="btnFull"></button>
-    <h2>Fondo</h2>
+    <h2 data-t="configuracion.paquete">Paquete</h2>
+    <p class="hint" data-t="configuracion.ayudaPaquete">El paquete pone el nombre, el aspecto, los personajes y los niveles incluidos.</p>
+    <div class="list" id="gamePackList"></div>
+    <button class="btn sec" id="btnGamePackImport"><i data-ic="folder"></i> <span data-t="configuracion.importarPaquete">Importar paquete</span></button>
+    <input type="file" id="gamePackIn" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+    <h2 data-t="configuracion.fondo">Fondo</h2>
     <div class="bgGrid" id="bgGrid"></div>
     <div class="bgColor" id="bgColorRow">
-      <label><input type="color" id="bgColor"> Color del degradado</label>
+      <label><input type="color" id="bgColor"> <span data-t="configuracion.colorDegradado">Color del degradado</span></label>
       <button class="btn sec hidden" id="bgReset" title="Volver al azul original"><i data-ic="undo"></i> Original</button>
     </div>
     <p class="hint">Sube cualquier imagen: se adapta sola (máximo 1920 px por el lado más largo) y se guarda en este dispositivo.</p>
     <input type="file" id="bgFile" accept="image/*" hidden>
-    <h2>Personajes</h2>
+    <h2 data-t="configuracion.personajes">Personajes</h2>
     <button class="btn sec hidden" id="btnPack" title="Cambiar de paquete de caras"></button>
-    <a class="btn sec" href="caras.html" style="text-decoration:none"><i data-ic="smile"></i> Caras y paquetes</a>
-    <h2>Niveles</h2>
+    <a class="btn sec" href="caras.html" style="text-decoration:none"><i data-ic="smile"></i> <span data-t="configuracion.carasYPaquetes">Caras y paquetes</span></a>
+    <h2 data-t="configuracion.niveles">Niveles</h2>
     <div class="list" id="levelList"></div>
-    <button class="btn sec" id="btnImport"><i data-ic="folder"></i> Importar</button>
-    <p class="hint">Importar admite un nivel (.zip o .json) o un paquete de niveles (.niveles.zip), que se añade como grupo.</p>
-    <h2>Paquetes de niveles</h2>
-    <p class="hint">Los paquetes desactivados no salen en el carrusel del menú.</p>
+    <button class="btn sec" id="btnImport"><i data-ic="folder"></i> <span data-t="configuracion.importar">Importar</span></button>
+    <p class="hint" data-t="configuracion.ayudaImportar">Importar admite un nivel (.zip o .json) o un paquete de niveles (.niveles.zip), que se añade como grupo.</p>
+    <h2 data-t="configuracion.paquetesDeNiveles">Paquetes de niveles</h2>
+    <p class="hint" data-t="configuracion.ayudaPaquetes">Los paquetes desactivados no salen en el carrusel del menú.</p>
     <div class="list" id="groupList"></div>
-    <button class="btn sec" id="btnNewGroup"><i data-ic="plus"></i> Nuevo grupo</button>
-    <button class="btn" id="btnConfigBack" style="margin-top:14px">Volver</button>
+    <button class="btn sec" id="btnNewGroup"><i data-ic="plus"></i> <span data-t="configuracion.nuevoGrupo">Nuevo grupo</span></button>
+    <button class="btn" id="btnConfigBack" style="margin-top:14px" data-t="configuracion.volver">Volver</button>
   </div>
 </div>
 
 <!-- Cómo jugar -->
 <div class="overlay hidden" id="help">
   <div class="card wide help">
-    <h1 style="text-align:center"><i data-ic="help"></i> Cómo jugar</h1>
-    <h2>Controles</h2>
+    <h1 style="text-align:center"><i data-ic="help"></i> <span data-t="ayuda.titulo">Cómo jugar</span></h1>
+    <h2 data-t="ayuda.controles">Controles</h2>
     <ul>
-      <li class="touchOnly"><b>Móvil</b>: arrastra en la mitad izquierda para moverte (joystick) y pulsa <i data-ic="bomb"></i> para poner una bomba.</li>
-      <li class="desktopOnly"><b>PC</b>: WASD o flechas para moverte, espacio para la bomba, Esc para pausar.</li>
-      <li><i data-ic="video"></i> cambia la cámara (seguir al jugador o ver todo el tablero)<span class="arOnly"> y <i data-ic="goggles"></i> abre la realidad aumentada</span>.</li>
+      <li class="touchOnly" data-t-html="ayuda.controlesMovil"><b>Móvil</b>: arrastra en la mitad izquierda para moverte (joystick) y pulsa <i data-ic="bomb"></i> para poner una bomba.</li>
+      <li class="desktopOnly" data-t-html="ayuda.controlesOrdenador"><b>PC</b>: WASD o flechas para moverte, espacio para la bomba, Esc para pausar.</li>
+      <li><span data-t-html="ayuda.camara"><i data-ic="video"></i> cambia la cámara (seguir al jugador o ver todo el tablero)</span><span class="arOnly" data-t-html="ayuda.camaraAR"> y <i data-ic="goggles"></i> abre la realidad aumentada</span>.</li>
     </ul>
-    <h2>Objetivo</h2>
-    <ul>
+    <h2 data-t="ayuda.objetivo">Objetivo</h2>
+    <ul id="helpRules">
       <li>Las bombas explotan en cruz y rompen los bloques <i data-ic="crate"></i>. Debajo pueden esconderse objetos, la llave o la salida.</li>
       <li>Cada nivel tiene su objetivo (aparece al empezar y en la pausa). Normalmente: elimina a los enemigos, coge la llave y sal por la puerta.</li>
       <li>¡Cuidado con tus propias llamas! Si te alcanzan pierdes una vida y todas las mejoras. Lo que sobra de tiempo al ganar suma puntos.</li>
       <li>Con «Mejoras: aleatorias» (en Configuración) los power-ups cambian de tipo y de sitio en cada partida.</li>
     </ul>
-    <h2>Objetos</h2>
+    <h2 data-t="ayuda.objetos">Objetos</h2>
     <div class="helpGrid" id="helpItems"></div>
-    <h2>Enemigos</h2>
+    <h2 data-t="ayuda.enemigos">Enemigos</h2>
     <div class="helpGrid" id="helpEnemies"></div>
-    <button class="btn" id="btnHelpBack" style="margin-top:14px">Volver</button>
+    <button class="btn" id="btnHelpBack" style="margin-top:14px" data-t="configuracion.volver">Volver</button>
   </div>
 </div>
 
 <!-- Pausa -->
 <div class="overlay hidden" id="pause">
   <div class="card">
-    <h1><i data-ic="pause"></i> Pausa</h1>
+    <h1><i data-ic="pause"></i> <span data-t="pausa.titulo">Pausa</span></h1>
     <div class="goal" id="pauseGoal"></div>
-    <button class="btn" id="btnResume">Continuar</button>
-    <button class="btn sec" id="btnRestart">Reiniciar nivel</button>
+    <button class="btn" id="btnResume" data-t="pausa.continuar">Continuar</button>
+    <button class="btn sec" id="btnRestart" data-t="pausa.reiniciar">Reiniciar nivel</button>
     <button class="btn sec" id="btnFull2"></button>
-    <button class="btn sec" id="btnMenu">Menú principal</button>
+    <button class="btn sec" id="btnMenu" data-t="pausa.menu">Menú principal</button>
   </div>
 </div>
 
@@ -431,46 +357,53 @@
     <p id="overText"></p>
     <div class="stats" id="overStats"></div>
     <div class="record" id="overRecord"></div>
-    <button class="btn hidden" id="btnNext"><i data-ic="play"></i> Siguiente nivel</button>
-    <button class="btn" id="btnRetry">Reintentar</button>
-    <button class="btn sec" id="btnMenu2">Menú principal</button>
+    <button class="btn hidden" id="btnNext"><i data-ic="play"></i> <span data-t="fin.siguienteNivel">Siguiente nivel</span></button>
+    <button class="btn" id="btnRetry" data-t="fin.reintentar">Reintentar</button>
+    <button class="btn sec" id="btnMenu2" data-t="pausa.menu">Menú principal</button>
   </div>
 </div>
 
 <!-- Realidad aumentada -->
 <div class="overlay hidden" id="arMenu">
   <div class="card">
-    <h1><i data-ic="goggles"></i> Realidad aumentada</h1>
-    <p>Coloca el tablero sobre el suelo o una mesa y juega en tu habitación.</p>
-    <button class="btn" id="arStartXR"><i data-ic="phone"></i> Empezar la AR</button>
-    <button class="btn sec" id="arBack">Volver al juego</button>
+    <h1><i data-ic="goggles"></i> <span data-t="realidadAumentada.titulo">Realidad aumentada</span></h1>
+    <p data-t="realidadAumentada.explicacion">Coloca el tablero sobre el suelo o una mesa y juega en tu habitación.</p>
+    <button class="btn" id="arStartXR"><i data-ic="phone"></i> <span data-t="realidadAumentada.empezar">Empezar la AR</span></button>
+    <button class="btn sec" id="arBack" data-t="realidadAumentada.volver">Volver al juego</button>
   </div>
 </div>
 
 <div id="toast"></div>
-<div id="mxBanner">MX Dollars</div>
+<div id="mxBanner"></div>
 <div id="intro" class="hidden"><h2 id="introName"></h2><p id="introGoal"></p><b id="introGo"></b></div>
-<div class="loading" id="loading">Cargando…</div>
+<div class="loading" id="loading" data-t="menu.cargando">Cargando…</div>
 <input type="file" id="fileIn" accept=".zip,.json,application/zip,application/json" hidden>
 
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Pack, t, tHtml, aplicarTextos, SERVIDOS, IMPORTADOS, POR_DEFECTO, probarPaquete } from './js/web/paquete.js';   // el primero: carga el paquete activo
+import { leerPaqueteZip, paqueteZip } from './js/core/paquetes-zip.js';
 import { uid, esc, slug, EXT, collectAssetIds } from './js/core/util.js';
 import { LEVEL_VERSION, DEFAULT_RULES, ITEM_TYPES, SPECIAL_ITEMS, itemType, ENEMY_TYPES, PLAYER_COLOR, FACE_STYLES, COSTUMES,
-         FACE_STYLE_ICON, COSTUME_ICON, DEFAULT_COSTUME, enemyConfig, VICTORY_MODES, GOAL_TEXT } from './js/core/catalogo.js';
+         FACE_STYLE_ICON, COSTUME_ICON, COSTUME_PIECE, DEFAULT_COSTUME, enemyConfig, VICTORY_MODES, GOAL_TEXT, UPGRADES, BOSS,
+         isBoss, bossType, itemEffect, typeWithEffect } from './js/core/catalogo.js';
+import { conMarcas } from './js/core/textos.js';
 import { normalizeLevel } from './js/core/nivel.js';
 import { ICONS, ic } from './js/core/iconos.js';
 import { Store, emptyCast, loadPacks, savePacks, activePack, loadProfile, loadGroups, saveGroups, uniqueGroupName } from './js/core/almacen.js';
 import { loadJSZip, addLevelToZip, readLevelFromZip, levelZip, groupZip, importLevelsFile, importLevelFile } from './js/core/zip.js';
 import { DIFFICULTY_WEIGHTS, DIFFICULTY_NAMES, estimateLevelTime, levelDifficulty } from './js/core/dificultad.js';
-import { BUILTIN_PACK } from './js/contenido/temporada1.js';
 import { downloadBlob, blobToImage, loadAssetImage } from './js/web/navegador.js';
 import { hydrateIcons, iconsReady, iconImg } from './js/web/iconos.js';
 import { roundRect, smoothUpscale, drawFaceCard, drawCutout } from './js/web/caras-dibujo.js';
 
 const $ = s => document.querySelector(s);
+/* Niveles que trae el paquete activo (todos sus grupos en uno: se activan y desactivan juntos en Configuración) */
+const BUILTIN_PACK = { id: 'builtin-pack', name: Pack.nivelesCargados[0]?.nombre || '', levels: Pack.nivelesCargados.flatMap(g => g.niveles) };
+const KEY = typeWithEffect('llave'), BOSS_TYPE = bossType();
+const HOURGLASS = typeWithEffect('tiempo', SPECIAL_ITEMS);   // lo suelta el jefe cuando queda poco tiempo
 
 /* =====================================================================
    1. CAPA DE DATOS: en js/core/ (formato de nivel, IndexedDB, .zip, dificultad) y js/web/
@@ -514,6 +447,19 @@ const getAnyLevel = async id => builtinLevel(id) || await Store.getLevel(id);
 /* =====================================================================
    2. RENDER
    ===================================================================== */
+/* Identidad y textos del paquete en el HTML estático (antes de poner los iconos) */
+{
+  const I = Pack.identidad;
+  aplicarTextos();
+  $('#logo').setAttribute('aria-label', I.nombreJuego);
+  $('#logoTitle').dataset.text = I.titulo || I.nombreJuego;
+  $('#logoTitle span').textContent = I.titulo || I.nombreJuego;
+  if (I.logo) $('#logoImg').setAttribute('href', I.logo); else $('#logoImg').remove();
+  $('#lema i').textContent = I.lema ? `«${I.lema}»` : '';
+  $('#lema').classList.toggle('hidden', !I.lema);
+  $('#helpRules').innerHTML = (Pack.textosCargados.ayuda?.reglas || []).map(r => `<li>${conMarcas(r, ic)}</li>`).join('');
+  if (BOSS_TYPE) $('#bossIcon').dataset.ic = ENEMY_TYPES[BOSS_TYPE].icon;
+}
 hydrateIcons();
 const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -583,7 +529,7 @@ const crateDefaultTex = canvasTex(128, 128, (x, w, h) => {
 });
 
 /* Tarjeta de cara: imagen (o cara por defecto) en un marco redondeado */
-// style: 'player' | 'wander' | 'chaser' | 'bomber' (cara por defecto si no hay imagen)
+// style: 'player' o el comportamiento del enemigo: 'vagabundo' | 'perseguidor' | 'bombardero' | 'jefe' (cara por defecto si no hay imagen)
 function makeFaceTexture(img, color, style = 'player', up = 1) {
   return canvasTex(256 * up, 256 * up, (x) => { x.scale(up, up); drawFaceCard(x, img, color, style, up); });
 }
@@ -591,8 +537,8 @@ const makeCutoutTexture = img => canvasTex(256, 256, x => drawCutout(x, img));
 // Cara de un personaje según su estilo (sin imagen, la recortada no tiene sentido: se usa la tarjeta).
 // La del jefe se ve al doble de tamaño: se dibuja a 512 px con la imagen ampliada y suavizada
 function makeFace(img, color, kind, style) {
-  const cutout = style === 'cutout' && !!img, up = kind === 'boss' ? 2 : 1;
-  return { tex: cutout ? canvasTex(256 * up, 256 * up, x => drawCutout(x, img, 256 * up)) : makeFaceTexture(img, color, kind, up), cutout };
+  const cutout = style === 'cutout' && !!img, up = isBoss(kind) ? 2 : 1;
+  return { tex: cutout ? canvasTex(256 * up, 256 * up, x => drawCutout(x, img, 256 * up)) : makeFaceTexture(img, color, ENEMY_TYPES[kind]?.comportamiento || kind, up), cutout };
 }
 
 /* ---------- Aspecto de items y salida ---------- */
@@ -649,11 +595,11 @@ async function buildLooks(L) {
         looks[type] = { face, rim }; disp.push(tex, face, rim); continue;
       }
     }
-    if (type === 'key') looks.key = { zpm: true };          // la llave por defecto es el ZPM de modelos/llave.glb
+    if (type === KEY) looks[KEY] = { zpm: true };          // la llave por defecto es el modelo «llave» del paquete
     else if (type !== 'exit') looks[type] = defaultLook(type);
   }
   looks.exit ??= {};
-  looks.hourglass = { model: hourglassModel() };   // objeto especial: siempre el mismo
+  if (HOURGLASS) looks[HOURGLASS] = { model: hourglassModel() };   // objeto especial: siempre el mismo
   return { looks, disp };
 }
 /* Reloj de arena (objeto especial): marco de madera, cristal y arena que brilla un poco. Mide ~0,8 de alto */
@@ -686,7 +632,7 @@ function makeItemMesh(type) {
   if (look.zpm) { addZpm(g, spin); spin.userData.baseY = 0.1; }
   else if (look.model) { spin.add(look.model.clone(true)); spin.userData.baseY = 0.1; }
   else {
-    // Ficha de modelos/objeto.glb: el material 'cara' lleva el dibujo de cada tipo y 'borde' su color
+    // Ficha (modelo «objeto» del paquete): el material 'cara' lleva el dibujo de cada tipo y 'borde' su color
     const t = MODELS.objeto.clone(true);
     t.traverse(o => {
       if (!o.isMesh) return;
@@ -702,7 +648,7 @@ function makeItemMesh(type) {
   return g;
 }
 
-/* ---------- Llave: ZPM (modelos/llave.glb) que brilla para destacar ---------- */
+/* ---------- Llave: ZPM (el modelo «llave» del paquete) que brilla para destacar ---------- */
 // Halo ámbar siempre de cara a la cámara; el ZPM y el halo laten despacio (ver updateItems)
 const ZPM_HALO = canvasTex(128, 128, x => {
   const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -752,7 +698,7 @@ function setGhost(obj, on) {
   });
 }
 
-/* ---------- Salida: Stargate (modelos/salida.glb) ----------
+/* ---------- Salida: Stargate (el modelo «salida» del paquete) ----------
    Pieza 'remolino': círculo de radio 1 en su plano XY local; el juego dibuja encima un remolino de olas azules
    que sale del centro al abrirse. Material 'luz': las luces de los chevrones, apagadas mientras está cerrada.
    La salida gira despacio sobre sí misma. */
@@ -846,7 +792,6 @@ const tileAt = (x, y) => (x < 0 || y < 0 || x >= G.W || y >= G.H) ? WALL : G.gri
 
 // Opción global: las mejoras (power-ups) cambian de tipo y de sitio en cada partida
 const randomUpgrades = () => localStorage.getItem('fbRandomUps') === '1';
-const UPGRADES = { bomb: 5, fire: 5, speed: 3, kick: 1.5, shield: 1.5, pass: 1, life: 1 }; // tipo → peso
 function randomizeUpgrades(L) {
   const R = structuredClone(L);
   const keep = R.items.filter(i => !UPGRADES[i.type]);
@@ -857,7 +802,7 @@ function randomizeUpgrades(L) {
   for (let i = crates.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [crates[i], crates[j]] = [crates[j], crates[i]]; }
   const n = Math.min(crates.length, R.items.length - keep.length || Math.round(crates.length * 0.12));
   const total = Object.values(UPGRADES).reduce((a, b) => a + b, 0);
-  const pick = () => { let r = Math.random() * total; for (const [t, w] of Object.entries(UPGRADES)) if ((r -= w) < 0) return t; return 'bomb'; };
+  const pick = () => { let r = Math.random() * total; for (const [k, w] of Object.entries(UPGRADES)) if ((r -= w) < 0) return k; return Object.keys(UPGRADES)[0]; };
   R.items = [...keep, ...crates.slice(0, n).map(c => ({ type: pick(), ...c }))];
   return R;
 }
@@ -865,6 +810,10 @@ function randomizeUpgrades(L) {
 async function startLevel(raw, opts = {}) {
   const base = normalizeLevel(raw);
   const preview = !!opts.preview; // visor (editor externo): sin lógica de juego, lo oculto se ve en fantasma
+  if (base.avisos) {   // nivel de otro paquete: tipos cambiados por los equivalentes o quitados
+    console.warn(`Nivel «${base.name}»: ${base.avisos.join(' · ')}`);
+    if (!preview) setTimeout(() => toast(t('partida.tiposCambiados', { n: base.avisos.length })), 1500);
+  }
   currentLevel = base;
   // Caras y colores del paquete en uso (caras.html); lo que fije el propio nivel tiene prioridad
   const prof = await loadProfile();
@@ -928,7 +877,7 @@ async function startLevel(raw, opts = {}) {
   board.add(floor);
   G.disposables = [slab.geometry, floor.geometry, floor.material, floorMap, ...looks.disp];
 
-  /* Muros fijos (instanciados): modelos/muro.glb o el de la textura elegida. Una imagen propia sustituye al material 'muro' */
+  /* Muros fijos (instanciados): el modelo «muro» del paquete o el de la textura elegida. Una imagen propia sustituye al material 'muro' */
   let wallTpl = wallBase;
   if (wallImg) {
     // La imagen va entera en cada cara: usa la UV entera por cara (uv1), no la del atlas
@@ -942,7 +891,7 @@ async function startLevel(raw, opts = {}) {
   const wallTurns = wallOrientations(L.id, wallCells);
   if (wallCells.length) board.add(...instancedModel(wallTpl, wallCells, G.disposables, (x, y) => wallTurns.get(x + ',' + y)));
 
-  /* Bloques destructibles (modelos/bloque.glb). Una imagen propia sustituye al material 'bloque' */
+  /* Bloques destructibles (el modelo «bloque» del paquete). Una imagen propia sustituye al material 'bloque' */
   let crateTpl = MODELS.bloque;
   if (crateImg) {
     const crateMat = new THREE.MeshStandardMaterial({ map: imageTexture(crateImg), roughness: .8 });
@@ -1008,7 +957,7 @@ async function startLevel(raw, opts = {}) {
   for (const e of L.enemies) {
     const cfg = enemyConfig(LS, e.type);
     // El jefe va a la mitad de la velocidad inicial del jugador (salvo que el nivel le fije otra)
-    if (e.type === 'boss' && !(+LS.skins.enemies.boss?.speed)) cfg.speed = R.startSpeed / 2;
+    if (isBoss(e.type) && !(+LS.skins.enemies[e.type]?.speed)) cfg.speed = R.startSpeed / 2;
     const en = makeEnemy(e, cfg, enemyFaces[e.type]);
     board.add(en.mesh);
     G.enemies.push(en);
@@ -1022,8 +971,8 @@ async function startLevel(raw, opts = {}) {
   G.introT = 2.4;
   if (!preview) {
     $('#introName').textContent = L.name;
-    $('#introGoal').textContent = GOAL_TEXT[R.victory] + (randomized ? ' · Mejoras aleatorias' : '');
-    $('#introGo').textContent = '¡Preparados!';
+    $('#introGoal').textContent = GOAL_TEXT[R.victory] + (randomized ? ' · ' + t('objetivos.mejorasAleatorias') : '');
+    $('#introGo').textContent = t('partida.preparados');
     $('#intro').classList.remove('hidden');
   }
   updateHud(true);
@@ -1055,22 +1004,25 @@ GEO.micHead = new THREE.IcosahedronGeometry(0.05, 1);
 MAT.cape = new THREE.MeshStandardMaterial({ color: 0xd61f8c, roughness: .6, side: THREE.DoubleSide, flatShading: true });
 MAT.mic = new THREE.MeshStandardMaterial({ color: 0x3d3d55, roughness: .3, metalness: .6, flatShading: true });
 const EMBLEM = {}; // texturas de chapa del pecho (compartidas)
+// Chapa del pecho de un traje: kind 'heroe' (blanca) o 'locutor' (rosa); el texto es el «emblema» del traje en el paquete
+const emblemText = piece => Object.values(COSTUME_PIECE).find(c => c.pieza === piece)?.emblema || '';
 function emblemMat(kind) {
-  return EMBLEM[kind] ??= new THREE.MeshBasicMaterial({ name: kind === 'radio' ? 'emblema_fm' : 'emblema_f', map: canvasTex(128, 128, x => {
-    x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fillStyle = kind === 'radio' ? '#d61f8c' : '#fff'; x.fill();
-    x.lineWidth = 9; x.strokeStyle = kind === 'radio' ? '#fff' : '#d61f8c'; x.beginPath(); x.arc(64, 64, 56, 0, 7); x.stroke();
-    x.fillStyle = kind === 'radio' ? '#fff' : '#1d1d2e'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = kind === 'radio' ? '900 50px system-ui,sans-serif' : '900 76px system-ui,sans-serif';
-    x.fillText(kind === 'radio' ? 'FM' : 'F', 64, 68);
+  const radio = kind === 'locutor', txt = emblemText(kind);
+  return EMBLEM[kind] ??= new THREE.MeshBasicMaterial({ name: radio ? 'emblema_fm' : 'emblema_f', map: canvasTex(128, 128, x => {
+    x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fillStyle = radio ? '#d61f8c' : '#fff'; x.fill();
+    x.lineWidth = 9; x.strokeStyle = radio ? '#fff' : '#d61f8c'; x.beginPath(); x.arc(64, 64, 56, 0, 7); x.stroke();
+    x.fillStyle = radio ? '#fff' : '#1d1d2e'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `900 ${Math.round((txt.length > 1 ? 100 : 76) / Math.max(1, txt.length) ** 0.5 * (txt.length > 1 ? 0.71 : 1))}px system-ui,sans-serif`;
+    x.fillText(txt, 64, 68);
   }) });
 }
 
 /* =====================================================================
-   MODELOS 3D EDITABLES (carpeta modelos/)
-   Cada modelo es un .glb en modelos/<nombre>.glb que se puede abrir y retocar en Blender (ver modelos/LEEME.md).
+   MODELOS 3D EDITABLES (los del paquete activo: modelos y muros de su paquete.json)
+   Cada modelo es un .glb que se puede abrir y retocar en Blender (ver docs/MODELOS.md).
    1 unidad = 1 casilla. El juego busca por nombre las piezas que anima y los materiales que cambia.
-   Si un archivo no se puede cargar (p. ej. abriendo el HTML como archivo local), se usa la versión hecha
-   con código de PROC_MODELS, que es también la que se exportó para crear los .glb.
+   Si el paquete no trae un modelo o no se puede cargar (p. ej. abriendo el HTML como archivo local), se usa la versión
+   hecha con código de PROC_MODELS, que es también la que se exportó para crear los .glb (el paquete base no trae ninguno).
    ===================================================================== */
 const MODEL_NAMES = ['personaje', 'bomba', 'llama', 'muro', 'bloque', 'objeto', 'salida', 'llave'];
 const MODELS = {};
@@ -1405,12 +1357,16 @@ function makeWallModel(tex, roughness) {
   return g;
 }
 
-/* Texturas de muro que se pueden elegir para un nivel (skins.blocks.wallStyle; sin valor, basalto).
-   file: el modelo en modelos/ (si no se puede cargar, se hace con make) */
-const WALL_STYLES = {
-  basalto: { name: 'Basalto', file: 'muro', make: () => makeWallModel(makeBasaltTextures(256), 0.9) },
-  marmol: { name: 'Mármol', file: 'muro_marmol', make: () => makeWallModel(makeMarbleTextures(256), 0.45) },
+/* Texturas de muro que se pueden elegir para un nivel (skins.blocks.wallStyle; sin valor, la de por defecto del paquete).
+   Las da el paquete («muros»); basalto y mármol tienen además una versión hecha con código (make) por si no hay modelo */
+const WALL_MAKERS = {
+  basalto: () => makeWallModel(makeBasaltTextures(256), 0.9),
+  marmol: () => makeWallModel(makeMarbleTextures(256), 0.45),
 };
+const WALL_DEFAULT = Pack.muroPorDefecto || 'basalto';
+const WALL_STYLES = Object.fromEntries((Pack.muros?.length ? Pack.muros : [{ id: 'basalto', nombre: 'Basalto' }]).map(w => [w.id, {
+  name: w.nombre || w.id, file: w.id === WALL_DEFAULT ? 'muro' : 'muro_' + w.id, make: WALL_MAKERS[w.id] || WALL_MAKERS.basalto,
+}]));
 
 /* Orientación de cada muro: apoyado sobre una de sus 6 caras y girado 0/90/180/270° (24 posibles), al azar
    pero fija para cada casilla de cada nivel. Dos muros vecinos no enseñan la misma cara hacia el mismo lado
@@ -1465,8 +1421,7 @@ const PROC_MODELS = (() => {
   const luz = new THREE.MeshStandardMaterial({ name: 'luz', color: 0xff7a0d, emissive: 0xff6a08, roughness: .4 });
   const skin = new THREE.MeshStandardMaterial({ name: 'piel', color: 0xffffff, flatShading: true, roughness: .55 });
   return {
-    muro: WALL_STYLES.basalto.make,
-    muro_marmol: WALL_STYLES.marmol.make,
+    ...Object.fromEntries(Object.values(WALL_STYLES).map(S => [S.file, S.make])),
     bloque: () => group('bloque', mesh('bloque_caja', GEO.crate, crate, { pos: [0, 0.39, 0] })),
     bomba: () => group('bomba',
       mesh('bola', GEO.bomb, MAT.bomb, { pos: [0, 0.33, 0] }),
@@ -1475,7 +1430,7 @@ const PROC_MODELS = (() => {
     // Una sola lengua de fuego: el juego pone varias por casilla y anima cada una
     llama: () => group('llama', mesh('lengua', GEO.tongue, MAT.flame)),
     llave: () => {
-      // ZPM sencillo (por si no se puede cargar modelos/llave.glb)
+      // ZPM sencillo (por si no se puede cargar el modelo «llave» del paquete)
       const ambar = new THREE.MeshStandardMaterial({ name: 'ambar', color: 0xed9419, emissive: 0xf28c14, emissiveIntensity: .55, flatShading: true });
       const plomo = new THREE.MeshStandardMaterial({ name: 'plomo', color: 0x1a1a1c, flatShading: true });
       return group('llave',
@@ -1486,7 +1441,7 @@ const PROC_MODELS = (() => {
     objeto: () => group('objeto',
       mesh('cara_delante', GEO.tokenFront, token), mesh('cara_detras', GEO.tokenBack, token), mesh('canto', GEO.tokenRim, rim)),
     salida: () => {
-      // Stargate sencillo (por si no se puede cargar modelos/salida.glb)
+      // Stargate sencillo (por si no se puede cargar el modelo «salida» del paquete)
       const ring = mesh('anillo', new THREE.TorusGeometry(0.42, 0.045, 6, 36), gate, { pos: [0, 0.505, 0] });
       const lights = [];
       for (let k = 0; k < 9; k++) {
@@ -1508,8 +1463,8 @@ const PROC_MODELS = (() => {
           mesh('mochila_mecha', GEO.fuse, MAT.fuse, { pos: [0, 0.2, -0.24], scale: 0.7 })),
         group('traje_heroe',
           mesh('capa', GEO.cape, MAT.cape, { pos: [0, 0.24, -0.19], rot: [0.2, 0, 0] }),
-          mesh('emblema_heroe', GEO.emblem, emblemMat('hero'), { pos: [0, 0.06, 0.205] })),
-        group('traje_locutor', mesh('emblema_locutor', GEO.emblem, emblemMat('radio'), { pos: [0, 0.06, 0.205] })));
+          mesh('emblema_heroe', GEO.emblem, emblemMat('heroe'), { pos: [0, 0.06, 0.205] })),
+        group('traje_locutor', mesh('emblema_locutor', GEO.emblem, emblemMat('locutor'), { pos: [0, 0.06, 0.205] })));
       const mic = mesh('microfono_palo', GEO.micStick, MAT.mic, { pos: [0, -0.2, 0.06], rot: [1.2, 0, 0] });
       mic.add(mesh('microfono_cabeza', GEO.micHead, MAT.mic, { pos: [0, 0.09, 0] }));
       armR.add(group('traje_locutor_micro', mic));
@@ -1527,11 +1482,17 @@ const PROC_MODELS = (() => {
   };
 })();
 
+// Archivo de cada modelo en el paquete; los muros, por su id en «muros» (muro = el de por defecto, muro_<id> = los demás)
+const MODEL_FILES = { ...Pack.modelos };
+for (const w of Pack.muros || []) if (w.modelo) MODEL_FILES[w.id === Pack.muroPorDefecto ? 'muro' : 'muro_' + w.id] = w.modelo;
 async function loadGameModel(name) {
   let m = null;
-  try { m = (await gltfLoader.loadAsync(`modelos/${name}.glb`)).scene; }
-  catch (e) { console.warn(`No se pudo cargar modelos/${name}.glb; se usa el modelo integrado.`, e.message || e); }
-  m ??= PROC_MODELS[name]();
+  const file = MODEL_FILES[name];
+  if (file) {
+    try { m = (await gltfLoader.loadAsync(file)).scene; }
+    catch (e) { console.warn(`No se pudo cargar ${file}; se usa el modelo integrado.`, e.message || e); }
+  }
+  m ??= (PROC_MODELS[name] || PROC_MODELS.muro)();
   m.traverse(o => { if (o.isMesh) { o.castShadow = name !== 'llama'; o.receiveShadow = /^(muro|bloque|salida)/.test(name); } });
   return m;
 }
@@ -1539,7 +1500,7 @@ const modelsReady = Promise.all(MODEL_NAMES.map(async name => { MODELS[name] = a
 // Muro de un nivel según su textura (skins.blocks.wallStyle). Las que no son la de por defecto se cargan al usarlas
 const wallModels = {};
 function wallModel(style) {
-  const S = WALL_STYLES[style] || WALL_STYLES.basalto;
+  const S = WALL_STYLES[style] || WALL_STYLES[WALL_DEFAULT];
   if (S.file === 'muro') return modelsReady.then(() => MODELS.muro);
   return wallModels[S.file] ??= loadGameModel(S.file);
 }
@@ -1566,9 +1527,8 @@ function instancedModel(template, cells, disposables, orient) {
   return out;
 }
 
-const ENEMY_ACC = { wander: 'opinologo', chaser: 'spoiler', bomber: 'troll', boss: 'jefe' };
 
-/* Bastón con micrófono de podcast del jefe (acc_jefe). Si modelos/personaje.glb no lo trae, se hace aquí.
+/* Bastón con micrófono de podcast del jefe (acc_jefe). Si el modelo «personaje» del paquete no lo trae, se hace aquí.
    Origen en el puño: el bastón baja hasta el suelo (grip = altura del puño en reposo, medida a lo largo del bastón)
    y sube por encima del hombro con el micrófono en lo alto */
 const BOSS_GRIP = { arm: -0.25, armZ: 0.42, fore: -0.7, tilt: 0.17, fist: new THREE.Vector3(0, -0.15, 0.06) };
@@ -1618,7 +1578,6 @@ function attachBossStaff(g, parts) {
   parts.staff = staff;
   parts.staffLight = staff.userData.light || findMaterial(staff, 'piloto');
 }
-const COSTUME_PART = { hero: 'heroe', radio: 'locutor' };
 
 function makeCharacterMesh(color, faceTex, kind = 'player', opts = {}) {
   const g = MODELS.personaje.clone(true);
@@ -1627,7 +1586,9 @@ function makeCharacterMesh(color, faceTex, kind = 'player', opts = {}) {
   skin.color.set(color);
   g.traverse(o => { if (o.isMesh && normName(o.material.name) === 'piel') o.material = skin; });
   // Solo el accesorio de este enemigo y el traje elegido (incluidas sus piezas en otros huesos: traje_locutor_micro…)
-  const keep = [ENEMY_ACC[kind] && 'acc_' + ENEMY_ACC[kind], COSTUME_PART[opts.costume] && 'traje_' + COSTUME_PART[opts.costume]].filter(Boolean);
+  // Accesorio del enemigo y pieza del traje: los nombres vienen del paquete (enemigos.*.accesorio, jugador.trajes[].pieza)
+  const acc = ENEMY_TYPES[kind]?.accesorio, piece = COSTUME_PIECE[opts.costume]?.pieza;
+  const keep = [acc && 'acc_' + acc, piece && 'traje_' + piece].filter(Boolean);
   const drop = [];
   g.traverse(o => {
     const n = normName(o.name);
@@ -1652,7 +1613,7 @@ function makeCharacterMesh(color, faceTex, kind = 'player', opts = {}) {
   const cutout = !!opts.cutout;
   card.center.set(0.5, cutout ? 0.5 : 0.04);
   // El jefe está escalado ×2: su cara queda al 150 % de la de un enemigo normal (×0,75 en sus unidades)
-  const boss = kind === 'boss', fs = boss ? 0.75 : 1;
+  const boss = isBoss(kind), fs = boss ? 0.75 : 1;
   const cs = (cutout ? 0.8 : kind === 'player' ? 0.64 : 0.58) * fs;
   card.scale.set(cs, cs, 1);
   card.position.y = cutout ? (boss ? 0.9 : 0.88) : (boss ? 0.74 : 0.79);   // la recortada del jefe, algo más alta
@@ -1660,7 +1621,7 @@ function makeCharacterMesh(color, faceTex, kind = 'player', opts = {}) {
   g.add(card);
 
   g.userData.parts = { body, legL, legR, armL, armR, foreL, foreR, card, cape, overFace };
-  if (kind === 'boss') { g.scale.setScalar(ENEMY_TYPES.boss.size); attachBossStaff(g, g.userData.parts); }
+  if (boss) { g.scale.setScalar(ENEMY_TYPES[kind].size); attachBossStaff(g, g.userData.parts); }
   G.disposables.push(skin, cardMat);
   return g;
 }
@@ -1787,7 +1748,7 @@ function updatePlayer(dt) {
     P.mesh.scale.setScalar(s);
     if (P.deathT > 1.6) {
       if (P.lives > 0) respawnPlayer();
-      else endGame(false, 'Te has quedado sin vidas.');
+      else endGame(false, t('fin.sinVidas'));
     }
     return;
   }
@@ -1828,7 +1789,7 @@ function updatePlayer(dt) {
   // Recoger items
   const ti = idx(Math.round(P.x), Math.round(P.y));
   const it = G.items.get(ti);
-  if (it && it.revealed && !(it.type === 'key' && keyIsLocked())) collectItem(ti, it);
+  if (it && it.revealed && !(it.type === KEY && keyIsLocked())) collectItem(ti, it);
 
   // Daño: llamas, o estar dentro de un bloque que arde (con "atravesar bloques")
   if (P.invuln <= 0 && P.shield <= 0 && (G.flames.has(ti) || G.grid[ti] === BURNING)) killPlayer();
@@ -1836,20 +1797,20 @@ function updatePlayer(dt) {
 
 function collectItem(i, it) {
   const P = G.player, R = G.rules, T = itemType(it.type);
-  switch (it.type) {
-    case 'bomb': P.maxBombs = Math.min(R.maxBombs, P.maxBombs + 1); break;
-    case 'fire': P.range = Math.min(R.maxRange, P.range + 1); break;
-    case 'speed': P.speed = Math.min(R.maxSpeed, P.speed + 0.5); break;
-    case 'kick': P.canKick = true; break;
-    case 'pass': P.wallPass = true; break;
-    case 'shield': P.shield = R.shieldTime; P.mesh.userData.parts.bubble.visible = true; break;
-    case 'life': P.lives++; break;
-    case 'key': G.hasKey = true; break;
-    case 'hourglass': G.time += T.seconds; toast(`${ic('hourglass')} ¡+${T.seconds} segundos!`, true); break;
+  switch (T.efecto) {   // lo que hace lo dice el paquete (objetos.*.efecto), no el id del tipo
+    case 'bomba': P.maxBombs = Math.min(R.maxBombs, P.maxBombs + 1); break;
+    case 'alcance': P.range = Math.min(R.maxRange, P.range + 1); break;
+    case 'velocidad': P.speed = Math.min(R.maxSpeed, P.speed + 0.5); break;
+    case 'patada': P.canKick = true; break;
+    case 'atravesar': P.wallPass = true; break;
+    case 'escudo': P.shield = R.shieldTime; P.mesh.userData.parts.bubble.visible = true; break;
+    case 'vida': P.lives++; break;
+    case 'llave': G.hasKey = true; break;
+    case 'tiempo': G.time += T.seconds; toast(`${ic(T.icon)} ${esc(t('partida.segundosExtra', { segundos: T.seconds }))}`, true); break;
   }
   G.score += T.points;
   removeItem(i);
-  if (it.type === 'coin') { Sfx.coin(); mxBanner(); popup(`${ic(T.icon)} +${T.points}`); }
+  if (T.efecto === 'puntos') { Sfx.coin(); if (T.aviso) mxBanner(T.aviso); popup(`${ic(T.icon)} +${T.points}`); }
   else { Sfx.power(); popup(`${ic(T.icon)} ${esc(T.name)}`); }
   updateHud();
 }
@@ -1872,7 +1833,7 @@ function reveal(i) {
   if (E && !E.revealed && idx(E.x, E.y) === i) {
     E.revealed = true; E.mesh.visible = true;
     Sfx.reveal();
-    toast(E.open ? '¡Salida encontrada y abierta!' : `Has encontrado la salida ${ic('lock')}`, true);
+    toast(E.open ? esc(t('partida.salidaEncontradaAbierta')) : `${esc(t('partida.salidaEncontrada'))} ${ic('lock')}`, true);
   }
 }
 
@@ -1895,12 +1856,12 @@ function updateItems(dt) {
     sp.position.y = sp.userData.baseY + Math.sin(t * 3 + it.x + it.y) * 0.05;
     const s = Math.min(1, it.revealT * 4);
     it.mesh.scale.setScalar(s < 1 ? 1 - Math.pow(1 - s, 3) * Math.cos(s * 6) : 1);
-    if (it.type === 'key') {
+    if (it.type === KEY) {
       updateZpm(it, t);
       const locked = keyLocked;
       if (locked !== it.locked) {
         it.locked = locked; setGhost(it.mesh, locked);
-        if (!locked && it.revealT > 0.1) { toast(`¡Ha aparecido la llave! ${ic('key')}`, true); Sfx.reveal(); }
+        if (!locked && it.revealT > 0.1) { toast(`${esc(t('partida.llaveAparece'))} ${ic(ITEM_TYPES[KEY].icon)}`, true); Sfx.reveal(); }
       }
     }
     // La llama destruye los power-ups al descubierto (con un margen tras destaparlos)
@@ -1923,7 +1884,7 @@ function updateGoal(init = false) {
     if (done !== E.open) {
       E.open = done;
       setExitOpen(E.mesh, done);
-      if (done && !init) { Sfx.reveal(); toast(E.revealed ? `¡La salida está abierta! ${ic('door')}` : '¡La salida se ha abierto! Búscala…', true); }
+      if (done && !init) { Sfx.reveal(); toast(E.revealed ? `${esc(t('partida.salidaAbierta'))} ${ic('door')}` : esc(t('partida.salidaAbiertaSinEncontrar')), true); }
     }
     const P = G.player;
     if (!init && P?.alive && E.open && E.revealed && Math.round(P.x) === E.x && Math.round(P.y) === E.y) win();
@@ -1935,7 +1896,7 @@ function win() {
   G.score += bonus;
   Sfx.win();
   updateHud(true);
-  endGame(true, `Puntuación: ${G.score} (incluye +${bonus} por el tiempo restante)`);
+  endGame(true, t('fin.puntuacion', { puntos: G.score, bonus }));
 }
 
 function killPlayer() {
@@ -1953,7 +1914,7 @@ function respawnPlayer() {
   if (R.loseUpgrades) {
     const had = P.maxBombs > R.startBombs || P.range > R.startRange || P.speed > R.startSpeed || P.canKick || P.wallPass;
     Object.assign(P, { maxBombs: R.startBombs, range: R.startRange, speed: R.startSpeed, canKick: false, wallPass: false });
-    if (had) popup(`${ic('boom')} Has perdido las mejoras`);
+    if (had) popup(`${ic('boom')} ${esc(t('partida.mejorasPerdidas'))}`);
   }
   updateHud();
   P.mesh.userData.parts.bubble.visible = false;
@@ -1966,10 +1927,10 @@ function makeEnemy(e, cfg, face) {
   const mesh = makeCharacterMesh(cfg.color, face.tex, e.type, { cutout: face.cutout });
   const off = ((cfg.size || 1) - 1) / 2;
   mesh.position.set(e.x + off, 0, e.y + off);
-  if (e.type === 'boss') return {
-    type: e.type, cfg, mesh, x: e.x, y: e.y, cx: e.x, cy: e.y, tx: null, ty: null, dir: [0, 0], size: cfg.size, off,
+  if (isBoss(e.type)) return {
+    type: e.type, boss: true, cfg, mesh, x: e.x, y: e.y, cx: e.x, cy: e.y, tx: null, ty: null, dir: [0, 0], size: cfg.size, off,
     startX: e.x, angle: 0, anim: 0, moving: false, idle: 1, speed: cfg.speed, hp: cfg.hp, hitT: 0, alive: true, deathT: 0,
-    passBombs: new Set(), activeBombs: 0, maxBombs: 4, range: 1, knownBombs: new Set(),
+    passBombs: new Set(), activeBombs: 0, maxBombs: BOSS.bombs, range: 1, knownBombs: new Set(),
     waveCd: 3, wave: new Set(), thrown: 0, throwT: 0,
   };
   return {
@@ -2091,19 +2052,19 @@ function tryEnemyBomb(e) {
 }
 
 function chooseNext(e) {
-  const smart = e.type !== 'wander';
+  const B = e.cfg.comportamiento, smart = B !== 'vagabundo';
   let step = null;
   // 1) Huir si está en peligro
   if (smart && G.danger[idx(e.cx, e.cy)] > 0) step = bfsStep(e, (x, y, i) => G.danger[i] === 0, 14, 1);
   // 2) El bombardero ataca y luego huye de su propia bomba
-  if (!step && e.type === 'bomber' && tryEnemyBomb(e)) {
+  if (!step && B === 'bombardero' && tryEnemyBomb(e)) {
     computeDanger(e);
     step = bfsStep(e, (x, y, i) => G.danger[i] === 0, 14, 1);
   }
   // 3) Perseguir al jugador si está cerca
   const P = G.player;
   if (!step && smart && P.alive) {
-    const px = Math.round(P.x), py = Math.round(P.y), reach = e.type === 'chaser' ? 10 : 6;
+    const px = Math.round(P.x), py = Math.round(P.y), reach = B === 'perseguidor' ? 10 : 6;
     if (Math.abs(px - e.cx) + Math.abs(py - e.cy) <= reach)
       step = bfsStep(e, (x, y) => x === px && y === py, reach + 4, 0);
   }
@@ -2160,15 +2121,14 @@ function updateEnemy(e, dt) {
    en vez de explotar, suelta una mejora. Las llamas (también las suyas) le quitan un punto de vida en cualquiera
    de sus casillas; tocarle es morir. */
 const BOSS_TOUCH = 0.8;
-const BOSS_AFTER_WAVE = 2;   // segundos que se queda quieto tras estallar su oleada
 // Distancia de contacto de los enemigos normales (centro a centro): hay que tocarse de verdad para morir
 const ENEMY_TOUCH = 0.45;
-const BOSS_WAVE_WAIT = 10, BOSS_THROW_TIME = 0.9, BOSS_FLIGHT = 0.55, BOSS_REACH = 8, BOSS_DUD_CHANCE = 0.35, BOSS_DUD_DELAY = 0.7;
-const BOSS_DUD_ITEMS = { bomb: 3, fire: 3, speed: 2, shield: 2, kick: 1, life: 1 };
+/* Ajustes del jefe que pone el paquete (enemigos.<jefe>.ajustes): BOSS.waveWait, afterWave (quieto tras estallar su
+   oleada), reach, bombs (por oleada), dudChance y dudItems (fogueo), hourglassTime (reloj de arena) */
+const BOSS_THROW_TIME = 0.9, BOSS_FLIGHT = 0.55, BOSS_DUD_DELAY = 0.7;
 // Con 30 s o menos, en cada oleada una de sus bombas se convierte en un reloj de arena (+60 s). Para que dé tiempo,
 // al bajar de 30 s acorta la espera y lanza aunque el jugador esté lejos
-const BOSS_HOURGLASS_TIME = 30;
-const bossLowTime = () => G.rules.timeLimit > 0 && G.time <= BOSS_HOURGLASS_TIME;
+const bossLowTime = () => !!HOURGLASS && G.rules.timeLimit > 0 && G.time <= BOSS.hourglassTime;
 // Peligro de sus 4 casillas si se pone en (x, y): el mayor; Infinity si no cabe
 function bossDanger(e, x, y, physical = false) {
   let d = 0;
@@ -2244,7 +2204,7 @@ function tryBossWave(e) {
   if (e.waveCd > 0 || e.wave.size || e.thrown || !P.alive || e.tx !== null) return false;
   const px = Math.round(P.x), py = Math.round(P.y);
   const low = bossLowTime();
-  if ((!low && bossDist(e.cx, e.cy, px, py) > BOSS_REACH) || bossDanger(e, e.cx, e.cy) > 0) return false;
+  if ((!low && bossDist(e.cx, e.cy, px, py) > BOSS.reach) || bossDanger(e, e.cx, e.cy) > 0) return false;
   const cand = [];
   for (let y = e.cy - 2; y <= e.cy + 3; y++) for (let x = e.cx - 2; x <= e.cx + 3; x++) {
     if (bossDist(e.cx, e.cy, x, y) !== 2 || tileAt(x, y) !== FLOOR || G.bombAt[idx(x, y)]) continue;
@@ -2253,14 +2213,14 @@ function tryBossWave(e) {
   }
   if (!cand.length) { e.waveCd = 1; return false; }
   cand.sort((a, b) => a.d - b.d);
-  const picks = cand.slice(0, 4);
+  const picks = cand.slice(0, BOSS.bombs);
   // Bomba especial de la oleada: reloj de arena si queda poco tiempo; si no, a veces una de fogueo con una mejora
-  const dud = low || Math.random() < BOSS_DUD_CHANCE ? Math.floor(Math.random() * picks.length) : -1;
+  const dud = low || Math.random() < BOSS.dudChance ? Math.floor(Math.random() * picks.length) : -1;
   e.throwT = BOSS_THROW_TIME; e.idle = BOSS_THROW_TIME + 0.2;
   e.angle = Math.atan2(px - (e.x + e.off), py - (e.y + e.off));   // mira al jugador
   picks.forEach((t, k) => {
     const mesh = makeBombMesh(); mesh.visible = false; G.board.add(mesh);
-    G.thrown.push({ owner: e, x: t.x, y: t.y, dud: k === dud && (low ? 'hourglass' : true), t: -(0.3 + k * 0.1), mesh });
+    G.thrown.push({ owner: e, x: t.x, y: t.y, dud: k === dud && (low ? HOURGLASS : true), t: -(0.3 + k * 0.1), mesh });
     e.thrown++;
   });
   Sfx.kick();
@@ -2287,7 +2247,7 @@ function updateThrown(dt) {
       e.wave.add(b);
       Sfx.place();
     }
-    if (!e.thrown && !e.wave.size) e.waveCd = BOSS_WAVE_WAIT;   // no cayó ninguna
+    if (!e.thrown && !e.wave.size) e.waveCd = BOSS.waveWait;   // no cayó ninguna
   }
 }
 // Bomba de fogueo: se apaga con una nube y deja una mejora
@@ -2295,17 +2255,18 @@ function fizzle(b) {
   removeBomb(b);
   for (let n = 0; n < 5; n++) spawnDebris(b.x, b.y);
   const i = idx(b.x, b.y);
-  if (b.dud === 'hourglass' && G.items.has(i)) removeItem(i);   // el reloj no se pierde por caer sobre otra cosa
+  if (b.dud === HOURGLASS && G.items.has(i)) removeItem(i);   // el reloj no se pierde por caer sobre otra cosa
   if (!G.items.has(i) && G.grid[i] === FLOOR) {
-    const total = Object.values(BOSS_DUD_ITEMS).reduce((a, w) => a + w, 0);
-    let r = Math.random() * total, type = 'bomb';
-    for (const [k, w] of Object.entries(BOSS_DUD_ITEMS)) if ((r -= w) < 0) { type = k; break; }
-    if (b.dud === 'hourglass') type = 'hourglass';
+    const total = Object.values(BOSS.dudItems).reduce((a, w) => a + w, 0);
+    let r = Math.random() * total, type = Object.keys(BOSS.dudItems)[0];
+    for (const [k, w] of Object.entries(BOSS.dudItems)) if ((r -= w) < 0) { type = k; break; }
+    if (b.dud === HOURGLASS) type = HOURGLASS;
     const mesh = makeItemMesh(type);
     mesh.position.set(b.x, 0, b.y); mesh.scale.setScalar(0.01);
     G.board.add(mesh);
     G.items.set(i, { type, x: b.x, y: b.y, mesh, revealed: true, revealT: 0, locked: false });
-    popup(type === 'hourglass' ? `${ic('hourglass')} ¡Reloj de arena!` : `${ic(ITEM_TYPES[type].icon)} ¡Fogueo! ${esc(ITEM_TYPES[type].name)}`);
+    const T = itemType(type);
+    popup(`${ic(T.icon)} ${esc(t(type === HOURGLASS ? 'partida.relojDeArena' : 'partida.fogueo', { objeto: T.name }))}`);
   }
   Sfx.reveal();
 }
@@ -2317,7 +2278,7 @@ function updateBoss(e, dt) {
   if (!bossLowTime()) e.lowTime = false;
   if (e.throwT > 0) e.throwT = Math.max(0, e.throwT - dt);
   // Mientras sus bombas vuelan o esperan a estallar, quieto; y aún 2 s más después de la última
-  if (e.wave.size || e.thrown) e.idle = Math.max(e.idle, BOSS_AFTER_WAVE);
+  if (e.wave.size || e.thrown) e.idle = Math.max(e.idle, BOSS.afterWave);
   let dist = e.speed * dt, moved = 0;
   if (e.idle > 0) { e.idle -= dt; dist = 0; }
   for (let guard = 0; dist > 1e-6 && guard < 4; guard++) {
@@ -2348,21 +2309,21 @@ function updateBoss(e, dt) {
 
 function hitEnemy(e) {
   e.hp--;
-  if (e.hp > 0) { e.hitT = 1.2; Sfx.hit(); if (e.type === 'boss') updateHud(); return; }
+  if (e.hp > 0) { e.hitT = 1.2; Sfx.hit(); if (e.boss) updateHud(); return; }
   e.alive = false; e.deathT = 0; e.mesh.visible = true;
   G.enemies.splice(G.enemies.indexOf(e), 1);
   G.dying.push(e);
   G.score += e.cfg.points;
   for (const [x, y] of enemyCells(e)) for (let n = 0; n < 6; n++) spawnDebris(x, y);
-  if (e.type === 'boss') { G.shake = Math.min(0.4, G.shake + 0.3); toast(`¡Has derrotado a ${esc(e.cfg.name)}!`); }
-  popup(`${ic('boom')} ${esc(e.cfg.name)} +${e.cfg.points}`);
+  if (e.boss) { G.shake = Math.min(0.4, G.shake + 0.3); toast(esc(t('partida.jefeDerrotado', { enemigo: e.cfg.name }))); }
+  popup(`${ic('boom')} ${esc(t('partida.enemigoDerrotado', { enemigo: e.cfg.name, puntos: e.cfg.points }))}`);
   Sfx.enemyDie();
   updateHud();
 }
 
 function updateEnemies(dt) {
   for (const e of [...G.enemies]) {
-    if (e.type === 'boss') { updateBoss(e, dt); continue; }
+    if (e.boss) { updateBoss(e, dt); continue; }
     updateEnemySight(e); computeDanger(e); updateEnemy(e, dt);
   }
   updateThrown(dt);
@@ -2423,7 +2384,7 @@ function placeBombAt(owner, x, y) {
 
 function removeBomb(b) {
   // Oleada del jefe: cuando no queda ninguna de sus bombas, espera 10 s para la siguiente
-  if (b.owner.wave?.delete(b) && !b.owner.wave.size && !b.owner.thrown) b.owner.waveCd = BOSS_WAVE_WAIT;
+  if (b.owner.wave?.delete(b) && !b.owner.wave.size && !b.owner.thrown) b.owner.waveCd = BOSS.waveWait;
   G.bombs.splice(G.bombs.indexOf(b), 1);
   G.bombAt[idx(b.x, b.y)] = null;
   G.board.remove(b.mesh);
@@ -2484,7 +2445,7 @@ function explode(b) {
 }
 
 /* ---------- Llamas: lenguas de fuego con expansión ----------
-   Cada casilla en llamas lleva varias lenguas (modelos/llama.glb), 7 en el centro y 5 en los brazos, repartidas a lo
+   Cada casilla en llamas lleva varias lenguas (el modelo «llama» del paquete), 7 en el centro y 5 en los brazos, repartidas a lo
    largo del brazo y cada una con su altura y su baile. Expansión: la llama llega a cada casilla FLAME_EXP_STEP s
    después que a la anterior y sale estirándose desde el borde de dentro, con un pequeño rebote. Es solo el dibujo:
    la llama quema desde el primer momento en todo su alcance. */
@@ -2618,7 +2579,7 @@ function updateWorld(dt) {
 
 function update(dt) {
   G.time -= dt;
-  if (G.time <= 0) { G.time = 0; endGame(false, '¡Se acabó el tiempo!'); return; }
+  if (G.time <= 0) { G.time = 0; endGame(false, t('fin.sinTiempo')); return; }
   updatePlayer(dt);
   if (G.state !== 'playing') return;
   updateEnemies(dt);
@@ -2632,7 +2593,7 @@ function update(dt) {
 function updateIntro(dt) {
   const before = G.introT;
   G.introT -= dt;
-  if (before > 0.7 && G.introT <= 0.7) { $('#introGo').textContent = '¡Ya!'; Sfx.seq([784, 1175], 0.08, 'square', 0.04); }
+  if (before > 0.7 && G.introT <= 0.7) { $('#introGo').textContent = t('partida.ya'); Sfx.go(); }
   if (G.introT <= 0) { G.state = 'playing'; $('#intro').classList.add('hidden'); }
 }
 const hideIntro = () => $('#intro').classList.add('hidden');
@@ -2649,7 +2610,7 @@ function endGame(won, text) {
   if (G.state === 'over') return;
   G.state = 'over';
   hideIntro();
-  $('#overTitle').innerHTML = won ? `${ic('trophy')} ¡Victoria!` : `${ic('boom')} Game Over`;
+  $('#overTitle').innerHTML = won ? `${ic('trophy')} ${esc(t('fin.victoria'))}` : `${ic('boom')} ${esc(t('fin.derrota'))}`;
   $('#overText').textContent = text;
   const total = G.L.enemies.length, killed = total - G.enemies.length;
   const used = Math.round(G.rules.timeLimit - G.time);
@@ -2663,9 +2624,9 @@ function endGame(won, text) {
   $('#btnRetry').classList.toggle('sec', next >= 0);
   if (won) saveRecord(L.id, score).then(prev => {
     if (G?.L !== L) return;
-    rec.innerHTML = prev === null ? `${ic('trophy')} ¡Primer récord en este nivel!` : score > prev ? `${ic('trophy')} ¡Nuevo récord! (antes ${prev})` : `Récord: ${prev}`;
+    rec.innerHTML = prev === null ? `${ic('trophy')} ${esc(t('fin.primerRecord'))}` : score > prev ? `${ic('trophy')} ${esc(t('fin.nuevoRecord', { anterior: prev }))}` : esc(t('fin.record', { record: prev }));
   });
-  else Store.getMeta('records').then(r => { if (G?.L === L && r?.[L.id]) rec.textContent = `Récord: ${r[L.id].score}`; }).catch(() => {});
+  else Store.getMeta('records').then(r => { if (G?.L === L && r?.[L.id]) rec.textContent = t('fin.record', { record: r[L.id].score }); }).catch(() => {});
   setScreen('over');
 }
 
@@ -2862,7 +2823,27 @@ const Sfx = {
   hit() { this.tone(300, 150, 0.15, 'square', 0.06); },
   enemyDie() { this.tone(880, 110, 0.4, 'square', 0.05); this.noise(0.25, 0.15, 3000, 300); },
   win() { this.seq([523, 659, 784, 1047, 784, 1047, 1319], 0.11, 'square', 0.05); },
+  go() { this.seq([784, 1175], 0.08, 'square', 0.04); },
 };
+/* Sonidos del paquete («sonidos»: un archivo por evento) en lugar de los sintetizados. Se descargan al arrancar y se
+   decodifican la primera vez que suenan; si un archivo falla, vuelve el sintetizado */
+const SFX_EVENTS = { place: 'bomba', boom: 'explosion', die: 'muerte', coin: 'moneda', power: 'mejora', reveal: 'aparece',
+  kick: 'patada', hit: 'golpe', enemyDie: 'enemigoMuere', win: 'victoria', go: 'cuentaAtras' };
+for (const [m, ev] of Object.entries(SFX_EVENTS)) {
+  const url = Pack.sonidos?.[ev];
+  if (!url) continue;
+  const synth = Sfx[m].bind(Sfx);
+  let data = null, buf = null;
+  fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(a => { data = a; }).catch(() => {});
+  Sfx[m] = function () {
+    const c = this.ctx;
+    if (!c || this.muted) return;
+    if (buf) { const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(); return; }
+    if (!data) return synth();
+    const d = data; data = null;
+    c.decodeAudioData(d).then(b => { buf = b; this[m](); }).catch(() => synth());
+  };
+}
 
 /* =====================================================================
    6. HUD, MENÚS Y PANTALLAS
@@ -2879,7 +2860,7 @@ function updateHud(force) {
   set('hScore', String(G.score));
   set('hEnemies', String(G.enemies.length));
   $('#cEnemies').classList.toggle('hide', !G.L.enemies.length);
-  const boss = G.enemies.find(e => e.type === 'boss');
+  const boss = G.enemies.find(e => e.boss);
   set('hBoss', boss ? `${boss.hp}/${boss.cfg.hp}` : '');
   $('#cBoss').classList.toggle('hide', !boss);
   const powers = (P.canKick ? ic('boot') : '') + (P.wallPass ? ic('ghost') : '') + (P.shield > 0 ? `${ic('shield')}${Math.ceil(P.shield)}` : '');
@@ -2889,9 +2870,10 @@ function updateHud(force) {
   $('#cTime').classList.toggle('warn', s <= 20);
 }
 
-// Aviso fugaz «MX Dollars» en el centro (se reinicia si se cogen varios seguidos)
-function mxBanner() {
+// Aviso fugaz de la moneda («aviso» del objeto en el paquete) en el centro (se reinicia si se cogen varios seguidos)
+function mxBanner(text) {
   const b = $('#mxBanner');
+  b.textContent = text;
   b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
 }
 document.fonts?.load('1em "Lilita One"').catch(() => {}); // que la fuente esté lista antes del primer aviso
@@ -2977,7 +2959,7 @@ function togglePause() {
   if (!G) return;
   if (G.state === 'playing' || G.state === 'intro') {
     G.pausedFrom = G.state; G.state = 'paused';
-    $('#pauseGoal').innerHTML = `${ic('target')} ${GOAL_TEXT[G.rules.victory]}` + (G.randomized ? ' · mejoras aleatorias' : '');
+    $('#pauseGoal').innerHTML = `${ic('target')} ${esc(GOAL_TEXT[G.rules.victory])}` + (G.randomized ? ' · ' + esc(t('pausa.mejorasAleatorias')) : '');
     setScreen('pause');
   } else if (G.state === 'paused') { G.state = G.pausedFrom || 'playing'; setScreen(null); }
 }
@@ -3003,7 +2985,7 @@ $('#btnPack').onclick = async () => {
   P.active = P.packs[(i + 1) % P.packs.length].id;
   await savePacks(P);
   await refreshPackButton();
-  toast(`${ic('smile')} Personajes de «${esc(activePack(P).name)}»`, true);
+  toast(`${ic('smile')} ${esc(t('partida.personajesDe', { paquete: activePack(P).name }))}`, true);
 };
 
 /* ---------- Carrusel de niveles del menú: vista previa y nombre ----------
@@ -3048,7 +3030,7 @@ function drawLevelPreview(cv, L) {
   for (const it of L.items || []) if (open(it)) dot(it, ITEM_TYPES[it.type]?.color || '#fff', 0.18);
   for (const e of L.enemies || []) {
     const col = L.skins?.enemies?.[e.type]?.color || ENEMY_TYPES[e.type]?.color || '#e76f51';
-    if (e.type === 'boss') dot({ x: e.x + 0.5, y: e.y + 0.5 }, col, 0.8); else dot(e, col, 0.34);
+    if (isBoss(e.type)) dot({ x: e.x + 0.5, y: e.y + 0.5 }, col, 0.8); else dot(e, col, 0.34);
   }
   dot(L.player, L.skins?.player?.color || PLAYER_COLOR, 0.38);
 }
@@ -3131,12 +3113,14 @@ addEventListener('keydown', e => {
 
 /* ---------- Fondo de pantalla ----------
    meta 'background' = { sel, color, images: [{ id, name, blob }] }
-     sel     'default' (degradado radial teñido con color), 'comic' (incluido, fondos/comic.webp) o id de una imagen subida
+     sel     'default' (degradado radial teñido con color), el id de un fondo del paquete (fondos) o el de una imagen subida
+             (sin elegir: tema.fondo.inicial del paquete, o el degradado)
      color   color del centro del degradado; el medio y el borde salen oscureciéndolo
    Las imágenes subidas se reducen a 1920 px por el lado mayor (WebP, o JPEG si el navegador no sabe hacer WebP).
    sel y color se copian en localStorage para pintar el fondo al momento, sin esperar a IndexedDB. */
-const BG_DEFAULT_COLOR = '#3a4a8c';
-const BG_BUILTIN = { comic: { name: 'Cómic', url: 'fondos/comic.webp' } };
+const BG_DEFAULT_COLOR = Pack.tema?.fondo?.colorDegradado || '#3a4a8c';
+const BG_BUILTIN = Object.fromEntries((Pack.fondos || []).map(f => [f.id, { name: f.nombre || f.id, url: f.imagen }]));
+const BG_DEFAULT_SEL = BG_BUILTIN[Pack.tema?.fondo?.inicial] ? Pack.tema.fondo.inicial : 'default';
 const Background = {
   url: null,   // URL del blob de la imagen subida en uso
   shade(hex, f) {
@@ -3152,7 +3136,7 @@ const Background = {
   },
   async load() {
     const v = await Store.getMeta('background').catch(() => null);
-    return { sel: 'default', color: BG_DEFAULT_COLOR, images: [], ...(v || {}) };
+    return { sel: BG_DEFAULT_SEL, color: BG_DEFAULT_COLOR, images: [], ...(v || {}) };
   },
   async save(B) {
     localStorage.setItem('fbBgSel', B.sel); localStorage.setItem('fbBgColor', B.color);
@@ -3173,7 +3157,7 @@ const Background = {
 };
 // Lo que se sabe sin abrir la base de datos, ya mismo (evita un parpadeo del azul de siempre)
 Background.setColor(localStorage.getItem('fbBgColor') || BG_DEFAULT_COLOR);
-Background.setImage(BG_BUILTIN[localStorage.getItem('fbBgSel')]?.url);
+Background.setImage(BG_BUILTIN[localStorage.getItem('fbBgSel') ?? BG_DEFAULT_SEL]?.url);
 
 // Reduce una imagen a 1920 px por el lado mayor y la recomprime
 async function shrinkBackground(file) {
@@ -3223,7 +3207,7 @@ async function refreshBackgroundConfig() {
   }
   const add = document.createElement('div');
   add.className = 'bgTile add'; add.tabIndex = 0; add.setAttribute('role', 'button');
-  add.innerHTML = `${ic('upload')}<span>Subir imagen</span>`;
+  add.innerHTML = `${ic('upload')}<span>${esc(t('configuracion.subirImagen'))}</span>`;
   add.onclick = () => $('#bgFile').click();
   add.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#bgFile').click(); } };
   grid.appendChild(add);
@@ -3257,8 +3241,69 @@ $('#bgFile').onchange = async e => {
 /* ---------- Configuración: niveles (exportar, editar, borrar) y grupos ---------- */
 let openGroup = null;   // grupo con la lista de niveles desplegada
 async function refreshConfig() {
-  await Promise.all([refreshLevelList(), refreshGroupList(), refreshPackButton(), refreshBackgroundConfig()]);
+  await Promise.all([refreshGamePacks(), refreshLevelList(), refreshGroupList(), refreshPackButton(), refreshBackgroundConfig()]);
 }
+
+/* ---------- Configuración: paquete de personalización ----------
+   Los incluidos (paquetes/index.json) y los importados (.paquete.zip, en IndexedDB). Elegir uno lo guarda en
+   localStorage (fbPaquete) y recarga la página: el paquete se carga al arrancar, antes que nada. */
+function usePack(id) {
+  if (id === POR_DEFECTO) localStorage.removeItem('fbPaquete'); else localStorage.setItem('fbPaquete', id);
+  const u = new URL(location.href);
+  u.searchParams.delete('paquete');
+  location.replace(u.href);
+}
+async function refreshGamePacks() {
+  const list = $('#gamePackList');
+  const imported = await Store.listPacks().catch(() => []);
+  const all = [...SERVIDOS.map(s => ({ id: s.id, imported: false })), ...imported.filter(p => !SERVIDOS.some(s => s.id === p.id)).map(p => ({ id: p.id, imported: true, rec: p }))];
+  list.innerHTML = '';
+  for (const p of all) {
+    const datos = p.rec?.datos || await fetch(`${SERVIDOS.find(s => s.id === p.id).ruta}/paquete.json`).then(r => r.json()).catch(() => null);
+    const row = document.createElement('div');
+    row.className = 'row'; row.dataset.pack = p.id;
+    const name = document.createElement('span');
+    name.textContent = datos?.nombre || p.id;
+    const sub = document.createElement('small');
+    sub.textContent = [p.id, t(p.imported ? 'configuracion.paqueteImportado' : 'configuracion.paqueteIncluido'), p.id === Pack.id ? t('configuracion.paqueteEnUso') : ''].filter(Boolean).join(' · ');
+    name.appendChild(sub);
+    row.appendChild(name);
+    if (p.id !== Pack.id) rowButton(row, 'check', t('configuracion.usarPaquete'), () => usePack(p.id), 'play');
+    rowButton(row, 'download', t('configuracion.exportarPaquete'), async () => {
+      try { const { blob, name } = await exportGamePack(p); downloadBlob(blob, name); }
+      catch (e) { toast('Error al exportar: ' + e.message); }
+    });
+    if (p.imported) rowButton(row, 'trash', t('configuracion.borrarPaquete'), async () => {
+      if (!confirm(t('configuracion.confirmarBorrarPaquete', { paquete: p.rec.datos.nombre || p.id }))) return;
+      await Store.deletePack(p.id);
+      if (p.id === Pack.id || localStorage.getItem('fbPaquete') === p.id) usePack(POR_DEFECTO); else refreshGamePacks();
+    });
+    list.appendChild(row);
+  }
+}
+// Solo esa capa (no lo que hereda): la de un incluido se descarga de su carpeta; la de un importado, de IndexedDB
+async function exportGamePack(p) {
+  if (p.imported) return paqueteZip(p.rec.datos, async r => p.rec.archivos[r] || null);
+  const ruta = SERVIDOS.find(s => s.id === p.id).ruta;
+  const datos = await (await fetch(`${ruta}/paquete.json`)).json();
+  return paqueteZip(datos, async r => { const res = await fetch(`${ruta}/${r}`).catch(() => null); return res?.ok ? res.blob() : null; });
+}
+$('#btnGamePackImport').onclick = () => $('#gamePackIn').click();
+$('#gamePackIn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const nuevo = await leerPaqueteZip(f);
+    if (SERVIDOS.some(s => s.id === nuevo.id)) throw new Error(t('configuracion.paqueteYaIncluido', { paquete: nuevo.id }));
+    await probarPaquete(nuevo.id, nuevo);   // que se pueda cargar de verdad (herencia, textos, niveles…) antes de guardarlo
+    await Store.putPack({ id: nuevo.id, datos: nuevo.datos, archivos: nuevo.archivos });
+    toast(t('configuracion.paqueteImportadoAviso', { paquete: nuevo.datos.nombre || nuevo.id }));
+    refreshGamePacks();
+  } catch (err) {
+    console.warn(err);
+    toast(t('configuracion.paqueteNoValido', { error: err.errores?.length ? `${err.message.split(':')[0]}: ${err.errores.slice(0, 3).join(' · ')}` : err.message }));
+  }
+};
 $('#btnConfig').onclick = () => { setScreen('config'); refreshConfig(); };
 $('#btnConfigBack').onclick = () => showMenu();
 const rowButton = (row, icon, title, fn, cls = '') => {
@@ -3294,7 +3339,7 @@ async function refreshLevelList() {
     });
     list.appendChild(row);
   }
-  if (!rows.length) list.innerHTML = `<p class="hint">Aún no tienes niveles propios: impórtalos (.zip, .json o .niveles.zip).</p>`;
+  if (!rows.length) list.innerHTML = `<p class="hint">${esc(t('configuracion.sinNiveles'))}</p>`;
 }
 async function refreshGroupList() {
   const list = $('#groupList');
@@ -3360,7 +3405,7 @@ async function refreshGroupList() {
     if (openGroup !== g.id) continue;
     const box = document.createElement('div');
     box.className = 'groupLevels';
-    if (!levels.length) box.innerHTML = `<p class="hint">Aún no tienes niveles propios: impórtalos (.zip, .json o .niveles.zip).</p>`;
+    if (!levels.length) box.innerHTML = `<p class="hint">${esc(t('configuracion.sinNiveles'))}</p>`;
     for (const L of [...levels].sort((a, b) => a.name.localeCompare(b.name))) {
       const lab = document.createElement('label');
       const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = g.levels.includes(L.id);
@@ -3411,10 +3456,10 @@ $('#btnRestart').onclick = () => currentLevel && startLevel(currentLevel);
 $('#btnRetry').onclick = () => currentLevel && startLevel(currentLevel);
 $('#btnMenu').onclick = showMenu;
 function syncSoundButtons() {
-  for (const b of ['#btnSound']) $(b).innerHTML = Sfx.muted ? `${ic('mute')} Sonido: no` : `${ic('sound')} Sonido: sí`;
-  for (const b of ['#btnRandom']) $(b).innerHTML = `${ic('dice')} Mejoras: ${randomUpgrades() ? 'aleatorias en cada partida' : 'las del nivel'}`;
+  for (const b of ['#btnSound']) $(b).innerHTML = `${ic(Sfx.muted ? 'mute' : 'sound')} ${esc(t('configuracion.sonido', { valor: t(Sfx.muted ? 'configuracion.no' : 'configuracion.si') }))}`;
+  for (const b of ['#btnRandom']) $(b).innerHTML = `${ic('dice')} ${esc(t('configuracion.mejorasAleatorias', { valor: t(randomUpgrades() ? 'configuracion.mejorasAleatoriasSi' : 'configuracion.mejorasAleatoriasNo') }))}`;
   for (const b of ['#btnFull', '#btnFull2']) {
-    $(b).innerHTML = `${ic('fullscreen')} Pantalla completa: ${FullScreen.wanted() ? 'sí' : 'no'}`;
+    $(b).innerHTML = `${ic('fullscreen')} ${esc(t('configuracion.pantallaCompleta', { valor: t(FullScreen.wanted() ? 'configuracion.si' : 'configuracion.no') }))}`;
     $(b).classList.toggle('hidden', !FullScreen.can);
   }
 }
@@ -3485,19 +3530,15 @@ syncSoundButtons();
 $('#btnHelp').onclick = () => setScreen('help');
 $('#btnHelpBack').onclick = () => setScreen('menu');
 {
-  const DESC = { coin: 'Puntos', bomb: 'Una bomba más a la vez', fire: 'Explosiones más largas',
-    speed: 'Corres más', kick: 'Empuja las bombas al andar contra ellas', pass: 'Atraviesas los bloques',
-    shield: 'Te protege un rato de llamas y enemigos', life: 'Una vida más', key: 'Abre la salida',
-    hourglass: '60 segundos más. Solo lo suelta Maximus Influencer cuando quedan 30 s o menos' };
-  for (const [k, T] of Object.entries({ ...ITEM_TYPES, ...SPECIAL_ITEMS })) {
-    const d = document.createElement('div'); d.innerHTML = `${ic(T.icon)} <b>${esc(T.name)}</b>: ${DESC[k] || ''}`; $('#helpItems').appendChild(d);
+  for (const T of Object.values({ ...ITEM_TYPES, ...SPECIAL_ITEMS })) {
+    const d = document.createElement('div'); d.innerHTML = `${ic(T.icon)} <b>${esc(T.name)}</b>: ${esc(T.desc)}`; $('#helpItems').appendChild(d);
   }
   for (const [k, T] of Object.entries(ENEMY_TYPES)) {
     const d = document.createElement('div'); d.innerHTML = `${ic(T.icon)} <b>${esc(T.name)}</b>: ${esc(T.desc)}`; $('#helpEnemies').appendChild(d);
   }
 }
 $('#btnMenu2').onclick = showMenu;
-$('#btnCam').onclick = () => { camMode = camMode === 'follow' ? 'overview' : 'follow'; toast(camMode === 'follow' ? 'Cámara: seguir' : 'Cámara: tablero completo'); };
+$('#btnCam').onclick = () => { camMode = camMode === 'follow' ? 'overview' : 'follow'; toast(t(camMode === 'follow' ? 'partida.camaraSeguir' : 'partida.camaraTablero')); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && G?.state === 'playing') togglePause(); });
 
 /* =====================================================================
@@ -3569,7 +3610,7 @@ xrSupported().then(ok => {
 });
 
 async function startXR() {
-  if (!(await xrSupported())) { toast('Este dispositivo no admite la realidad aumentada.'); return; }
+  if (!(await xrSupported())) { toast(t('realidadAumentada.noDisponible')); return; }
   let session;
   try {
     session = await navigator.xr.requestSession('immersive-ar', {
@@ -3584,7 +3625,7 @@ async function startXR() {
   AR.hitSource = await session.requestHitTestSource({ space: viewer });
   session.addEventListener('select', () => { if (AR.placing && reticle.visible) placeXR(); });
   session.addEventListener('end', exitAR);
-  if (!session.domOverlayState) toast('Tu navegador no muestra los controles en AR: toca la pantalla para poner bombas.');
+  if (!session.domOverlayState) toast(t('realidadAumentada.sinControles'));
   startPlacingXR();
 }
 function startPlacingXR() {
@@ -3722,7 +3763,7 @@ function startPreview() {
 }
 
 // Para depurar desde la consola
-window.FB = { get G() { return G; }, Store, normalizeLevel, startLevel, levelDifficulty, estimateLevelTime, BUILTIN_PACK, exportLevelZip, importLevelFile, ITEM_TYPES, ENEMY_TYPES, VICTORY_MODES,
+window.FB = { get G() { return G; }, Pack, Store, normalizeLevel, startLevel, levelDifficulty, estimateLevelTime, BUILTIN_PACK, exportLevelZip, importLevelFile, ITEM_TYPES, ENEMY_TYPES, VICTORY_MODES,
   AR, startXR, exitAR, enemySeesBomb, placeBombAt, camera, renderer, ic, ICONS, MODELS, PROC_MODELS, modelsReady, makeCharacterMesh, THREE,
   wallOrientations, WALL_FACE_AT, WALL_ROTS, wallModel, endGame,
   get lastLoopError() { return lastLoopError; },

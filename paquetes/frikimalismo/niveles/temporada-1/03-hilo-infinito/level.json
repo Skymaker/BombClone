@@ -1,0 +1,129 @@
+{
+  "id": "builtin-fb03",
+  "name": "Hilo infinito",
+  "rules": {
+    "timeLimit": 280,
+    "lives": 4
+  },
+  "skins": {},
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 13,
+    "y": 6
+  },
+  "tiles": [
+    "###############",
+    "#..B.B.B.B.B..#",
+    "#.#B#B#.#B#B#B#",
+    "#B.BB.B.B.BB.B#",
+    "#.###B###B###.#",
+    "#B.B.BB.BB.B.B#",
+    "#B#B#B#.#B#B#B#",
+    "#....BBBBB....#",
+    "#.###.###.###.#",
+    "#BBB..B.B..B..#",
+    "###############"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "type": "wander",
+      "x": 9,
+      "y": 9
+    },
+    {
+      "type": "chaser",
+      "x": 13,
+      "y": 9
+    }
+  ],
+  "items": [
+    {
+      "type": "key",
+      "x": 6,
+      "y": 5
+    },
+    {
+      "type": "bomb",
+      "x": 9,
+      "y": 5
+    },
+    {
+      "type": "bomb",
+      "x": 5,
+      "y": 6
+    },
+    {
+      "type": "bomb",
+      "x": 3,
+      "y": 5
+    },
+    {
+      "type": "fire",
+      "x": 8,
+      "y": 5
+    },
+    {
+      "type": "fire",
+      "x": 1,
+      "y": 9
+    },
+    {
+      "type": "fire",
+      "x": 9,
+      "y": 4
+    },
+    {
+      "type": "speed",
+      "x": 2,
+      "y": 9
+    },
+    {
+      "type": "kick",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "coin",
+      "x": 13,
+      "y": 5
+    },
+    {
+      "type": "coin",
+      "x": 8,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 4
+    },
+    {
+      "type": "coin",
+      "x": 13,
+      "y": 2
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 7
+    },
+    {
+      "type": "shield",
+      "x": 3,
+      "y": 3
+    }
+  ]
+}

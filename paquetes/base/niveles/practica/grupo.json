@@ -1,0 +1,12 @@
+{
+  "tipo": "paquete-niveles",
+  "version": 1,
+  "id": "base-practica",
+  "nombre": "Práctica",
+  "niveles": [
+    {
+      "carpeta": "01-practica/",
+      "nombre": "Práctica"
+    }
+  ]
+}

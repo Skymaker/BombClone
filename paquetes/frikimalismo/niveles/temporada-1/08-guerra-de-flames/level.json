@@ -1,0 +1,157 @@
+{
+  "id": "builtin-fb08",
+  "name": "Guerra de flames",
+  "rules": {
+    "timeLimit": 330,
+    "lives": 3
+  },
+  "skins": {
+    "enemies": {
+      "chaser": {
+        "speed": 2.5
+      }
+    }
+  },
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 17,
+    "y": 5
+  },
+  "tiles": [
+    "###################",
+    "#..BBBBBBBBBBBB...#",
+    "#.#B#.#.#B#.#.#B#.#",
+    "#BB..BBB.B.BBB..B.#",
+    "#.#.#.#B#B#B#.#.#.#",
+    "#BBBB.B.......BBBB#",
+    "#.#B#B#.#B#B#B#B#.#",
+    "#.BBB...B.B...BBB.#",
+    "#B#.#B#B#.#B#.#.#B#",
+    "#BB....BBBBBB.B.BB#",
+    "#.#.#.#.#B#.#.#.#.#",
+    "#.BB..BB...BB..BB.#",
+    "###################"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 17,
+      "y": 1
+    },
+    {
+      "type": "chaser",
+      "x": 7,
+      "y": 5
+    },
+    {
+      "type": "chaser",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "type": "chaser",
+      "x": 9,
+      "y": 11
+    },
+    {
+      "type": "bomber",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "type": "bomber",
+      "x": 13,
+      "y": 9
+    }
+  ],
+  "items": [
+    {
+      "type": "key",
+      "x": 9,
+      "y": 10
+    },
+    {
+      "type": "bomb",
+      "x": 7,
+      "y": 4
+    },
+    {
+      "type": "bomb",
+      "x": 14,
+      "y": 1
+    },
+    {
+      "type": "bomb",
+      "x": 4,
+      "y": 5
+    },
+    {
+      "type": "fire",
+      "x": 10,
+      "y": 7
+    },
+    {
+      "type": "fire",
+      "x": 15,
+      "y": 2
+    },
+    {
+      "type": "speed",
+      "x": 11,
+      "y": 6
+    },
+    {
+      "type": "shield",
+      "x": 9,
+      "y": 2
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 16,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 4
+    },
+    {
+      "type": "coin",
+      "x": 16,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 1,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 9,
+      "y": 9
+    },
+    {
+      "type": "kick",
+      "x": 6,
+      "y": 3
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "formato": "paquete-juego",
+  "version": 1,
+  "id": "base",
+  "nombre": "Base",
+  "autor": "BombClone",
+  "descripcion": "Paquete neutro del motor: sin marca, con modelos hechos por código. Los demás paquetes heredan de él.",
+  "motorMinimo": "1.0",
+  "identidad": {
+    "nombreJuego": "Bombas 3D",
+    "nombreCorto": "Bombas 3D",
+    "titulo": "BOMBAS 3D",
+    "lema": "Rompe bloques, esquiva las llamas",
+    "idioma": "es"
+  },
+  "tema": {
+    "css": "tema.css",
+    "fuentes": []
+  },
+  "textos": {
+    "es": "textos/es.json"
+  },
+  "reglas": {
+    "timeLimit": 180,
+    "lives": 3,
+    "bombTimer": 2.5,
+    "flameTime": 0.6,
+    "startBombs": 1,
+    "startRange": 2,
+    "startSpeed": 3.4,
+    "victory": "enemies-key-exit",
+    "maxBombs": 8,
+    "maxRange": 10,
+    "maxSpeed": 6.5,
+    "shieldTime": 10,
+    "itemsBurn": true,
+    "loseUpgrades": true
+  },
+  "mejorasAleatorias": {
+    "bomb": 5,
+    "fire": 5,
+    "speed": 3,
+    "kick": 1.5,
+    "shield": 1.5,
+    "pass": 1,
+    "life": 1
+  },
+  "jugador": {
+    "color": "#ffb703",
+    "estiloCara": "card",
+    "traje": "basic",
+    "trajes": [
+      {
+        "id": "basic",
+        "nombre": "Básico",
+        "icono": "person",
+        "pieza": ""
+      },
+      {
+        "id": "hero",
+        "nombre": "Superhéroe",
+        "icono": "hero",
+        "pieza": "heroe",
+        "emblema": "★"
+      },
+      {
+        "id": "radio",
+        "nombre": "Locutor",
+        "icono": "mic",
+        "pieza": "locutor",
+        "emblema": "FM"
+      }
+    ]
+  },
+  "enemigos": {
+    "wander": {
+      "comportamiento": "vagabundo",
+      "nombre": "Vagabundo",
+      "desc": "Deambula sin rumbo",
+      "icono": "monster",
+      "color": "#e76f51",
+      "estiloCara": "card",
+      "accesorio": "opinologo",
+      "velocidad": 1.9,
+      "vida": 1,
+      "puntos": 100
+    },
+    "chaser": {
+      "comportamiento": "perseguidor",
+      "nombre": "Perseguidor",
+      "desc": "Te persigue (y esquiva las bombas)",
+      "icono": "target",
+      "color": "#d61f8c",
+      "estiloCara": "card",
+      "accesorio": "spoiler",
+      "velocidad": 2.3,
+      "vida": 1,
+      "puntos": 200
+    },
+    "bomber": {
+      "comportamiento": "bombardero",
+      "nombre": "Bombardero",
+      "desc": "Suelta bombas cuando te tiene a tiro",
+      "icono": "boom",
+      "color": "#2a9d8f",
+      "estiloCara": "card",
+      "accesorio": "troll",
+      "velocidad": 2.1,
+      "vida": 2,
+      "puntos": 300
+    },
+    "boss": {
+      "comportamiento": "jefe",
+      "nombre": "Jefe",
+      "desc": "Jefe final: ocupa 2×2, aguanta 20 bombazos y lanza oleadas de 4 bombas",
+      "icono": "warn",
+      "color": "#7b2cbf",
+      "estiloCara": "card",
+      "accesorio": "jefe",
+      "velocidad": 1.7,
+      "vida": 20,
+      "puntos": 2000,
+      "ajustes": {
+        "esperaEntreOleadas": 10,
+        "quietoTrasOleada": 2,
+        "alcance": 8,
+        "bombasPorOleada": 4,
+        "probabilidadFogueo": 0.35,
+        "mejorasDeFogueo": {
+          "bomb": 3,
+          "fire": 3,
+          "speed": 2,
+          "shield": 2,
+          "kick": 1,
+          "life": 1
+        },
+        "tiempoParaReloj": 30
+      }
+    }
+  },
+  "objetos": {
+    "coin": {
+      "efecto": "puntos",
+      "nombre": "Moneda",
+      "desc": "Puntos",
+      "icono": "cash",
+      "color": "#8ac926",
+      "puntos": 100,
+      "quema": false
+    },
+    "bomb": {
+      "efecto": "bomba",
+      "nombre": "+1 bomba",
+      "desc": "Una bomba más a la vez",
+      "icono": "bomb",
+      "color": "#3a86ff",
+      "puntos": 50,
+      "quema": true
+    },
+    "fire": {
+      "efecto": "alcance",
+      "nombre": "+1 alcance",
+      "desc": "Explosiones más largas",
+      "icono": "fire",
+      "color": "#ff6b35",
+      "puntos": 50,
+      "quema": true
+    },
+    "speed": {
+      "efecto": "velocidad",
+      "nombre": "Velocidad",
+      "desc": "Corres más",
+      "icono": "shoe",
+      "color": "#06d6a0",
+      "puntos": 50,
+      "quema": true
+    },
+    "kick": {
+      "efecto": "patada",
+      "nombre": "Patada",
+      "desc": "Empuja las bombas al andar contra ellas",
+      "icono": "boot",
+      "color": "#9b5de5",
+      "puntos": 50,
+      "quema": true
+    },
+    "pass": {
+      "efecto": "atravesar",
+      "nombre": "Atravesar bloques",
+      "desc": "Atraviesas los bloques",
+      "icono": "ghost",
+      "color": "#8d99ae",
+      "puntos": 50,
+      "quema": true
+    },
+    "shield": {
+      "efecto": "escudo",
+      "nombre": "Escudo",
+      "desc": "Te protege un rato de llamas y enemigos",
+      "icono": "shield",
+      "color": "#00b4d8",
+      "puntos": 50,
+      "quema": true
+    },
+    "life": {
+      "efecto": "vida",
+      "nombre": "Vida extra",
+      "desc": "Una vida más",
+      "icono": "heart",
+      "color": "#ef476f",
+      "puntos": 100,
+      "quema": false
+    },
+    "key": {
+      "efecto": "llave",
+      "nombre": "Llave",
+      "desc": "Abre la salida",
+      "icono": "key",
+      "color": "#ffbe0b",
+      "puntos": 200,
+      "quema": false
+    },
+    "hourglass": {
+      "efecto": "tiempo",
+      "nombre": "Reloj de arena",
+      "desc": "60 segundos más. Solo lo suelta el jefe cuando quedan 30 s o menos",
+      "icono": "hourglass",
+      "color": "#f4a261",
+      "puntos": 100,
+      "quema": false,
+      "segundos": 60,
+      "especial": true
+    }
+  },
+  "modelos": {},
+  "muros": [
+    {
+      "id": "basalto",
+      "nombre": "Basalto"
+    },
+    {
+      "id": "marmol",
+      "nombre": "Mármol"
+    }
+  ],
+  "muroPorDefecto": "basalto",
+  "fondos": [],
+  "iconos": {},
+  "sonidos": {},
+  "niveles": [
+    "niveles/practica"
+  ]
+}

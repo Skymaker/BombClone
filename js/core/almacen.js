@@ -1,9 +1,11 @@
-/* IndexedDB ('frikibomber'): niveles, assets y meta (paquetes de caras, grupos de niveles, récords…).
-   En Node se prueba con fake-indexeddb. */
+/* IndexedDB ('frikibomber'): niveles, assets, meta (paquetes de caras, grupos de niveles, récords…) y paquetes de
+   personalización importados. En Node se prueba con fake-indexeddb.
+   Versiones: 1 = levels, assets, meta · 2 = además packs ({ id, datos: paquete.json, archivos: {ruta: Blob}, importado }).
+   La subida de versión solo crea lo que falta: no toca lo que ya hay. El nombre es una clave técnica del motor. */
 import { uid } from './util.js';
 /* ---------- IndexedDB ---------- */
 export const Store = (() => {
-  const DB_NAME = 'frikibomber', DB_VER = 1;
+  const DB_NAME = 'frikibomber', DB_VER = 2;
   let dbp = null;
   const open = () => dbp ??= new Promise((res, rej) => {
     const r = indexedDB.open(DB_NAME, DB_VER);
@@ -12,6 +14,7 @@ export const Store = (() => {
       if (!d.objectStoreNames.contains('levels')) d.createObjectStore('levels', { keyPath: 'id' });
       if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' }); // {id,name,kind:'image'|'glb',mime,blob,created}
       if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta');
+      if (!d.objectStoreNames.contains('packs')) d.createObjectStore('packs', { keyPath: 'id' });   // versión 2
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
@@ -37,6 +40,11 @@ export const Store = (() => {
     deleteAsset: id => tx('assets', 'readwrite', s => s.delete(id)),
     getMeta: k => tx('meta', 'readonly', s => s.get(k)),
     setMeta: (k, v) => tx('meta', 'readwrite', s => s.put(v, k)),
+    listPacks: () => tx('packs', 'readonly', s => s.getAll()),
+    getPack: id => tx('packs', 'readonly', s => s.get(id)),
+    putPack: p => tx('packs', 'readwrite', s => s.put({ ...p, importado: Date.now() })),
+    deletePack: id => tx('packs', 'readwrite', s => s.delete(id)),
+    version: DB_VER,
   };
 })();
 

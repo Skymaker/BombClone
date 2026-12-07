@@ -1,0 +1,136 @@
+{
+  "id": "builtin-fb04",
+  "name": "Estreno exclusivo",
+  "rules": {
+    "timeLimit": 280,
+    "lives": 4
+  },
+  "skins": {},
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 13,
+    "y": 11
+  },
+  "tiles": [
+    "###############",
+    "#..BBB...BBB..#",
+    "#.#B#B#.#B#B#B#",
+    "#B.BB.....BB.B#",
+    "#.#.#B#B#B#.#.#",
+    "#.BBB..B..BBB.#",
+    "#.#B#B#.#B#B#.#",
+    "#B..B..B..B..B#",
+    "#B#.#.#.#.#.#B#",
+    "#.BB.......BB.#",
+    "#.#B#.#.#.#B#B#",
+    "#..B.......BBB#",
+    "###############"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 13,
+      "y": 1
+    },
+    {
+      "type": "wander",
+      "x": 1,
+      "y": 11
+    },
+    {
+      "type": "chaser",
+      "x": 5,
+      "y": 11
+    },
+    {
+      "type": "chaser",
+      "x": 9,
+      "y": 11
+    }
+  ],
+  "items": [
+    {
+      "type": "key",
+      "x": 10,
+      "y": 5
+    },
+    {
+      "type": "bomb",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "bomb",
+      "x": 3,
+      "y": 6
+    },
+    {
+      "type": "bomb",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "fire",
+      "x": 10,
+      "y": 1
+    },
+    {
+      "type": "fire",
+      "x": 4,
+      "y": 5
+    },
+    {
+      "type": "fire",
+      "x": 13,
+      "y": 3
+    },
+    {
+      "type": "speed",
+      "x": 2,
+      "y": 9
+    },
+    {
+      "type": "shield",
+      "x": 9,
+      "y": 1
+    },
+    {
+      "type": "coin",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "type": "coin",
+      "x": 12,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 6
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 5
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 6
+    },
+    {
+      "type": "coin",
+      "x": 7,
+      "y": 1
+    }
+  ]
+}

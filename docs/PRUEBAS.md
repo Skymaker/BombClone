@@ -27,8 +27,13 @@ trazas está en `test-results/` (y en el CI, en el artefacto `informe-playwright
 ```
 tests/
   unit/          node --test: js/core sin DOM ni Three.js
-    entorno.js   IndexedDB en memoria (fake-indexeddb) y JSZip de npm
+    entorno.js   IndexedDB en memoria (fake-indexeddb), JSZip de npm y el paquete frikimalismo (leído del disco)
+    paquete-disco.js  cargar un paquete de paquetes/ desde el disco
     util, nivel, catalogo, dificultad, almacen, zip
+    paquetes     validador, fusión, herencia, base y frikimalismo completos, «sin marca en el motor»
+    paquetes-zip importar/exportar .paquete.zip, niveles de otro paquete (tipos por comportamiento/efecto)
+    migracion    IndexedDB de la versión 1 a la 2 (almacén packs) sin perder nada
+    paquete-vacio  la plantilla paquetes/vacio cubre todo lo personalizable
   e2e/           Playwright
     ayuda.js     abrirJuego, jugar, estado, avanzar…
     arranque     el juego y caras.html abren sin errores; los modelos .glb cargan
@@ -37,7 +42,9 @@ tests/
     importar     nivel .json/.zip y paquete .niveles.zip (ida y vuelta), archivos rotos
     caras        caras.html: importar y exportar un paquete .caras.zip
     interfaz     menús, pausa, controles por dispositivo y capturas (@captura); en ordenador y en móvil
-  fixtures/      niveles de prueba y la dificultad esperada de «Temporada 1»
+    paquetes     ?paquete=base (juego neutro), importar/usar/exportar/borrar un .paquete.zip, rechazar uno inválido
+    visor        el visor ?preview=1 para el editor de niveles externo
+  fixtures/      niveles de prueba, la dificultad esperada de «Temporada 1» y paquetes válidos e inválidos (paquetes/)
   servidor.mjs   servidor estático
   png.js         PNG mínimos para las pruebas
 ```
