@@ -12,10 +12,11 @@ export function vigilarErrores(page) {
   return errores;
 }
 
-// Abre el juego (con semilla y reloj manual) y espera a que termine de arrancar
+// Abre el juego (con semilla y reloj manual) y espera a que termine de arrancar. Sin paquete= en la consulta, frikimalismo
 export async function abrirJuego(page, consulta = '') {
+  if (!/(^|&)paquete=/.test(consulta)) consulta = ['paquete=frikimalismo', consulta].filter(Boolean).join('&');
   // Sin esperar al evento load (fuentes de Google): basta con que el juego diga que está listo
-  await page.goto(`/juego.html?semilla=1&prueba${consulta ? '&' + consulta : ''}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`/juego.html?semilla=1&prueba&${consulta}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.FB?.listo === true, null, { timeout: 45_000 });
 }
 

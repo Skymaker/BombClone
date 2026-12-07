@@ -106,8 +106,9 @@ fantasma. Mensajes (`postMessage`, objetos planos):
 
 En el visor se gira arrastrando, se acerca con la rueda o pellizcando y doble clic vuelve a la vista por defecto.
 `level` es un nivel en el formato de arriba; las referencias `asset_…` se buscan en la IndexedDB del juego, así que
-solo se ven si el editor y el juego comparten origen. El paquete del visor es el activo del juego, o el que diga
-`?paquete=<id>` en la URL del iframe: el editor lo pone para ver el nivel con el paquete de destino.
+solo se ven si el editor y el juego comparten origen. El paquete del visor es el que diga
+`?paquete=<id>` en la URL del iframe, que es **obligatorio** (sin él el juego no arranca: «Falta Paquete de
+Personalización»): el editor lo pone para ver el nivel con el paquete de destino.
 
 Hoy el juego **solo acepta mensajes de su mismo origen** (`e.origin === location.origin`). Para un editor en otro
 origen hace falta, en el juego (pendiente):

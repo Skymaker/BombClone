@@ -2,7 +2,7 @@
 import { test, expect } from './base.js';
 import { abrirJuego, vigilarErrores, jugar, estado, avanzar } from './ayuda.js';
 
-test('por defecto se usa frikimalismo: su título, logo, reparto y la Temporada 1', async ({ page }) => {
+test('?paquete=frikimalismo: su título, logo, reparto y la Temporada 1', async ({ page }) => {
   const errores = vigilarErrores(page);
   await abrirJuego(page);
   expect(await page.evaluate(() => FB.Pack.capas)).toEqual(['base', 'frikimalismo']);
@@ -41,16 +41,40 @@ test('?paquete=base: juego neutro, sin marca, con modelos hechos por código y s
   expect(errores).toEqual([]);
 });
 
-test('un paquete que no existe: se usa el de por defecto', async ({ page }) => {
-  await abrirJuego(page, 'paquete=no-existe');
-  expect(await page.evaluate(() => FB.Pack.id)).toBe('frikimalismo');
+/* Sin paquete no hay juego: «Falta Paquete de Personalización», con enlaces a los que hay, y la página no arranca */
+for (const [caso, url, motivo] of [
+  ['sin ?paquete', '/juego.html', 'no dice qué paquete'],
+  ['un paquete que no existe', '/juego.html?paquete=no-existe', 'No hay ningún paquete «no-existe»'],
+  ['caras.html sin ?paquete', '/caras.html', 'no dice qué paquete'],
+]) test(`${caso}: «Falta Paquete de Personalización» y no arranca`, async ({ page }) => {
+  const errores = vigilarErrores(page);
+  await page.goto(url);
+  const aviso = page.locator('#faltaPaquete');
+  await expect(aviso.locator('h1')).toHaveText('Falta Paquete de Personalización');
+  await expect(aviso).toContainText(motivo);
+  await expect(page).toHaveTitle('Falta Paquete de Personalización');
+  await expect(page.locator('#menu, #packList')).toHaveCount(0);
+  expect(await page.evaluate(() => window.FB)).toBeUndefined();
+  expect(errores.join('\n')).toContain('Falta Paquete de Personalización');
+  // Los enlaces abren la misma página con cada paquete
+  await expect(aviso.getByRole('link')).toHaveText(['Frikimalismo', 'Base']);
+  await aviso.getByRole('link', { name: 'Base' }).click();
+  await expect(page).toHaveURL(/[?&]paquete=base/);
+  await expect(page.locator('#faltaPaquete')).toHaveCount(0);
 });
 
-test('caras.html adopta el paquete: nombres del reparto y tema', async ({ page }) => {
+test('caras.html adopta el paquete y los enlaces entre páginas lo conservan', async ({ page }) => {
   const errores = vigilarErrores(page);
-  await page.goto('/caras.html?paquete=base');
+  await abrirJuego(page, 'paquete=base');
+  await page.locator('#btnConfig').click();
+  await page.locator('a[href*="caras.html"]').click();
+  await expect(page).toHaveURL(/caras\.html\?paquete=base$/);
   await expect(page.locator('#castNames')).toHaveText('Vagabundo, Perseguidor y Bombardero');
-  await page.goto('/caras.html');
+  await page.locator('a[href*="juego.html"]').click();
+  await expect(page).toHaveURL(/juego\.html\?paquete=base$/);
+  await page.waitForFunction(() => window.FB?.listo === true, null, { timeout: 45_000 });
+  expect(await page.evaluate(() => FB.Pack.id)).toBe('base');
+  await page.goto('/caras.html?paquete=frikimalismo');
   await expect(page.locator('#castNames')).toHaveText('Opinólogo, Spoiler y Troll');
   expect(errores).toEqual([]);
 });
@@ -84,9 +108,9 @@ test('importar un .paquete.zip, usarlo, exportarlo y borrarlo', async ({ page })
   const fila = page.locator('#gamePackList .row[data-pack="prueba-e2e"]');
   await expect(fila).toContainText('importado');
 
-  // Usarlo: se recarga la página con el paquete nuevo
+  // Usarlo: se recarga la página con el paquete nuevo en la URL
   await fila.locator('button.play').click();
-  await page.waitForURL(/juego\.html/);
+  await page.waitForURL(/juego\.html\?.*paquete=prueba-e2e/);
   await page.waitForFunction(() => window.FB?.listo === true && FB.Pack.id === 'prueba-e2e', null, { timeout: 45_000 });
   expect(await page.evaluate(() => FB.Pack.capas)).toEqual(['base', 'prueba-e2e']);
   await expect(page.locator('#logoTitle')).toHaveText('PRUEBA E2E');
@@ -107,10 +131,15 @@ test('importar un .paquete.zip, usarlo, exportarlo y borrarlo', async ({ page })
   const z = await JSZip.loadAsync(await (await import('node:fs/promises')).readFile(await d.path()));
   expect(Object.keys(z.files).filter(n => !z.files[n].dir).sort()).toEqual(['img/fondo.svg', 'logo.svg', 'paquete.json', 'tema.css', 'textos/es.json']);
 
-  // Borrarlo: vuelve el de por defecto
+  // El que está en uso no se puede borrar: se cambia a otro y se borra desde él
+  await expect(page.locator('#gamePackList .row[data-pack="prueba-e2e"] button[title="Borrar el paquete"]')).toHaveCount(0);
+  await page.locator('#gamePackList .row[data-pack="frikimalismo"] button.play').click();
+  await page.waitForFunction(() => window.FB?.listo === true && FB.Pack.id === 'frikimalismo', null, { timeout: 45_000 });
+  await expect(page).toHaveURL(/[?&]paquete=frikimalismo/);
+  await abrirConfig(page, 3);
   page.once('dialog', dlg => dlg.accept());
   await page.locator('#gamePackList .row[data-pack="prueba-e2e"] button[title="Borrar el paquete"]').click();
-  await page.waitForFunction(() => window.FB?.listo === true && FB.Pack.id === 'frikimalismo', null, { timeout: 45_000 });
+  await expect(page.locator('#gamePackList .row')).toHaveCount(2);
   await expect(page.locator('#logoTitle')).toHaveText('FRIKIBOMBER');
   expect(errores).toEqual([]);
 });
@@ -128,13 +157,11 @@ test('un paquete no válido no se importa y se dice por qué', async ({ page }) 
   await expect(page.locator('#gamePackList .row')).toHaveCount(2);
 });
 
-test('el paquete elegido se recuerda; ?paquete= manda sobre él', async ({ page }) => {
+test('elegir otro paquete en Configuración lo pone en la URL', async ({ page }) => {
   await abrirJuego(page);
   await abrirConfig(page);
   await page.locator('#gamePackList .row[data-pack="base"] button.play').click();
   await page.waitForFunction(() => window.FB?.listo === true && FB.Pack.id === 'base', null, { timeout: 45_000 });
-  await abrirJuego(page);
-  expect(await page.evaluate(() => FB.Pack.id)).toBe('base');
-  await abrirJuego(page, 'paquete=frikimalismo');
-  expect(await page.evaluate(() => FB.Pack.id)).toBe('frikimalismo');
+  await expect(page).toHaveURL(/[?&]paquete=base/);
+  expect(new URL(page.url()).searchParams.get('semilla')).toBe('1');   // el resto de la URL se conserva
 });

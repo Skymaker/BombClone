@@ -23,7 +23,7 @@ test('los modelos 3D se cargan del paquete (no los de reserva)', async ({ page }
 
 test('caras.html arranca sin errores', async ({ page }) => {
   const errores = vigilarErrores(page);
-  await page.goto('/caras.html');
+  await page.goto('/caras.html?paquete=frikimalismo');
   await expect(page.locator('body')).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(errores).toEqual([]);

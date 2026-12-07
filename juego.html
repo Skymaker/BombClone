@@ -383,7 +383,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Pack, t, tHtml, aplicarTextos, SERVIDOS, IMPORTADOS, POR_DEFECTO, probarPaquete } from './js/web/paquete.js';   // el primero: carga el paquete activo
+import { Pack, t, tHtml, aplicarTextos, SERVIDOS, IMPORTADOS, probarPaquete, conPaquete } from './js/web/paquete.js';   // el primero: carga el paquete activo
 import { leerPaqueteZip, paqueteZip } from './js/core/paquetes-zip.js';
 import { uid, esc, slug, EXT, collectAssetIds } from './js/core/util.js';
 import { LEVEL_VERSION, DEFAULT_RULES, ITEM_TYPES, SPECIAL_ITEMS, itemType, ENEMY_TYPES, PLAYER_COLOR, FACE_STYLES, COSTUMES,
@@ -3245,13 +3245,10 @@ async function refreshConfig() {
 }
 
 /* ---------- Configuración: paquete de personalización ----------
-   Los incluidos (paquetes/index.json) y los importados (.paquete.zip, en IndexedDB). Elegir uno lo guarda en
-   localStorage (fbPaquete) y recarga la página: el paquete se carga al arrancar, antes que nada. */
+   Los incluidos (paquetes/index.json) y los importados (.paquete.zip, en IndexedDB). Elegir uno recarga la página con
+   ?paquete=<id>: el paquete se carga al arrancar, antes que nada, y siempre es el de la URL. */
 function usePack(id) {
-  if (id === POR_DEFECTO) localStorage.removeItem('fbPaquete'); else localStorage.setItem('fbPaquete', id);
-  const u = new URL(location.href);
-  u.searchParams.delete('paquete');
-  location.replace(u.href);
+  location.replace(conPaquete(location.href, id));
 }
 async function refreshGamePacks() {
   const list = $('#gamePackList');
@@ -3273,10 +3270,10 @@ async function refreshGamePacks() {
       try { const { blob, name } = await exportGamePack(p); downloadBlob(blob, name); }
       catch (e) { toast('Error al exportar: ' + e.message); }
     });
-    if (p.imported) rowButton(row, 'trash', t('configuracion.borrarPaquete'), async () => {
+    if (p.imported && p.id !== Pack.id) rowButton(row, 'trash', t('configuracion.borrarPaquete'), async () => {
       if (!confirm(t('configuracion.confirmarBorrarPaquete', { paquete: p.rec.datos.nombre || p.id }))) return;
       await Store.deletePack(p.id);
-      if (p.id === Pack.id || localStorage.getItem('fbPaquete') === p.id) usePack(POR_DEFECTO); else refreshGamePacks();
+      refreshGamePacks();
     });
     list.appendChild(row);
   }

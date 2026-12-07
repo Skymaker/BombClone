@@ -224,8 +224,8 @@ Reglas del formato:
 
 ## Fase 3 — Extraer el contenido al paquete `frikimalismo`
 
-**Estado: hecha** (2026-12-07). `js/web/paquete.js` carga el paquete activo antes que nada (`?paquete=<id>`, si no el
-primero del índice) y rellena los catálogos de `js/core/catalogo.js`; la IA, los objetos y la dificultad van por
+**Estado: hecha** (2026-12-07). `js/web/paquete.js` carga el paquete activo antes que nada (`?paquete=<id>`; desde el
+2026-12-07 es obligatorio: sin él, «Falta Paquete de Personalización») y rellena los catálogos de `js/core/catalogo.js`; la IA, los objetos y la dificultad van por
 `comportamiento`/`efecto`; textos con `t()` y `data-t`; tema, fuentes, logo, fondos, modelos, muros y niveles salen del
 paquete; `modelos/`, `fondos/` y la Temporada 1 están en `paquetes/frikimalismo/`. Las capturas con `frikimalismo` y la
 dificultad de los 11 niveles no cambian; hay pruebas en navegador con `?paquete=base` y una prueba unitaria con el
@@ -287,7 +287,8 @@ exista se cambia por el que tiene el mismo comportamiento/efecto, o se quita, y 
 - Configuración → **Paquete**: elegir entre los servidos (`paquetes/index.json`) y los importados.
 - **Importar / exportar** `.paquete.zip` (se guardan en IndexedDB, nuevo almacén `packs`: subir `DB_VER` a 2 con
   migración que no toque `levels`/`assets`/`meta`).
-- `?paquete=<id>` en la URL para forzar uno (útil para publicar variantes).
+- `?paquete=<id>` en la URL dice cuál se usa. Cambio posterior (2026-12-07): es obligatorio, no hay paquete por defecto ni
+  se recuerda el elegido; sin él la página muestra «Falta Paquete de Personalización» y no arranca.
 - Al cambiar de paquete: recargar la página (más simple y seguro que reconstruir en caliente).
 - Los niveles propios guardan el `paquete` con el que se crearon; si se juegan con otro, los tipos que no existan se
   sustituyen por su comportamiento equivalente o se avisa.

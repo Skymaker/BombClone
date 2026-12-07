@@ -1,7 +1,8 @@
 /* Paquete activo en el navegador. Se importa el primero: espera (await) a tenerlo cargado, rellena los catálogos y
    pone el tema, las fuentes y los iconos del paquete antes de que la página haga nada más.
-   Cuál: ?paquete=<id> en la URL, si no el elegido en Configuración (localStorage fbPaquete), si no el primero de
-   paquetes/index.json. Si el elegido no se puede cargar, se usa el de por defecto (o base) y se avisa en la consola.
+   Cuál: ?paquete=<id> en la URL, siempre. No hay paquete por defecto: sin él, o si no existe o no se puede cargar, la
+   página no arranca y enseña «Falta Paquete de Personalización» con enlaces a los que hay. Los enlaces entre páginas
+   (juego.html, caras.html) llevan el ?paquete de la actual (conPaquete).
    Hay dos clases de paquetes: los servidos con el juego (paquetes/index.json) y los importados (.paquete.zip, en
    IndexedDB, almacén packs). Los archivos de un importado se leen de sus Blob: su ruta virtual es importados/<id>/… y
    se sirven con URL blob: (en su tema.css, las url(…) relativas se cambian por las de sus archivos). */
@@ -42,12 +43,18 @@ async function resolverRuta(ruta) {
   return urls.get(ruta);
 }
 
-export const PAQUETE_PEDIDO = new URLSearchParams(location.search).get('paquete') || localStorage.getItem('fbPaquete') || '';
+export const PAQUETE_PEDIDO = new URLSearchParams(location.search).get('paquete') || '';
 export const SERVIDOS = await leerJSON('paquetes/index.json');
 export const IMPORTADOS = (await Store.listPacks().catch(() => [])).filter(p => !SERVIDOS.some(s => s.id === p.id));
 for (const p of IMPORTADOS) for (const [r, b] of Object.entries(p.archivos || {})) blobs.set(`${RAIZ_IMPORTADOS}${p.id}/${r}`, b);
 export const INDICE = [...SERVIDOS, ...IMPORTADOS.map(p => ({ id: p.id, ruta: RAIZ_IMPORTADOS + p.id, datos: p.datos, importado: true }))];
-export const POR_DEFECTO = SERVIDOS[0].id;
+
+/* La URL (de esta web) con ?paquete=<id>: por defecto, el de la página actual */
+export function conPaquete(url, id = PAQUETE_PEDIDO) {
+  const u = new URL(url, location.href);
+  if (id) u.searchParams.set('paquete', id); else u.searchParams.delete('paquete');
+  return u.href;
+}
 
 /* Carga un paquete con todo lo disponible (sirve también para probar uno nuevo antes de guardarlo: extra) */
 export async function probarPaquete(id, extra = null) {
@@ -55,19 +62,58 @@ export async function probarPaquete(id, extra = null) {
   const indice = extra ? [...INDICE.filter(x => x.id !== extra.id), { id: extra.id, ruta: RAIZ_IMPORTADOS + extra.id, datos: extra.datos }] : INDICE;
   return cargarPaquete(id, leerJSON, { indice, resolverRuta });
 }
-async function cargar() {
-  const id = INDICE.some(x => x.id === PAQUETE_PEDIDO) ? PAQUETE_PEDIDO : POR_DEFECTO;
-  try { return await probarPaquete(id); }
-  catch (e) {
-    console.error(e);
-    if (id !== POR_DEFECTO) try { return await probarPaquete(POR_DEFECTO); } catch (e2) { console.error(e2); }
-    return probarPaquete('base');
+
+/* Sin paquete la página no arranca: se cambia por un aviso con enlaces a los paquetes que hay, y se lanza el error
+   (el módulo de la página, que importa este, no llega a ejecutarse) */
+export const FALTA_PAQUETE = 'Falta Paquete de Personalización';
+async function faltaPaquete(motivo, error) {
+  const nombres = await Promise.all(INDICE.map(async x => x.datos?.nombre
+    || (await leerJSON(`${x.ruta}/paquete.json`).catch(() => null))?.nombre || x.id));
+  const caja = document.createElement('main');
+  caja.id = 'faltaPaquete';
+  caja.setAttribute('role', 'alert');
+  caja.style.cssText = 'max-width:32rem;margin:10vh auto;padding:1.5rem;font:16px/1.5 system-ui,sans-serif;color:#eee;'
+    + 'background:#1c2233;border:2px solid #e5484d;border-radius:12px';
+  const h = document.createElement('h1');
+  h.textContent = FALTA_PAQUETE;
+  h.style.cssText = 'margin:0 0 .5rem;font-size:1.4rem;color:#ff8a8d';
+  const p = document.createElement('p');
+  p.textContent = motivo;
+  caja.append(h, p);
+  if (INDICE.length) {
+    const p2 = document.createElement('p');
+    p2.textContent = 'Ábrelo con uno de estos:';
+    const ul = document.createElement('ul');
+    INDICE.forEach((x, i) => {
+      const a = document.createElement('a');
+      a.href = conPaquete(location.href, x.id);
+      a.textContent = nombres[i];
+      a.style.color = '#8ab4ff';
+      const li = document.createElement('li');
+      li.append(a, ` (${x.id}${x.importado ? ', importado' : ''})`);
+      ul.appendChild(li);
+    });
+    caja.append(p2, ul);
   }
+  document.body.replaceChildren(caja);
+  document.body.className = '';
+  document.body.style.cssText = 'margin:0;background:#0f1320';
+  document.title = FALTA_PAQUETE;
+  throw new ErrorPaquete(`${FALTA_PAQUETE}: ${motivo}`, error ? [String(error.message || error)] : []);
+}
+async function cargar() {
+  if (!PAQUETE_PEDIDO) return faltaPaquete('La dirección no dice qué paquete usar: añade ?paquete=<id>.');
+  if (!INDICE.some(x => x.id === PAQUETE_PEDIDO)) return faltaPaquete(`No hay ningún paquete «${PAQUETE_PEDIDO}».`);
+  try { return await probarPaquete(PAQUETE_PEDIDO); }
+  catch (e) { console.error(e); return faltaPaquete(`El paquete «${PAQUETE_PEDIDO}» no se ha podido cargar: ${e.message}`, e); }
 }
 export const Pack = await cargar();
 export { ErrorPaquete };
 if (Pack.avisos.length) console.warn('Avisos del paquete:\n' + Pack.avisos.join('\n'));
 aplicarPaquete(Pack);
+
+/* Los enlaces a otras páginas del juego siguen con este paquete */
+for (const a of document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"]')) a.href = conPaquete(a.getAttribute('href'));
 
 export const t = crearT(Pack.textosCargados);
 export const tHtml = (clave, vars) => conMarcas(t(clave, vars), ic);

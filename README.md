@@ -10,8 +10,7 @@ El plan de trabajo está en [PLAN.md](PLAN.md).
 - `caras.html` — caras y paquetes de personajes: creador de caras (cámara o foto), repartos por temática, exportar/importar.
 - `js/core/` — capa de datos común, sin DOM ni Three.js: paquetes, catálogos, textos, formato de nivel, IndexedDB, `.zip`, dificultad e iconos.
 - `js/web/` — piezas comunes del navegador: el paquete activo (`paquete.js`), descargas, iconos como imagen y dibujo de las caras.
-- `paquetes/` — **paquetes de personalización** (ver más abajo): `base` (neutro), `frikimalismo` (Frikibomber: el que se
-  usa por defecto) y `vacio` (plantilla con todo lo personalizable entre corchetes). `paquetes/index.json` dice cuáles se sirven.
+- `paquetes/` — **paquetes de personalización** (ver más abajo): `base` (neutro), `frikimalismo` (Frikibomber) y `vacio` (plantilla con todo lo personalizable entre corchetes). `paquetes/index.json` dice cuáles se sirven.
 - `tests/` — pruebas automáticas; ver [docs/PRUEBAS.md](docs/PRUEBAS.md).
 - `docs/` — formato de paquete ([paquete.schema.json](docs/paquete.schema.json)), modelos 3D ([MODELOS.md](docs/MODELOS.md)) y pruebas.
 
@@ -24,9 +23,11 @@ en el motor; modelos 3D, muros, fondos, iconos, sonidos y niveles incluidos. Un 
 [paquetes/vacio/](paquetes/vacio/LEEME.md)) que **hereda** del paquete `base` lo que no trae. Solo datos, CSS e imágenes:
 nada de código.
 
-- Por defecto se usa el primero de `paquetes/index.json` (`frikimalismo`). En **Configuración → Paquete** se elige otro
-  (se recarga la página), se **importan** paquetes `.paquete.zip` (quedan guardados en el dispositivo) y se exportan.
-  `juego.html?paquete=<id>` fuerza uno sin cambiar el elegido (útil para publicar variantes).
+- El paquete va **siempre en la dirección**: `juego.html?paquete=<id>` (y `caras.html?paquete=<id>`). No hay paquete
+  por defecto: sin `?paquete=`, o con uno que no existe o no carga, la página no arranca y muestra
+  **«Falta Paquete de Personalización»** con enlaces a los que hay. Los enlaces entre páginas conservan el paquete.
+- En **Configuración → Paquete** se cambia a otro (se recarga la página con su `?paquete=`), se **importan** paquetes
+  `.paquete.zip` (quedan guardados en el dispositivo), se exportan y se borran los importados (no el que está en uso).
 - Un nivel guarda con qué paquete se hizo y qué es cada tipo; si se juega con otro paquete, cada enemigo u objeto que
   no exista se cambia por el que hace lo mismo (o se quita) y se avisa.
 - Cada publicación con marca propia lleva su `manifest.webmanifest` (nombre e icono al instalarla): es estático.
@@ -43,8 +44,8 @@ python -m http.server 8765
 
 (o `npm run serve`, sin Python). Pruebas: `npm test` y `npm run test:e2e` (ver [docs/PRUEBAS.md](docs/PRUEBAS.md)).
 
-Abre <http://localhost:8765/juego.html> (o `caras.html`).
-También está publicado en <https://skymaker.github.io/FrikimalismoGAME/juego.html>. Para jugar en el móvil (y para la AR en Android) hace falta servirlo por HTTPS.
+Abre <http://localhost:8765/juego.html?paquete=frikimalismo> o `?paquete=base` (lo mismo con `caras.html`).
+También está publicado en <https://skymaker.github.io/BombClone/juego.html?paquete=frikimalismo>. Para jugar en el móvil (y para la AR en Android) hace falta servirlo por HTTPS.
 
 El juego se pone a pantalla completa con el primer toque (se puede desactivar en el menú o en la pausa) y no deja ampliar con dos dedos.
 En iPhone el navegador no permite la pantalla completa: hay que usar «Compartir → Añadir a pantalla de inicio» (`manifest.webmanifest`).

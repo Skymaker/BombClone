@@ -42,7 +42,8 @@ tests/
     importar     nivel .json/.zip y paquete .niveles.zip (ida y vuelta), archivos rotos
     caras        caras.html: importar y exportar un paquete .caras.zip
     interfaz     menús, pausa, controles por dispositivo y capturas (@captura); en ordenador y en móvil
-    paquetes     ?paquete=base (juego neutro), importar/usar/exportar/borrar un .paquete.zip, rechazar uno inválido
+    paquetes     ?paquete=base (juego neutro), sin paquete («Falta Paquete de Personalización»), enlaces entre
+                 páginas con el paquete, importar/usar/exportar/borrar un .paquete.zip, rechazar uno inválido
     visor        el visor ?preview=1 para el editor de niveles externo
   fixtures/      niveles de prueba, la dificultad esperada de «Temporada 1» y paquetes válidos e inválidos (paquetes/)
   servidor.mjs   servidor estático

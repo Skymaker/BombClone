@@ -8,7 +8,7 @@ import { vigilarErrores } from './ayuda.js';
 let errores;
 test.beforeEach(async ({ page }) => {
   errores = vigilarErrores(page);
-  await page.goto('/caras.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/caras.html?paquete=frikimalismo', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#packList')).not.toBeEmpty();
 });
 test.afterEach(() => expect(errores).toEqual([]));
