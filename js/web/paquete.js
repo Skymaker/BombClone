@@ -109,5 +109,10 @@ await Promise.all(Pack.css.map(hoja));
 const I = Pack.identidad;
 document.title = I.nombreJuego + (document.title ? ` — ${document.title}` : '');
 document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', I.nombreCorto || I.nombreJuego);
-if (I.iconoApp) for (const l of document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]')) l.href = I.iconoApp;
+// Icono del paquete: el de la pestaña y el de «Añadir a pantalla de inicio» (se crean si la página no los trae)
+if (I.iconoApp) for (const rel of ['icon', 'apple-touch-icon']) {
+  let l = document.querySelector(`link[rel="${rel}"]`);
+  if (!l) { l = document.createElement('link'); l.rel = rel; document.head.appendChild(l); }
+  l.href = I.iconoApp;
+}
 if (I.idioma) document.documentElement.lang = I.idioma;

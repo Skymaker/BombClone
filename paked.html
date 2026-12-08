@@ -54,10 +54,10 @@
   .campo .nota{font-size:12px;color:var(--suave);overflow-wrap:anywhere}
   .linea{display:flex;gap:6px;align-items:center}
   .ancho{grid-column:1/-1}
-  .archivo .vista{display:flex;align-items:center;gap:10px;background:#0d1024;border:1px dashed var(--borde);border-radius:6px;padding:6px;min-height:52px}
+  .archivo .vista{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:#0d1024;border:1px dashed var(--borde);border-radius:6px;padding:6px;min-height:52px}
   .archivo .vista img{max-width:80px;max-height:60px;object-fit:contain;background:repeating-conic-gradient(#2a2f55 0 25%,#1b2040 0 50%) 0 0/12px 12px}
-  .archivo .vista audio{height:32px;max-width:100%}
-  .archivo .vista .nombre{flex:1;font-size:12px;overflow-wrap:anywhere;color:var(--suave)}
+  .archivo .vista audio{height:32px;flex:1 1 100%;width:100%}   /* el reproductor, en su propia línea */
+  .archivo .vista .nombre{flex:1 1 120px;min-width:120px;font-size:12px;overflow-wrap:anywhere;color:var(--suave)}
 
   details.tarjeta{background:var(--panel);border:1px solid var(--borde);border-radius:8px;margin:0 0 8px}
   details.tarjeta > summary{list-style:none;cursor:pointer;padding:8px 12px;display:flex;align-items:center;gap:8px}
@@ -78,8 +78,19 @@
   .modelo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
   .modelo .lienzo{width:100%;height:300px;border:1px solid var(--borde);border-radius:8px;background:radial-gradient(#2a3366,#11142a);display:block}
   .modelo .enUso{font-size:13px;margin:6px 0 0;color:var(--suave)}
-  .materiales{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 12px}
+  .materiales{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 12px}
   .materiales .campo label{font-weight:400}
+  .material{border:1px solid var(--borde);border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-direction:column;gap:6px}
+  .material legend{font-weight:600;padding:0 4px}
+  .material .linea input[type=number]{width:70px}
+  .material .linea input[type=color]{flex:none}
+  .variantes{display:flex;flex-direction:column;gap:6px}
+  .variantes .fila{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--fila);border-radius:6px;padding:6px 8px}
+  .variantes .fila label{display:inline-flex;gap:4px;align-items:center;font-size:12px;margin:0}
+  .variantes .fila input[type=color]{width:34px;height:26px;padding:0}
+  .chequeos{display:flex;flex-wrap:wrap;gap:4px 14px}
+  .chequeos label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400}
+  .chequeos input{width:auto;margin:0}
   @media (max-width:1300px){ .modelo{grid-template-columns:1fr} }
   .botones{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 
@@ -182,7 +193,7 @@
 <script type="module">
 import { REGLAS, OBJETIVOS, COMPORTAMIENTOS, EFECTOS, ESTILOS_CARA, MODELOS, SONIDOS, EXPLOSIONES, AJUSTES_JEFE, ID_PAQUETE, TRAJE_BASICO, validarPaquete,
   normalizarCapa, modeloEnUso } from './js/core/paquetes.js';
-import { validarModelo } from './js/core/modelo-codigo.js';
+import { validarModelo, DIBUJOS, TEXTURAS_MOTOR, MAX_VARIANTES } from './js/core/modelo-codigo.js';
 import { leerPaqueteZip, paqueteZip, archivosDelPaquete, archivosQueFaltan, mimeDe } from './js/core/paquetes-zip.js';
 import { leerDe, ponerEn, quitarDe, vacio, paqueteNuevo, variableCss, ponerVariableCss, textosPlanos, extension, rutaNueva,
   grupoDesdeNiveles, grupoDesdeZip, archivosDeCarpeta } from './js/core/paked.js';
@@ -266,6 +277,7 @@ function pintarTitulo() {
 
 /* ---------- Abrir ---------- */
 async function abrir(datos, archivos = {}, { cambiado = false } = {}) {
+  piezasPersonaje = null;
   S.datos = normalizarCapa(JSON.parse(JSON.stringify(datos)));   // modelos en la forma { codigo, glb, usarGlb }
   S.archivos = { ...archivos };
   S.cambiado = cambiado;
@@ -389,7 +401,9 @@ function campo(o) {
   let control;
   if (tipo === 'texto' || tipo === 'largo') {
     control = h(tipo === 'largo' ? 'textarea' : 'input', { id, value: fmt(val), placeholder: fmt(her), rows: tipo === 'largo' ? 3 : null,
-      oninput: e => poner(e.target.value === '' ? undefined : e.target.value) });
+      list: o.sugerencias?.length ? id + '-sug' : null, oninput: e => poner(e.target.value === '' ? undefined : e.target.value) });
+    // sugerencias: valores que se ofrecen al escribir (se puede poner otro)
+    if (o.sugerencias?.length) control = h('span', { style: 'display:contents' }, control, h('datalist', { id: id + '-sug' }, o.sugerencias.map(v => h('option', { value: v }))));
   } else if (tipo === 'numero') {
     control = h('input', { id, type: 'number', value: fmt(val), placeholder: fmt(her), min: o.min, max: o.max, step: o.paso ?? 'any',
       oninput: e => poner(e.target.value === '' ? undefined : Number(e.target.value)) });
@@ -724,7 +738,7 @@ function pintarJugador(p) {
       campo({ camino: [...c, 'icono'], etiqueta: 'Icono', tipo: 'icono' }),
       campo({ camino: [...c, 'seleccionable'], etiqueta: 'Se puede elegir en el juego', tipo: 'sino', heredado: heredado([...c, 'seleccionable']) ?? true,
         ayuda: 'En Caras y trajes', alCambiar: () => render() }),
-      campo({ camino: [...c, 'pieza'], etiqueta: 'Pieza del modelo', ayuda: 'Muestra las piezas traje_<pieza> del modelo personaje' }),
+      campo({ camino: [...c, 'pieza'], etiqueta: 'Pieza del modelo', ayuda: 'Muestra las piezas traje_<pieza> del modelo personaje', sugerencias: sugerenciasPersonaje().traje }),
       campo({ camino: [...c, 'emblema'], etiqueta: 'Emblema del pecho', ayuda: 'Texto corto' }),
     ));
   }), h('div', { class: 'botones' }, h('button', { type: 'button', onclick: () => {
@@ -761,7 +775,7 @@ function pintarEnemigos(p) {
       campo({ camino: [...c, 'icono'], etiqueta: 'Icono', tipo: 'icono' }),
       campo({ camino: [...c, 'color'], etiqueta: 'Color', tipo: 'color' }),
       campo({ camino: [...c, 'estiloCara'], etiqueta: 'Estilo de la cara', tipo: 'opciones', opciones: ESTILOS_CARA.map(v => [v, v === 'card' ? 'Tarjeta' : 'Recortada']) }),
-      campo({ camino: [...c, 'accesorio'], etiqueta: 'Accesorio del modelo', ayuda: 'Piezas acc_<accesorio> del modelo del personaje' }),
+      campo({ camino: [...c, 'accesorio'], etiqueta: 'Accesorio del modelo', ayuda: 'Piezas acc_<accesorio> del modelo del personaje', sugerencias: sugerenciasPersonaje().acc }),
       campoArchivo({ camino: [...c, 'cara'], etiqueta: 'Cara', tipo: 'imagen', carpeta: 'caras', nombre: c[1], ayuda: '.png con el fondo transparente', sinArchivo: 'La dibujada por el juego' }),
       campo({ camino: [...c, 'velocidad'], etiqueta: 'Velocidad (casillas/s)', tipo: 'numero', min: 0.5, max: 8, paso: 0.1 }),
       campo({ camino: [...c, 'vida'], etiqueta: 'Vida (bombazos)', tipo: 'numero', min: 1, max: 50, paso: 1 }),
@@ -803,6 +817,9 @@ function pintarModelos(p) {
   pintarModelo(p, S.modelo);
 }
 
+const DIBUJO = { cuadros: 'cuadros', rayas: 'rayas', lunares: 'lunares', copos: 'copos de nieve', ladrillos: 'ladrillos' };
+const TEXTURA = { cajon: 'Cajón de madera (del motor)' };
+
 /* Efecto de la explosión: el de por defecto y los que el jugador puede elegir en Configuración */
 const EXPLOSION = { llamas: 'Llamas (el modelo «llama»)', confeti: 'Confeti', purpurina: 'Purpurina', serpentinas: 'Serpentinas',
   pompas: 'Pompas de jabón', estrellas: 'Estrellas doradas', caramelos: 'Caramelos', polvos: 'Polvos de colores', nieve: 'Bolas de nieve' };
@@ -832,11 +849,105 @@ async function jsonModelo(k) {
   if (!res.ok) throw new Error(`${nombreArchivo(u)}: ${res.status}`);
   return res.json();
 }
+/* Piezas acc_<accesorio> y traje_<pieza> del modelo personaje hecho con código: se ofrecen en Enemigos y Trajes.
+   Se leen la primera vez que hacen falta y se vuelven a leer si cambia el modelo o el paquete. */
+let piezasPersonaje = null;
+function sugerenciasPersonaje() {
+  if (piezasPersonaje) return piezasPersonaje;
+  piezasPersonaje = { acc: [], traje: [] };
+  jsonModelo('personaje').then(M => {
+    const acc = new Set(), traje = new Set();
+    const recorrer = L => { for (const p of L || []) { const m = /^(acc|traje)_([^_]+)/.exec(p.nombre || ''); if (m) (m[1] === 'acc' ? acc : traje).add(m[2]); recorrer(p.hijos); } };
+    recorrer(M?.piezas);
+    piezasPersonaje = { acc: [...acc].sort(), traje: [...traje].sort() };
+    if (acc.size || traje.size) render();
+  }).catch(() => {});
+  return piezasPersonaje;
+}
 function ponerJsonModelo(k, M) {
+  if (k === 'personaje') piezasPersonaje = null;
   const ruta = propio(['modelos', k, 'codigo']) || rutaNueva(S.archivos, 'modelos', k, 'json');
   S.archivos[ruta] = new Blob([JSON.stringify(M, null, 2) + '\n'], { type: 'application/json' });
   ponerEn(S.datos, ['modelos', k, 'codigo'], ruta);
   cambio();
+}
+
+/* Editor de los materiales (color, brillo y textura) y de las variantes de color de un modelo hecho con código.
+   alCambiar(N) recibe el modelo cambiado; pintar(M) lo (re)pinta con otro modelo. */
+function editorMateriales(alCambiar) {
+  let M = null;
+  const materiales = h('div', { class: 'materiales' }), variantes = h('div', { class: 'variantes' });
+  const cambiarModelo = (fn, repintar = false) => { const N = structuredClone(M); fn(N); M = N; alCambiar(N); if (repintar) pintarMateriales(); };
+  const selectorColor = (val, etq, poner) => {
+    const v0 = esHex(val) ? val : '#ffffff';
+    const texto = h('input', { value: v0, 'aria-label': etq, oninput: e => { if (esHex(e.target.value)) { color.value = e.target.value; poner(e.target.value); } } });
+    const color = h('input', { type: 'color', value: v0, 'aria-label': `${etq} (selector)`, oninput: e => { texto.value = e.target.value; poner(e.target.value); } });
+    return h('div', { class: 'linea' }, color, texto);
+  };
+  const pintarMateriales = () => {
+    materiales.replaceChildren();
+    for (const [n, m] of Object.entries(M?.materiales || {})) {
+      if (m.motor) continue;
+      const caja = h('fieldset', { class: 'material' }, h('legend', {}, n));
+      caja.append(h('label', {}, 'Color'), selectorColor(m.color, `Color de «${n}»`, v => cambiarModelo(N => { N.materiales[n].color = v; })));
+      if (m.emisivo) caja.append(h('label', {}, 'Brillo'), selectorColor(m.emisivo, `Brillo de «${n}»`, v => cambiarModelo(N => { N.materiales[n].emisivo = v; })));
+      // Textura: ninguna, una del motor ('cajon') o un dibujo con sus colores
+      const t = m.textura, dib = typeof t === 'object' && t ? t.dibujo : t || '';
+      const ops = [['', 'Sin textura'], ...TEXTURAS_MOTOR.map(x => [x, TEXTURA[x] || x]), ...DIBUJOS.map(x => [x, `Dibujo: ${DIBUJO[x] || x}`])];
+      caja.append(h('label', {}, 'Textura'), h('select', { 'aria-label': `Textura de «${n}»`, onchange: e => cambiarModelo(N => {
+        const v = e.target.value, mat = N.materiales[n];
+        if (!v) delete mat.textura;
+        else if (TEXTURAS_MOTOR.includes(v)) mat.textura = v;
+        else {
+          const ant = typeof mat.textura === 'object' ? mat.textura : {};
+          mat.textura = { dibujo: v, colores: ant.colores || ['#ffffff', '#d62839'], repetir: ant.repetir ?? 2 };
+          if (v === 'rayas' && ant.diagonal) mat.textura.diagonal = true;
+        }
+      }, true) }, ops.map(([v, txt]) => { const o = h('option', { value: v }, txt); if (v === dib) o.selected = true; return o; })));
+      if (typeof t === 'object' && t) {
+        const cols = t.colores || [];
+        caja.append(h('label', {}, 'Colores del dibujo (el primero es el fondo)'),
+          h('div', { class: 'linea', style: 'flex-wrap:wrap' }, cols.map((c, i) => h('input', { type: 'color', value: esHex(c) ? c : '#ffffff', 'aria-label': `Color ${i + 1} del dibujo de «${n}»`,
+            oninput: e => cambiarModelo(N => { N.materiales[n].textura.colores[i] = e.target.value; }) })),
+            cols.length < 4 ? h('button', { type: 'button', class: 'mini', title: 'Añadir un color', onclick: () => cambiarModelo(N => { N.materiales[n].textura.colores.push(cols.at(-1) || '#ffffff'); }, true) }, '+') : null,
+            cols.length > 2 ? h('button', { type: 'button', class: 'mini', title: 'Quitar el último color', onclick: () => cambiarModelo(N => { N.materiales[n].textura.colores.pop(); }, true) }, '−') : null));
+        const [rx, ry] = Array.isArray(t.repetir) ? t.repetir : [t.repetir ?? 1, t.repetir ?? 1];
+        const ponerRep = (x, y) => cambiarModelo(N => { N.materiales[n].textura.repetir = x === y ? x : [x, y]; });
+        const num = (v, etq, f) => h('input', { type: 'number', min: 0.1, max: 64, step: 0.5, value: v, 'aria-label': etq,
+          onchange: e => { const x = Number(e.target.value); if (x >= 0.1 && x <= 64) f(x); } });
+        caja.append(h('label', {}, 'Repetir (a lo ancho × a lo alto)'),
+          h('div', { class: 'linea' }, num(rx, `Repetir a lo ancho («${n}»)`, x => ponerRep(x, ry)), '×', num(ry, `Repetir a lo alto («${n}»)`, y => ponerRep(rx, y))));
+        if (t.dibujo === 'rayas') caja.append(h('label', { class: 'chequeos' }, h('input', { type: 'checkbox', checked: !!t.diagonal,
+          onchange: e => cambiarModelo(N => { if (e.target.checked) N.materiales[n].textura.diagonal = true; else delete N.materiales[n].textura.diagonal; }) }), 'Rayas en diagonal'));
+      }
+      materiales.append(caja);
+    }
+    if (!materiales.children.length) materiales.append(h('p', { class: 'vacio' }, 'Sin materiales con color.'));
+    pintarVariantes();
+  };
+  // Variantes: combinaciones de colores; el juego elige una al azar en cada copia del modelo
+  const pintarVariantes = () => {
+    variantes.replaceChildren();
+    const mats = Object.entries(M?.materiales || {}).filter(([, m]) => !m.motor).map(([n]) => n);
+    const V = M?.variantes || [], usados = mats.filter(n => V.some(v => n in v));
+    variantes.append(h('p', { class: 'nota' }, 'Combinaciones de colores: el juego elige una al azar en cada copia del modelo (por ejemplo, un regalo de cada color). Marca los materiales que cambian.'),
+      h('div', { class: 'chequeos' }, mats.map(n => h('label', {}, h('input', { type: 'checkbox', checked: usados.includes(n), onchange: e => cambiarModelo(N => {
+        const base = esHex(N.materiales[n].color) ? N.materiales[n].color : '#ffffff';
+        if (e.target.checked) { if (!N.variantes?.length) N.variantes = [{}]; for (const v of N.variantes) v[n] = base; }
+        else { for (const v of N.variantes || []) delete v[n]; N.variantes = (N.variantes || []).filter(v => Object.keys(v).length); if (!N.variantes.length) delete N.variantes; }
+      }, true) }), n))));
+    V.forEach((v, i) => variantes.append(h('div', { class: 'fila' }, h('b', {}, `${i + 1}.`),
+      usados.map(n => h('label', {}, h('input', { type: 'color', value: esHex(v[n]) ? v[n] : '#ffffff', 'aria-label': `Variante ${i + 1}: ${n}`,
+        oninput: e => cambiarModelo(N => { N.variantes[i][n] = e.target.value; }) }), n)),
+      h('button', { type: 'button', class: 'mini peligro', title: 'Quitar esta variante', onclick: () => cambiarModelo(N => {
+        N.variantes.splice(i, 1); if (!N.variantes.length) delete N.variantes; }, true) }, '✕'))));
+    if (usados.length && V.length < MAX_VARIANTES) variantes.append(h('div', {}, h('button', { type: 'button', class: 'mini', onclick: () => cambiarModelo(N => {
+      const ult = N.variantes.at(-1), nueva = {};
+      for (const n of usados) nueva[n] = '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0');
+      N.variantes.push(ult ? { ...ult, ...nueva } : nueva);
+    }, true) }, '+ Añadir variante')));
+  };
+  return { materiales, variantes, pintar(nuevo) { M = nuevo; pintarMateriales(); } };
 }
 
 function pintarModelo(p, k) {
@@ -870,29 +981,13 @@ function pintarModelo(p, k) {
   } else {
     const area = h('textarea', { rows: 16, spellcheck: 'false', 'aria-label': `Instrucciones del modelo ${MODELO[k]} (JSON)`, style: 'font-family:ui-monospace,Consolas,monospace;font-size:12px' });
     const errorJson = h('p', { class: 'nota', style: 'color:var(--error)' });
-    const materiales = h('div', { class: 'materiales' });
     let M = null;
+    const ed = editorMateriales(N => aplicar(N, { repintarMateriales: false }));
     const aplicar = (nuevo, { repintarMateriales = true } = {}) => {
       M = nuevo; ponerJsonModelo(k, M);
       area.value = JSON.stringify(M, null, 2);
-      if (repintarMateriales) pintarMateriales();
+      if (repintarMateriales) ed.pintar(M);
       clearTimeout(lienzo.espera); lienzo.espera = setTimeout(verModelo, 150);
-    };
-    const pintarMateriales = () => {
-      materiales.replaceChildren();
-      for (const [n, m] of Object.entries(M?.materiales || {})) {
-        if (m.motor) continue;
-        for (const [campoM, etq] of [['color', n], ['emisivo', `${n} (brillo)`]]) {
-          if (campoM === 'emisivo' && !m.emisivo) continue;
-          const id = `mat-${n}-${campoM}`;
-          const val = esHex(m[campoM]) ? m[campoM] : '#ffffff';
-          const texto = h('input', { id, value: val, oninput: e => { if (esHex(e.target.value)) { color.value = e.target.value; poner(e.target.value); } } });
-          const color = h('input', { type: 'color', value: val, 'aria-label': `${etq} (selector)`, oninput: e => { texto.value = e.target.value; poner(e.target.value); } });
-          const poner = v => { const N = structuredClone(M); N.materiales[n][campoM] = v; aplicar(N, { repintarMateriales: false }); };
-          materiales.append(h('div', { class: 'campo' }, h('label', { for: id }, `Color de «${etq}»`), h('div', { class: 'linea' }, color, texto)));
-        }
-      }
-      if (!materiales.children.length) materiales.append(h('p', { class: 'vacio' }, 'Sin materiales con color.'));
     };
     area.addEventListener('change', () => {
       let N;
@@ -902,9 +997,10 @@ function pintarModelo(p, k) {
       errorJson.textContent = '';
       aplicar(N);
     });
-    jsonModelo(k).then(x => { M = x; area.value = JSON.stringify(M, null, 2); pintarMateriales(); }).catch(e => { errorJson.textContent = e.message; });
+    jsonModelo(k).then(x => { M = x; area.value = JSON.stringify(M, null, 2); ed.pintar(M); }).catch(e => { errorJson.textContent = e.message; });
     anadir(izq, h('p', { class: 'nota' }, `Propio: ${rCod}${S.archivos[rCod] ? ` · ${kb(S.archivos[rCod].size)}` : ' · ¡falta el archivo!'}`),
-      h('h3', {}, 'Colores'), materiales,
+      h('h3', {}, 'Materiales: colores y texturas'), ed.materiales,
+      h('h3', {}, 'Variantes de color'), ed.variantes,
       h('h3', {}, 'Instrucciones'),
       h('p', { class: 'nota' }, 'Piezas (caja, cajaRedondeada, esfera, icosaedro, cilindro, cono, capsula, toro, circulo, plano, torno o grupo) con sus medidas, material, posición (pos), giro en grados (rot), escala e hijos. Los cambios se aplican al salir del cuadro. El formato está en docs/MODELOS.md.'),
       area, errorJson,
@@ -1011,6 +1107,14 @@ function crearVista(THREE, lienzo) {
   return { poner, parar };
 }
 
+/* Materiales y variantes del modelo hecho con código de un muro (solo si el .json es del paquete) */
+function materialesDeMuro(ruta) {
+  if (!ruta || !S.archivos[ruta]) return null;
+  const ed = editorMateriales(N => { S.archivos[ruta] = new Blob([JSON.stringify(N, null, 2) + '\n'], { type: 'application/json' }); cambio(); });
+  const error = h('p', { class: 'nota', style: 'color:var(--error)' });
+  S.archivos[ruta].text().then(t => ed.pintar(JSON.parse(t))).catch(e => { error.textContent = `${ruta}: ${e.message}`; });
+  return h('div', {}, h('h3', {}, 'Materiales: colores y texturas'), ed.materiales, error, h('h3', {}, 'Variantes de color'), ed.variantes);
+}
 function pintarMuros(p) {
   const muros = idsDe(['muros']);
   anadir(p, h('p', { class: 'nota' }, 'Texturas de muro que puede elegir un nivel. basalto y mármol tienen además una versión hecha con código, que se usa si no hay modelo 3D o está desactivado.'),
@@ -1024,7 +1128,8 @@ function pintarMuros(p) {
         campoArchivo({ camino: [...c, 'modelo'], etiqueta: 'Modelo del muro', tipo: 'modelo', carpeta: 'modelos', nombre: `muro-${m}`, sinArchivo: 'Hecho con código (si es basalto o mármol)' }),
         campoArchivo({ camino: [...c, 'codigo'], etiqueta: 'Modelo hecho con código', tipo: 'codigo', carpeta: 'modelos', nombre: `muro-${m}`, ayuda: '.json (formato modelo-codigo); se usa si no hay modelo 3D o está desactivado', sinArchivo: 'El del motor (basalto o mármol)' }),
         efectivo([...c, 'modelo']) ? campo({ camino: [...c, 'usarGlb'], etiqueta: 'Usar el modelo 3D', tipo: 'sino', heredado: heredado([...c, 'usarGlb']) ?? true,
-          ayuda: 'Si no, el hecho con código', alCambiar: () => render() }) : null));
+          ayuda: 'Si no, el hecho con código', alCambiar: () => render() }) : null),
+      materialesDeMuro(propio([...c, 'codigo'])));
     }),
     h('div', { class: 'botones' }, h('button', { type: 'button', onclick: () => {
       const id = pedirId('muro', muros); if (!id) return;

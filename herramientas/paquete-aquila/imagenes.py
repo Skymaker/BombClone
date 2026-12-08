@@ -1,5 +1,5 @@
 """Genera las imágenes del paquete «aquila»: caras (jugador, tres elfos y Papá Noel), fondo de noche nevada, logo e
-icono de la aplicación.
+icono de la aplicación (un cracker de Navidad con el logo en medio).
 
 Uso:  python herramientas/paquete-aquila/imagenes.py [logo-del-ampa.png|.webp]
 El logo del AMPA no se dibuja: se copia (reducido) del archivo que se pase; sin él, se conserva el que ya haya.
@@ -268,15 +268,139 @@ def logo(origen):
     fondo.alpha_composite(im, ((512 - im.width) // 2, (512 - im.height) // 2))
     fondo.save(os.path.join(PAQ, 'logo.png'), optimize=True)
     print('logo.png')
-    # Icono de la aplicación: el logo sobre un círculo blanco con borde naranja del colegio (#E5720A)
-    ic = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
-    d = ImageDraw.Draw(ic)
-    d.ellipse([16, 16, 1008, 1008], fill=(255, 255, 255, 255), outline=(229, 114, 10, 255), width=40)
-    l = Image.open(origen).convert('RGBA')
-    l.thumbnail((700, 700), Image.LANCZOS)
-    ic.alpha_composite(l, ((1024 - l.width) // 2, (1024 - l.height) // 2))
-    ic.resize((512, 512), Image.LANCZOS).save(os.path.join(PAQ, 'icono.png'), optimize=True)
-    print('icono.png')
+    # El icono de la aplicación (icono_cracker) se hace después a partir de este logo.png
+
+
+# ---------- Icono de la aplicación: un cracker de Navidad verde metalizado con el logo en medio ----------
+def _metal(w, h, base, semilla):
+    """Papel de aluminio de color: brillo en franjas horizontales (es un cilindro visto de lado) y arrugas."""
+    import numpy as np
+    rng = np.random.default_rng(semilla)
+    t = np.linspace(0, 1, h)[:, None]
+    # Perfil del cilindro: oscuro en los bordes, brillo fuerte arriba y otro suave abajo
+    luz = 0.35 + 0.55 * np.sin(np.pi * t) ** 1.5 + 0.9 * np.exp(-((t - 0.28) / 0.07) ** 2) + 0.35 * np.exp(-((t - 0.72) / 0.09) ** 2)
+    # Arrugas: ruido suave a dos escalas
+    # Arrugas alargadas a lo ancho, como el papel de aluminio enrollado
+    def ruido(ny, nx, sigma):
+        r = Image.fromarray((rng.random((max(2, h // ny), max(2, w // nx))) * 255).astype('uint8')).resize((w, h), Image.BICUBIC)
+        return np.asarray(r.filter(ImageFilter.GaussianBlur(sigma)), dtype=float) / 255 - 0.5
+    arrugas = 0.32 * ruido(14, 70, 4) + 0.16 * ruido(6, 24, 1.5)
+    k = np.clip(luz + arrugas, 0.15, 2.2)[..., None]
+    col = np.array(base, dtype=float)[None, None, :] * k
+    col = col + np.clip(k - 1.15, 0, None) * 160          # los brillos tiran a blanco
+    a = np.dstack([np.clip(col, 0, 255), np.full((h, w, 1), 255.0)]).astype('uint8')
+    return Image.fromarray(a, 'RGBA')
+
+
+def _voluta(d, cx, cy, r, sentido, color, ancho):
+    """Una voluta de filigrana: espiral que se cierra, con una hojita en la punta."""
+    pts = []
+    for i in range(70):
+        th = i / 69 * 2.6 * math.pi
+        rr = r * (1 - i / 69 * 0.85)
+        pts.append((cx + sentido * rr * math.cos(th), cy + rr * math.sin(th)))
+    d.line(pts, fill=color, width=ancho, joint='curve')
+    x, y = pts[0]
+    d.ellipse([x - ancho * 0.9, y - ancho * 1.8, x + ancho * 0.9, y + ancho * 1.8], fill=color)
+
+
+def _filigrana(im, caja, color, ancho, sombra):
+    """Adorno simétrico (como el de la imagen de inspiración): volutas en espejo a izquierda y derecha y arriba y abajo."""
+    x0, y0, x1, y1 = caja
+    c = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    cx, cy, w, h = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
+    for sy in (-1, 1):
+        for sx in (-1, 1):
+            _voluta(d, cx + sx * w * 0.22, cy + sy * h * 0.22, min(w, h) * 0.2, sx, color, ancho)
+            # Tallo que une la voluta con el centro
+            d.arc([cx + min(0, sx) * w * 0.5, cy + min(0, sy) * h * 0.46, cx + max(0, sx) * w * 0.5, cy + max(0, sy) * h * 0.46],
+                  0, 360, fill=color, width=ancho) if False else None
+            d.line([(cx, cy + sy * h * 0.05), (cx + sx * w * 0.08, cy + sy * h * 0.3), (cx + sx * w * 0.22, cy + sy * h * 0.42)], fill=color, width=ancho, joint='curve')
+            _voluta(d, cx + sx * w * 0.36, cy + sy * h * 0.36, min(w, h) * 0.09, -sx, color, max(2, ancho * 2 // 3))
+    d.ellipse([cx - ancho * 2, cy - ancho * 2, cx + ancho * 2, cy + ancho * 2], fill=color)
+    relieve = c.copy()
+    relieve.putdata([(*sombra, a) for *_, a in c.getdata()])
+    im.alpha_composite(relieve, (ancho // 2, ancho // 2))
+    im.alpha_composite(c)
+
+
+def _cordon(im, cx, cy, alto, grosor):
+    """Cordón plateado retorcido que estrangula el papel entre dos tramos."""
+    capa_c = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa_c)
+    forma = Image.new('L', im.size, 0)
+    ImageDraw.Draw(forma).rounded_rectangle([cx - grosor, cy - alto / 2, cx + grosor, cy + alto / 2], radius=grosor, fill=255)
+    d.rounded_rectangle([cx - grosor, cy - alto / 2, cx + grosor, cy + alto / 2], radius=grosor, fill=(120, 124, 134, 255))
+    n = 12
+    for i in range(n + 1):
+        y = cy - alto / 2 + i * alto / n
+        d.line([(cx - grosor * 0.85, y + alto / n * 0.45), (cx + grosor * 0.85, y - alto / n * 0.45)], fill=(232, 234, 240, 255), width=int(grosor * 0.55))
+        d.line([(cx - grosor * 0.5, y + alto / n * 0.3), (cx + grosor * 0.2, y - alto / n * 0.05)], fill=(255, 255, 255, 255), width=int(grosor * 0.18))
+    capa_c.putalpha(Image.composite(capa_c.getchannel('A'), Image.new('L', im.size, 0), forma))
+    im.alpha_composite(capa_c)
+
+
+def icono_cracker(logo_ruta, tam=512):
+    W = 2048
+    im = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # Fondo: cuadrado redondeado azul marino del colegio con un ribete naranja
+    d.rounded_rectangle([0, 0, W - 1, W - 1], radius=int(W * 0.22), fill=(0, 40, 85, 255))
+    d.rounded_rectangle([40, 40, W - 41, W - 41], radius=int(W * 0.2), outline=(229, 114, 10, 255), width=36)
+    # Copos al fondo
+    rnd = random.Random(7)
+    for _ in range(45):
+        x, y, r = rnd.uniform(120, W - 120), rnd.uniform(120, W - 120), rnd.uniform(4, 13)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rnd.randint(60, 150)))
+    VERDE = (22, 120, 62)
+    alto, cy = 580, W // 2 + 20
+    # Tramos: extremo, cuello, centro, cuello, extremo (x0, x1, alto relativo)
+    tramos = [(130, 540, 1.0), (540, 680, 0.94), (680, 1368, 1.0), (1368, 1508, 0.94), (1508, 1918, 1.0)]
+    # Sombra en el suelo
+    sombra = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+    ImageDraw.Draw(sombra).ellipse([200, cy + alto / 2 - 30, W - 200, cy + alto / 2 + 90], fill=(0, 0, 0, 120))
+    im.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(40)))
+    for n, (x0, x1, rel) in enumerate(tramos):
+        h = int(alto * rel)
+        papel = _metal(x1 - x0, h, VERDE if rel == 1 else tuple(int(c * 0.85) for c in VERDE), semilla=n)
+        mascara = Image.new('L', papel.size, 0)
+        md = ImageDraw.Draw(mascara)
+        if rel == 1:
+            md.rounded_rectangle([0, 0, papel.width - 1, h - 1], radius=26, fill=255)
+        else:
+            # Cuello fruncido: más estrecho en el centro
+            md.polygon([(0, 0), (papel.width * 0.4, h * 0.24), (papel.width * 0.6, h * 0.24), (papel.width, 0),
+                        (papel.width, h), (papel.width * 0.6, h * 0.76), (papel.width * 0.4, h * 0.76), (0, h)], fill=255)
+        im.paste(papel, (x0, cy - h // 2), mascara)
+        if rel == 1:
+            # Borde del papel (la boca del cilindro en los extremos)
+            ImageDraw.Draw(im).rounded_rectangle([x0, cy - h // 2, x1, cy + h // 2], radius=26, outline=(8, 60, 30, 255), width=8)
+            if n in (0, 4):
+                _filigrana(im, (x0 + 70, cy - h // 2 + 50, x1 - 70, cy + h // 2 - 50), (214, 216, 224, 255), 14, (40, 60, 50))
+                # Punta cerrada, como en la foto: solo un filo más claro en el borde, sin que se vea el interior
+                bx = x0 + 14 if n == 0 else x1 - 14
+                ImageDraw.Draw(im).line([(bx, cy - h // 2 + 22), (bx, cy + h // 2 - 22)], fill=(120, 190, 140, 255), width=8)
+    for x in (610, 1438):
+        _cordon(im, x, cy, alto * 0.56, 30)
+    # Centro: filigrana a los lados y el logo del AMPA en un medallón blanco con borde plateado
+    for xa, xb in ((715, 870), (1178, 1333)):
+        _filigrana(im, (xa, cy - 250, xb, cy + 250), (214, 216, 224, 255), 12, (40, 60, 50))
+    R = 248
+    med = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+    md = ImageDraw.Draw(med)
+    md.ellipse([W / 2 - R - 26, cy - R - 26, W / 2 + R + 26, cy + R + 26], fill=(196, 198, 206, 255))
+    md.ellipse([W / 2 - R - 26, cy - R - 26, W / 2 + R + 26, cy + R + 26], outline=(120, 124, 134, 255), width=8)
+    md.ellipse([W / 2 - R, cy - R, W / 2 + R, cy + R], fill=(255, 255, 255, 255))
+    sm = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+    ImageDraw.Draw(sm).ellipse([W / 2 - R - 20, cy - R + 4, W / 2 + R + 40, cy + R + 50], fill=(0, 0, 0, 110))
+    im.alpha_composite(sm.filter(ImageFilter.GaussianBlur(18)))
+    im.alpha_composite(med)
+    logo = Image.open(logo_ruta).convert('RGBA')
+    logo = logo.crop(logo.getbbox())
+    logo.thumbnail((int(R * 1.86), int(R * 1.86)), Image.LANCZOS)
+    im.alpha_composite(logo, (W // 2 - logo.width // 2, cy - logo.height // 2))
+    return im.resize((tam, tam), Image.LANCZOS)
 
 
 if __name__ == '__main__':
@@ -289,3 +413,5 @@ if __name__ == '__main__':
     print('fondos/noche.webp')
     if len(sys.argv) > 1:
         logo(sys.argv[1])
+    icono_cracker(os.path.join(PAQ, 'logo.png')).save(os.path.join(PAQ, 'icono.png'), optimize=True)
+    print('icono.png')

@@ -163,7 +163,9 @@ Solo datos, CSS, imágenes y sonidos: nada de código.
 
 `paked.html` (o Configuración → Paquete → *Crear o editar paquetes*) edita un paquete sin tocar el JSON: ficha,
 identidad y logo, colores y letra, textos, reglas y mejoras, jugador y trajes, enemigos y objetos (también nuevos, o
-fuera del paquete), caras, modelos (el hecho con código, que se copia y se cambia, y el `.glb`, con vista 3D), muros,
+fuera del paquete), caras, modelos (el hecho con código, que se copia y se cambia —colores, texturas dibujadas y variantes de color de
+cada material—, y el `.glb`, con vista 3D), muros (también los materiales de su modelo hecho con código), accesorios y
+piezas de traje sacados del modelo del personaje,
 suelo, fondos, iconos, sonidos y grupos de niveles, y un apartado *Avanzado* con el `paquete.json` tal cual. Cada campo
 vacío toma el valor heredado, que se ve como sugerencia. Comprueba el paquete mientras se edita, lo **exporta** como
 `.paquete.zip`, lo **guarda en el juego** del navegador y lo **prueba** en una vista previa. Abre los paquetes del juego

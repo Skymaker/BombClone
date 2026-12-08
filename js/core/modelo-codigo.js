@@ -45,7 +45,7 @@ export const CAMPOS_MATERIAL = ['color', 'rugosidad', 'metal', 'emisivo', 'brill
 /* Lo que pone el motor: texturas dibujadas por código y materiales que dependen del paquete (el emblema de un traje) */
 export const TEXTURAS_MOTOR = ['cajon'];
 export const DIBUJOS = ['cuadros', 'rayas', 'lunares', 'copos', 'ladrillos'];
-const MAX_VARIANTES = 32;
+export const MAX_VARIANTES = 32;
 export const MATERIALES_MOTOR = /^emblema:[a-z][a-zA-Z0-9_-]{0,31}$/;
 const MAX_PIEZAS = 400, MAX_PROFUNDIDAD = 10;
 
