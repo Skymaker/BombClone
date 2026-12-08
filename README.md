@@ -69,7 +69,7 @@ npm run test:e2e
   centro (vista previa del mapa y nombre) y sus vecinos cortados a los lados. Se cambia deslizando, con las flechas o
   tocando un lado; tocar el del centro o Intro lo juega. Orden: niveles del paquete, los de los grupos activos y los
   sueltos (del más reciente al más antiguo). Se recuerda el último. Al ganar, **Siguiente nivel** pasa al siguiente.
-- **Configuración**: mejoras aleatorias, sonido, pantalla completa, fondo, paquete de personalización, reparto de caras,
+- **Configuración**: mejoras aleatorias, sonido, efecto de la explosión (si el paquete ofrece varios), pantalla completa, fondo, paquete de personalización, reparto de caras,
   la lista de niveles (exportar, borrar, con su dificultad), importar y los grupos de niveles.
 - **Fondo**: el degradado (con selector de color), los fondos del paquete o imágenes propias con **Subir imagen** (se
   reducen a 1920 px, se recomprimen en WebP o JPEG y se guardan en el dispositivo). En realidad aumentada no hay fondo.
@@ -148,6 +148,10 @@ Solo datos, CSS, imágenes y sonidos: nada de código.
 - **Modelos 3D**: cada pieza (personaje, bomba, llama, bloque, objeto, llave, salida y muros) puede ser un `.glb` o un
   **modelo hecho con código** (JSON de piezas sencillas, con texturas dibujadas —cuadros, rayas, lunares, copos,
   ladrillos— y variantes de color al azar). Ver [docs/MODELOS.md](docs/MODELOS.md).
+- **Explosión**: además de las llamas (con el modelo `llama`), el motor dibuja confeti, purpurina, serpentinas, pompas de
+  jabón, estrellas doradas, caramelos, polvos de colores y bolas de nieve (`js/web/explosiones.js`). El paquete dice cuál
+  va por defecto y cuáles más se pueden elegir en Configuración (`explosion.porDefecto` y `explosion.opciones`).
+  Muestra de todos, también de otras ideas descartadas: `ejemplos/explosiones/`.
 - **Sonidos**: el motor los sintetiza; un paquete puede sustituir cualquiera por un archivo (bomba, explosión, moneda,
   mejora, muerte, victoria, oleada del jefe…).
 - Cada publicación con marca propia lleva su `manifest.webmanifest` (nombre, icono y paquete con el que abre la
@@ -180,8 +184,9 @@ Edición de Navidad para el AMPA del Colegio Aquila (Parla), pensada para toda l
 - **Personajes**: el jugador lleva vaqueros y camisa de cuadros rojos y negros, con trajes de jersey navideño y de abrigo
   con bufanda. Tres elfos con gorro, que se distinguen por el color del traje: Jingle (cascabel), Tinsel (bastón de
   caramelo) y Pepito (saco). El jefe es Papá Noel, con barriga y campana. Todos con caras recortadas propias.
-- **Tablero**: regalos con lazo en colores al azar (también los del colegio), petardos con lazo, explosiones de confeti y
-  purpurina, muros de nieve y de pan de jengibre, suelo nevado, llave dorada y chimenea de salida.
+- **Tablero**: regalos con lazo en colores al azar (también los del colegio), petardos con lazo, explosiones de confeti
+  (en Configuración se puede cambiar por purpurina, serpentinas, pompas de jabón, estrellas doradas, caramelos, polvos
+  de colores o bolas de nieve), muros de nieve y de pan de jengibre, suelo nevado, llave dorada y chimenea de salida.
 - **Objetos** con nombres navideños: Turrón, +1 petardo, +1 confeti, Botas de nieve, Patada de reno, Polvo de estrellas,
   Bufanda mágica, Chocolate caliente, Llave dorada y Calendario de Adviento.
 - **Sonidos** propios (campanitas, cascabeles…) y **5 niveles** de dificultad creciente («Navidad en el Aquila»): Primera

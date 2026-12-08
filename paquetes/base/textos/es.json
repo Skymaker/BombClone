@@ -14,6 +14,7 @@
     "mejorasAleatoriasSi": "aleatorias en cada partida",
     "mejorasAleatoriasNo": "las del nivel",
     "sonido": "Sonido: {valor}",
+    "explosion": "Explosión: {valor}",
     "pantallaCompleta": "Pantalla completa: {valor}",
     "si": "sí",
     "no": "no",
@@ -117,5 +118,16 @@
     "volver": "Volver al juego",
     "noDisponible": "Este dispositivo no admite la realidad aumentada.",
     "sinControles": "Tu navegador no muestra los controles en AR: toca la pantalla para poner bombas."
+  },
+  "explosiones": {
+    "llamas": "llamas",
+    "confeti": "confeti",
+    "purpurina": "purpurina",
+    "serpentinas": "serpentinas",
+    "pompas": "pompas de jabón",
+    "estrellas": "estrellas doradas",
+    "caramelos": "caramelos",
+    "polvos": "polvos de colores",
+    "nieve": "bolas de nieve"
   }
 }

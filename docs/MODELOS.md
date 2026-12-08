@@ -70,6 +70,9 @@ El juego los carga al arrancar.
 - Una lengua de fuego de 1 de alto con la base en el origen (unos 0,6 de ancho), con los colores en los vértices
   (amarillo abajo, naranja y rojo en la punta). El juego pone 7 en el centro de la explosión y 5 en cada casilla de los
   brazos, y escala y balancea cada una por separado.
+- Solo se usa con la explosión `llamas`. Los demás efectos (`confeti`, `purpurina`, `serpentinas`, `pompas`,
+  `estrellas`, `caramelos`, `polvos`, `nieve`) los dibuja el motor (`js/web/explosiones.js`); el paquete los elige en
+  `explosion` (ver [paquete.schema.json](paquete.schema.json)).
 
 ### muro.glb y bloque.glb
 - Material `muro` / `bloque`: si un nivel usa una imagen propia para muros o bloques, sustituye a ese material

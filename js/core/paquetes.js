@@ -13,6 +13,8 @@ export const EFECTOS = ['puntos', 'bomba', 'alcance', 'velocidad', 'patada', 'at
 export const OBJETIVOS = ['exit', 'key-exit', 'enemies-exit', 'enemies-key-exit', 'enemies'];
 export const ESTILOS_CARA = ['card', 'cutout'];
 export const MODELOS = ['personaje', 'bomba', 'llama', 'bloque', 'objeto', 'llave', 'salida'];
+// Efectos de explosión: 'llamas' (con el modelo «llama» del paquete) y los de js/web/explosiones.js
+export const EXPLOSIONES = ['llamas', 'confeti', 'purpurina', 'serpentinas', 'pompas', 'estrellas', 'caramelos', 'polvos', 'nieve'];
 export const SONIDOS = ['bomba', 'explosion', 'muerte', 'moneda', 'mejora', 'aparece', 'patada', 'golpe', 'enemigoMuere', 'victoria', 'cuentaAtras', 'oleada'];
 /* Tipo de cada regla: n = número ≥ 0, b = sí/no, o una lista de valores */
 export const REGLAS = {
@@ -233,6 +235,18 @@ export function validarPaquete(P, { completo = false } = {}) {
       }
     }
   }
+  if (P.explosion !== undefined) {
+    if (!esObj(P.explosion)) err('explosion: debe ser un objeto');
+    else {
+      const E = P.explosion, conocida = (v, n) => { if (!EXPLOSIONES.includes(v)) err(`${n}: no es una explosión del motor (${EXPLOSIONES.join(', ')})`); };
+      if (E.porDefecto !== undefined) conocida(E.porDefecto, 'explosion.porDefecto');
+      if (E.opciones !== undefined) {
+        if (!Array.isArray(E.opciones)) err('explosion.opciones: debe ser una lista');
+        else E.opciones.forEach((v, i) => conocida(v, `explosion.opciones[${i}]`));
+      }
+      for (const c of Object.keys(E)) if (!['porDefecto', 'opciones'].includes(c)) aviso(`explosion.${c}: no se conoce (se ignora)`);
+    }
+  }
   if (P.fondos !== undefined) lista(P.fondos, 'fondos', (f, n) => { texto(f.nombre, `${n}.nombre`); bool(f.usar, `${n}.usar`); });
   if (P.iconos !== undefined && !esObj(P.iconos)) err('iconos: debe ser un objeto');
   if (P.sonidos !== undefined) {
@@ -299,6 +313,13 @@ function mezclar(a, b) {
     return r;
   }
   return b;
+}
+/* Explosiones que ofrece un paquete: la de por defecto primero y luego las demás opciones, sin repetir ni
+   desconocidas. Sin nada, las llamas de siempre. */
+export function explosionesDe(P) {
+  const E = P?.explosion || {}, r = [];
+  for (const v of [E.porDefecto, ...(Array.isArray(E.opciones) ? E.opciones : [])]) if (EXPLOSIONES.includes(v) && !r.includes(v)) r.push(v);
+  return r.length ? r : ['llamas'];
 }
 export const fusionar = (...capas) => capas.reduce((acc, c) => mezclar(acc, c), {});
 

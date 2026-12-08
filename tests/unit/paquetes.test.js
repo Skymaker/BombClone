@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validarPaquete, fusionar, cargarPaquete, rutaSegura, conRutas, catalogosDe, ErrorPaquete, OBJETIVOS, MODELOS, modeloEnUso, rutasDe } from '../../js/core/paquetes.js';
+import { validarPaquete, fusionar, cargarPaquete, rutaSegura, conRutas, catalogosDe, ErrorPaquete, OBJETIVOS, MODELOS, modeloEnUso, rutasDe, explosionesDe } from '../../js/core/paquetes.js';
 import { validarModelo } from '../../js/core/modelo-codigo.js';
 import { leerDisco } from './paquete-disco.js';
 import { PAQUETE } from './entorno.js';
@@ -230,4 +230,15 @@ test('caras, suelo, muros hechos con código y sonido de la oleada', () => {
   assert.match(errores(P({ suelo: { colores: ['#ffffff'] } })).join(), /suelo\.colores/);
   assert.match(errores(P({ suelo: { base: 'rojo' } })).join(), /suelo\.base/);
   assert.match(errores(P({ suelo: [] })).join(), /suelo: debe ser un objeto/);
+});
+
+test('explosión: la de por defecto y las que se pueden elegir', () => {
+  const P = (x) => ({ formato: 'paquete-juego', version: 1, id: 'p', ...x });
+  assert.deepEqual(errores(P({ explosion: { porDefecto: 'confeti', opciones: ['purpurina', 'nieve'] } })), []);
+  assert.match(errores(P({ explosion: { porDefecto: 'fuego' } })).join(), /explosion\.porDefecto/);
+  assert.match(errores(P({ explosion: { opciones: ['llamas', 'humo'] } })).join(), /explosion\.opciones\[1\]/);
+  assert.match(errores(P({ explosion: 'confeti' })).join(), /explosion: debe ser un objeto/);
+  assert.deepEqual(explosionesDe({}), ['llamas']);
+  assert.deepEqual(explosionesDe({ explosion: { porDefecto: 'confeti', opciones: ['purpurina', 'confeti', 'humo'] } }), ['confeti', 'purpurina']);
+  assert.deepEqual(explosionesDe({ explosion: { opciones: ['caramelos'] } }), ['caramelos']);
 });

@@ -556,6 +556,22 @@
         }
       }
     },
+    "explosion": {
+      "type": "object",
+      "description": "Efecto de la explosión. Las llamas usan el modelo «llama»; los demás los dibuja el motor. Si hay más de uno, el jugador elige en Configuración.",
+      "properties": {
+        "porDefecto": {
+          "enum": ["llamas", "confeti", "purpurina", "serpentinas", "pompas", "estrellas", "caramelos", "polvos", "nieve"],
+          "description": "El que se usa si el jugador no ha elegido otro (si no se pone, el primero de «opciones» o las llamas)."
+        },
+        "opciones": {
+          "type": "array",
+          "description": "Los demás efectos que se pueden elegir.",
+          "items": { "enum": ["llamas", "confeti", "purpurina", "serpentinas", "pompas", "estrellas", "caramelos", "polvos", "nieve"] }
+        }
+      },
+      "additionalProperties": false
+    },
     "fondos": {
       "type": "array",
       "items": {

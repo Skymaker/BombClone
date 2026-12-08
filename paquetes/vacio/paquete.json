@@ -173,6 +173,7 @@
   ],
   "muroPorDefecto": "[ID DEL MURO POR DEFECTO]",
   "suelo": { "colores": ["[COLOR DE LAS CASILLAS 1]", "[COLOR DE LAS CASILLAS 2]"], "base": "[COLOR DE LA BASE DEL TABLERO]", "imagen": "[IMAGEN DE UNA CASILLA DEL SUELO]" },
+  "explosion": { "porDefecto": "llamas", "opciones": ["llamas", "confeti", "purpurina", "serpentinas", "pompas", "estrellas", "caramelos", "polvos", "nieve"] },
 
   "fondos": [
     { "id": "[ID DEL FONDO 1]", "nombre": "[NOMBRE DEL FONDO 1]", "imagen": "[IMAGEN DEL FONDO 1]" }

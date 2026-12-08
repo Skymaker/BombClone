@@ -83,6 +83,9 @@ que siguen su propio formato). No se admite JavaScript en un paquete: solo datos
   muro puede ser un `.glb` (`modelo`) o un modelo hecho con código (`codigo`, `.json`).
 - **suelo**: los dos `colores` de las casillas, el color de la `base` del tablero y, si se quiere, la `imagen` de una
   casilla (se repite en todas). Un nivel con imagen de suelo propia la sustituye.
+- **explosion**: el efecto de la explosión por defecto (`porDefecto`) y los demás que el jugador puede elegir en
+  Configuración (`opciones`): `llamas` (con el modelo «llama»), `confeti`, `purpurina`, `serpentinas`, `pompas`,
+  `estrellas`, `caramelos`, `polvos` o `nieve`. Borra las que no quieras; sin este bloque, llamas.
 - **fondos**: imágenes de fondo que se ofrecen en Configuración (1920 px por el lado largo, `.webp` o `.jpg`).
   `"usar": false` deja uno (también heredado) sin usar.
 - **iconos**: iconos propios o que sustituyen a los del juego. La clave es su nombre (el mismo que se pone en `icono`).

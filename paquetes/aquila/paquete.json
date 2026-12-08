@@ -189,6 +189,10 @@
     "colores": ["#eef4fb", "#dce7f4"],
     "base": "#2b3f6b"
   },
+  "explosion": {
+    "porDefecto": "confeti",
+    "opciones": ["purpurina", "serpentinas", "pompas", "estrellas", "caramelos", "polvos", "nieve"]
+  },
   "fondos": [
     {
       "id": "noche",

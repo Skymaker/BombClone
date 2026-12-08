@@ -180,7 +180,7 @@
 <div id="toast" class="toast" role="status"></div>
 
 <script type="module">
-import { REGLAS, OBJETIVOS, COMPORTAMIENTOS, EFECTOS, ESTILOS_CARA, MODELOS, SONIDOS, AJUSTES_JEFE, ID_PAQUETE, TRAJE_BASICO, validarPaquete,
+import { REGLAS, OBJETIVOS, COMPORTAMIENTOS, EFECTOS, ESTILOS_CARA, MODELOS, SONIDOS, EXPLOSIONES, AJUSTES_JEFE, ID_PAQUETE, TRAJE_BASICO, validarPaquete,
   normalizarCapa, modeloEnUso } from './js/core/paquetes.js';
 import { validarModelo } from './js/core/modelo-codigo.js';
 import { leerPaqueteZip, paqueteZip, archivosDelPaquete, archivosQueFaltan, mimeDe } from './js/core/paquetes-zip.js';
@@ -799,7 +799,27 @@ function pintarModelos(p) {
     h('div', { class: 'pestanas', role: 'tablist' }, pestanas.map(k => h('button', { type: 'button', role: 'tab', class: k === S.modelo ? 'activa' : '', 'aria-selected': String(k === S.modelo),
       onclick: () => { S.modelo = k; render(); } }, k === 'muros' ? 'Muros' : MODELO[k]))));
   if (S.modelo === 'muros') return pintarMuros(p);
+  if (S.modelo === 'llama') pintarExplosion(p);
   pintarModelo(p, S.modelo);
+}
+
+/* Efecto de la explosión: el de por defecto y los que el jugador puede elegir en Configuración */
+const EXPLOSION = { llamas: 'Llamas (el modelo «llama»)', confeti: 'Confeti', purpurina: 'Purpurina', serpentinas: 'Serpentinas',
+  pompas: 'Pompas de jabón', estrellas: 'Estrellas doradas', caramelos: 'Caramelos', polvos: 'Polvos de colores', nieve: 'Bolas de nieve' };
+function pintarExplosion(p) {
+  const ops = efectivo(['explosion', 'opciones']) || [];
+  const marcar = (v, si) => {
+    const L = (efectivo(['explosion', 'opciones']) || []).filter(x => x !== v);
+    if (si) L.push(v);
+    ponerEn(S.datos, ['explosion', 'opciones'], EXPLOSIONES.filter(x => L.includes(x)));
+    cambio(); render();
+  };
+  anadir(p, h('h3', {}, 'Efecto de la explosión'),
+    intro('Las llamas usan el modelo «llama» de abajo; los demás efectos los dibuja el juego. Si hay más de uno, el jugador elige en Configuración.'),
+    rejilla(campo({ camino: ['explosion', 'porDefecto'], etiqueta: 'Por defecto', tipo: 'opciones', opciones: EXPLOSIONES.map(v => [v, EXPLOSION[v] || v]), alCambiar: () => render() })),
+    h('fieldset', { class: 'campo ancho' }, h('legend', {}, 'También se pueden elegir'),
+      h('div', { class: 'linea', style: 'flex-wrap:wrap;gap:4px 14px' }, EXPLOSIONES.map(v => h('label', { style: 'display:inline-flex;align-items:center;gap:6px;margin:0' },
+        h('input', { type: 'checkbox', style: 'width:auto;margin:0', checked: ops.includes(v), onchange: e => marcar(v, e.target.checked) }), ' ', EXPLOSION[v] || v)))));
 }
 
 /* El JSON de un modelo con código: el propio (archivo del paquete) o el heredado (URL) */

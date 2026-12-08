@@ -12,6 +12,7 @@
     "juego": "[APARTADO JUEGO]",
     "mejorasAleatorias": "[OPCIÓN MEJORAS ALEATORIAS (usa {valor})]",
     "sonido": "[OPCIÓN SONIDO (usa {valor})]",
+    "explosion": "[OPCIÓN EXPLOSIÓN (usa {valor})]",
     "pantallaCompleta": "[OPCIÓN PANTALLA COMPLETA (usa {valor})]",
     "fondo": "[APARTADO FONDO]",
     "colorDegradado": "[TEXTO DEL COLOR DEL DEGRADADO]",
@@ -117,5 +118,16 @@
     "volver": "[TEXTO DEL BOTÓN VOLVER AL JUEGO]",
     "noDisponible": "[AVISO AR NO DISPONIBLE]",
     "sinControles": "[AVISO AR SIN CONTROLES EN PANTALLA]"
+  },
+  "explosiones": {
+    "llamas": "[NOMBRE DE LA EXPLOSIÓN LLAMAS]",
+    "confeti": "[NOMBRE DE LA EXPLOSIÓN CONFETI]",
+    "purpurina": "[NOMBRE DE LA EXPLOSIÓN PURPURINA]",
+    "serpentinas": "[NOMBRE DE LA EXPLOSIÓN SERPENTINAS]",
+    "pompas": "[NOMBRE DE LA EXPLOSIÓN POMPAS]",
+    "estrellas": "[NOMBRE DE LA EXPLOSIÓN ESTRELLAS]",
+    "caramelos": "[NOMBRE DE LA EXPLOSIÓN CARAMELOS]",
+    "polvos": "[NOMBRE DE LA EXPLOSIÓN POLVOS]",
+    "nieve": "[NOMBRE DE LA EXPLOSIÓN NIEVE]"
   }
 }
