@@ -243,6 +243,14 @@
               "emblema": {
                 "type": "string",
                 "description": "Texto corto de la chapa del pecho."
+              },
+              "seleccionable": {
+                "type": "boolean",
+                "description": "false: no sale para elegir en Caras y trajes (sí lo lleva si es el traje con el que se empieza o si lo pone un nivel)."
+              },
+              "quitar": {
+                "type": "boolean",
+                "description": "true: quita el traje heredado. El básico (basic) no se puede quitar."
               }
             }
           }
@@ -301,6 +309,10 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100000
+          },
+          "incluir": {
+            "type": "boolean",
+            "description": "false: el enemigo (heredado o no) no está en el juego; en los niveles se cambia por otro con el mismo comportamiento o se quita."
           },
           "ajustes": {
             "type": "object",
@@ -404,48 +416,72 @@
           "especial": {
             "type": "boolean",
             "description": "No se pone en los niveles: lo suelta el jefe (efecto «tiempo»)."
+          },
+          "incluir": {
+            "type": "boolean",
+            "description": "false: el objeto no está en el juego (ni en las mejoras al azar o de fogueo); en los niveles se cambia por otro con el mismo efecto o se quita. La llave no se puede dejar fuera."
           }
         }
       }
     },
     "modelos": {
       "type": "object",
+      "description": "Modelo de cada pieza: un .glb, uno hecho con código (.json, formato «modelo-codigo» de docs/MODELOS.md) o los dos.",
+      "$defs": {
+        "ruta": {
+          "type": "string",
+          "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "modelo": {
+          "oneOf": [
+            {
+              "$ref": "#/properties/modelos/$defs/ruta",
+              "description": "Un .glb o un .json (hecho con código)."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "codigo": {
+                  "$ref": "#/properties/modelos/$defs/ruta",
+                  "description": "Modelo hecho con código (.json). Si falta, el heredado."
+                },
+                "glb": {
+                  "$ref": "#/properties/modelos/$defs/ruta",
+                  "description": "Modelo 3D (.glb, con sus texturas)."
+                },
+                "usarGlb": {
+                  "type": "boolean",
+                  "description": "false: no se usa el .glb (propio o heredado), sino el hecho con código."
+                }
+              }
+            }
+          ]
+        }
+      },
       "additionalProperties": false,
       "properties": {
         "personaje": {
-          "type": "string",
-          "description": "Archivo .glb; sin él, el modelo hecho con código.",
-          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          "$ref": "#/properties/modelos/$defs/modelo"
         },
         "bomba": {
-          "type": "string",
-          "description": "Archivo .glb; sin él, el modelo hecho con código.",
-          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          "$ref": "#/properties/modelos/$defs/modelo"
         },
         "llama": {
-          "type": "string",
-          "description": "Archivo .glb; sin él, el modelo hecho con código.",
-          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          "$ref": "#/properties/modelos/$defs/modelo"
         },
         "bloque": {
-          "type": "string",
-          "description": "Archivo .glb; sin él, el modelo hecho con código.",
-          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          "$ref": "#/properties/modelos/$defs/modelo"
         },
         "objeto": {
-          "type": "string",
-          "description": "Archivo .glb; sin él, el modelo hecho con código.",
-          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          "$ref": "#/properties/modelos/$defs/modelo"
         },
         "llave": {
-          "type": "string",
-          "description": "Archivo .glb; sin él, el modelo hecho con código.",
-          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          "$ref": "#/properties/modelos/$defs/modelo"
         },
         "salida": {
-          "type": "string",
-          "description": "Archivo .glb; sin él, el modelo hecho con código.",
-          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          "$ref": "#/properties/modelos/$defs/modelo"
         }
       }
     },
@@ -468,6 +504,10 @@
             "type": "string",
             "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
             "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          },
+          "usarGlb": {
+            "type": "boolean",
+            "description": "false: no se usa el .glb del muro sino su versión hecha con código (basalto y mármol)."
           }
         }
       }
@@ -493,6 +533,10 @@
             "type": "string",
             "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
             "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          },
+          "usar": {
+            "type": "boolean",
+            "description": "false: el fondo (heredado o no) no se puede elegir en el juego."
           }
         }
       }

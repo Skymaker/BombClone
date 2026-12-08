@@ -70,6 +70,17 @@
   details.tarjeta > .dentro{padding:4px 12px 12px}
   .marca{font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid var(--borde);color:var(--suave)}
   .marca.propio{border-color:var(--propio);color:var(--propio)}
+  .marca.fuera{border-color:var(--error);color:var(--error)}
+  details.tarjeta.fuera > summary > b,details.tarjeta.fuera > summary > img,details.tarjeta.fuera > summary > span:not(.marca){opacity:.45}
+  .pestanas{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 14px;border-bottom:1px solid var(--borde)}
+  .pestanas button{border:0;border-radius:6px 6px 0 0;background:none;padding:6px 12px}
+  .pestanas button.activa{background:var(--fila);box-shadow:inset 0 -2px 0 var(--acento)}
+  .modelo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  .modelo .lienzo{width:100%;height:300px;border:1px solid var(--borde);border-radius:8px;background:radial-gradient(#2a3366,#11142a);display:block}
+  .modelo .enUso{font-size:13px;margin:6px 0 0;color:var(--suave)}
+  .materiales{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 12px}
+  .materiales .campo label{font-weight:400}
+  @media (max-width:1300px){ .modelo{grid-template-columns:1fr} }
   .botones{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 
   .textos .grupo{margin-bottom:14px}
@@ -110,6 +121,14 @@
     .textos .fila{grid-template-columns:1fr}
   }
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
 </head>
 <body>
 <header class="barra">
@@ -161,9 +180,11 @@
 <div id="toast" class="toast" role="status"></div>
 
 <script type="module">
-import { REGLAS, OBJETIVOS, COMPORTAMIENTOS, EFECTOS, ESTILOS_CARA, MODELOS, SONIDOS, AJUSTES_JEFE, ID_PAQUETE, validarPaquete } from './js/core/paquetes.js';
+import { REGLAS, OBJETIVOS, COMPORTAMIENTOS, EFECTOS, ESTILOS_CARA, MODELOS, SONIDOS, AJUSTES_JEFE, ID_PAQUETE, TRAJE_BASICO, validarPaquete,
+  normalizarCapa, modeloEnUso } from './js/core/paquetes.js';
+import { validarModelo } from './js/core/modelo-codigo.js';
 import { leerPaqueteZip, paqueteZip, archivosDelPaquete, archivosQueFaltan, mimeDe } from './js/core/paquetes-zip.js';
-import { leerDe, ponerEn, quitarDe, vacio, paqueteNuevo, variableCss, ponerVariableCss, textosPlanos, extension,
+import { leerDe, ponerEn, quitarDe, vacio, paqueteNuevo, variableCss, ponerVariableCss, textosPlanos, extension, rutaNueva,
   grupoDesdeNiveles, grupoDesdeZip, archivosDeCarpeta } from './js/core/paked.js';
 import { Store, loadGroups } from './js/core/almacen.js';
 import { ICONS, ic } from './js/core/iconos.js';
@@ -176,7 +197,7 @@ const BORRADOR = 'pakedBorrador';
 
 /* Estado: la capa que se edita (datos + archivos), lo heredado (padre: el paquete del que hereda, ya cargado), y el
    texto de su hoja de estilo y de sus textos, que viven en archivos */
-const S = { datos: null, archivos: {}, padre: null, padreError: '', cssPadre: {}, css: '', textos: {}, seccion: 'ficha',
+const S = { datos: null, archivos: {}, padre: null, padreError: '', cssPadre: {}, css: '', textos: {}, seccion: 'ficha', modelo: 'personaje',
   cambiado: false, fuentes: null, errores: [], avisos: [] };
 
 /* ---------- Utilidades de la página ---------- */
@@ -245,7 +266,7 @@ function pintarTitulo() {
 
 /* ---------- Abrir ---------- */
 async function abrir(datos, archivos = {}, { cambiado = false } = {}) {
-  S.datos = JSON.parse(JSON.stringify(datos));
+  S.datos = normalizarCapa(JSON.parse(JSON.stringify(datos)));   // modelos en la forma { codigo, glb, usarGlb }
   S.archivos = { ...archivos };
   S.cambiado = cambiado;
   await cargarPadre();
@@ -262,7 +283,7 @@ async function cargarPadre() {
   if (!id) return;
   try {
     if (id === S.datos.id) throw new Error('un paquete no puede heredar de sí mismo');
-    S.padre = await S.fuentes.probarPaquete(id);
+    S.padre = await S.fuentes.probarPaquete(id, null, { filtrar: false });   // con lo que deja fuera, para enseñarlo
     for (const url of S.padre.css || []) {
       const css = await fetch(url).then(r => r.ok ? r.text() : '').catch(() => '');
       for (const [n] of VARIABLES) { const v = variableCss(css, n); if (v) S.cssPadre[n] = v; }
@@ -316,6 +337,12 @@ async function validar() {
   const errores = [...v.errores], avisos = [...v.avisos];
   errores.push(...archivosQueFaltan(S.datos, S.archivos).map(f => `Falta el archivo de ${f}`));
   if (S.padreError) errores.push(S.padreError);
+  for (const k of MODELOS) {
+    const r = propio(['modelos', k, 'codigo']);
+    if (!r || !S.archivos[r]) continue;
+    try { errores.push(...validarModelo(JSON.parse(await S.archivos[r].text())).errores.map(e => `${r}: ${e}`)); }
+    catch (e) { errores.push(`${r}: no es JSON válido (${e.message})`); }
+  }
   if (!errores.length) {
     try {
       const P = await S.fuentes.probarPaquete(S.datos.id, { id: S.datos.id, datos: S.datos, archivos: S.archivos });
@@ -437,14 +464,17 @@ function campoArchivo(o) {
   return caja;
 }
 const rejilla = (...hijos) => h('div', { class: 'rejilla' }, ...hijos);
-function tarjeta({ titulo, id, color, icono, etiqueta, esPropio, nuevo, abierta, quitar }, ...cuerpo) {
-  const d = h('details', { class: 'tarjeta', 'data-id': id },
+/* fuera: texto de la marca roja (no se usa en el paquete) · botones: [[texto, fn, clase]] además de «quitar» */
+function tarjeta({ titulo, id, color, icono, etiqueta, esPropio, nuevo, abierta, quitar, fuera, botones = [] }, ...cuerpo) {
+  const todos = [...botones, quitar ? [nuevo ? 'Quitar' : 'Deshacer los cambios', quitar, 'peligro'] : null].filter(Boolean);
+  const d = h('details', { class: 'tarjeta' + (fuera ? ' fuera' : ''), 'data-id': id },
     h('summary', {}, icono ? iconoVista(icono) : null, color ? h('span', { class: 'muestra', style: `background:${color}` }) : null,
       h('b', {}, titulo || id.split(':').pop()), h('span', { class: 'id' }, id.split(':').pop()),
+      fuera ? h('span', { class: 'marca fuera' }, fuera) : null,
       nuevo ? h('span', { class: 'marca propio' }, 'nuevo') : esPropio ? h('span', { class: 'marca propio' }, 'cambiado') : null,
       etiqueta ? h('span', { class: 'etq' }, etiqueta) : null),
     h('div', { class: 'dentro' }, ...cuerpo,
-      quitar ? h('div', { class: 'botones' }, h('button', { type: 'button', class: 'peligro', onclick: quitar }, nuevo ? 'Quitar' : 'Deshacer los cambios')) : null));
+      todos.length ? h('div', { class: 'botones' }, todos.map(([t, fn, c]) => h('button', { type: 'button', class: c || null, onclick: fn }, t))) : null));
   if (abierta || abiertas.has(id)) d.open = true;
   d.addEventListener('toggle', () => d.open ? abiertas.add(id) : abiertas.delete(id));
   return d;
@@ -481,7 +511,17 @@ const AJUSTE = {
 };
 const SONIDO = { bomba: 'Poner una bomba', explosion: 'Explosión', muerte: 'Morir', moneda: 'Coger puntos', mejora: 'Coger una mejora', aparece: 'Aparece un objeto',
   patada: 'Patada a una bomba', golpe: 'Golpe al jefe', enemigoMuere: 'Muere un enemigo', victoria: 'Victoria', cuentaAtras: 'Cuenta atrás' };
-const MODELO = { personaje: 'Personaje (jugador y enemigos)', bomba: 'Bomba', llama: 'Llama', bloque: 'Bloque rompible', objeto: 'Objeto (caja de mejora)', llave: 'Llave', salida: 'Salida' };
+const MODELO = { personaje: 'Personajes', bomba: 'Bomba', llama: 'Llama', bloque: 'Bloque rompible', objeto: 'Objeto', llave: 'Llave', salida: 'Salida' };
+/* Lo que el juego busca en cada modelo (por nombre): hay que conservarlo al cambiarlo. Más en docs/MODELOS.md */
+const MODELO_AYUDA = {
+  personaje: 'Jugador y enemigos (el jefe, al doble de tamaño). Piezas que anima: cuerpo, piernaI, piernaD, brazoI, brazoD (y antebrazoI/D si las hay). Material «piel»: se tiñe con el color de cada uno. Accesorios de enemigo: acc_<accesorio> (acc_<accesorio>_cara, encima de la cara); trajes: traje_<pieza>. La cara la pone el juego.',
+  bomba: 'Pieza «bola» (rueda con la patada) y «chispa» (parpadea). Mide unos 0,8 de alto.',
+  llama: 'Una lengua de fuego de 1 de alto: el juego pone varias por casilla y las estira y mueve.',
+  bloque: 'El bloque que se rompe. Material «bloque»: lo cambia la imagen de bloque de un nivel.',
+  objeto: 'Ficha de los objetos: material «cara» (lleva el dibujo de cada objeto) y «borde» (su color).',
+  llave: 'La llave: el juego la escala a ~0,6, la hace latir y le pone un halo.',
+  salida: 'Pieza «remolino» (círculo de radio 1: el juego pinta encima el remolino al abrirse) y material «luz» (se enciende al abrirse). Gira despacio.',
+};
 const textoObjetivo = k => S.padre?.textosCargados?.objetivos?.[k] || k;
 
 const SECCIONES = [
@@ -610,8 +650,16 @@ function pintarTextos(p) {
       if (!grupos.has(g)) grupos.set(g, []);
       const fila = h('div', { class: 'fila' + (vp !== undefined ? ' propio' : '') });
       const largo = String(vh || vp || '').length > 70 || /\n/.test(vh || vp || '');
+      // Al entrar en un texto sin cambiar se copia el heredado, para retocarlo; si se sale sin tocarlo, sigue heredado
+      const esPropioAhora = () => leerDe(S.textos, c.split('.')) !== undefined;
       const entrada = h(largo ? 'textarea' : 'input', { value: vp ?? '', placeholder: vh ?? '', rows: largo ? 3 : null, 'aria-label': c,
-        oninput: e => { ponerEn(S.textos, c.split('.'), e.target.value === '' ? undefined : e.target.value); fila.classList.toggle('propio', e.target.value !== ''); reset.hidden = e.target.value === ''; guardarTextos(); } });
+        onfocus: e => { if (!esPropioAhora() && e.target.value === '' && typeof vh === 'string') { e.target.value = vh; e.target.select(); } },
+        onblur: e => { if (!esPropioAhora()) e.target.value = ''; },
+        oninput: e => {
+          const v = e.target.value, mio = v !== '' && v !== vh;      // igual que el heredado = no es un cambio
+          ponerEn(S.textos, c.split('.'), mio ? v : undefined);
+          fila.classList.toggle('propio', mio); reset.hidden = !mio; guardarTextos();
+        } });
       const reset = h('button', { type: 'button', class: 'mini', title: 'Volver al heredado', hidden: vp === undefined ? true : null,
         onclick: () => { entrada.value = ''; entrada.dispatchEvent(new Event('input')); } }, '↺');
       fila.append(h('code', {}, c), entrada, reset);
@@ -620,14 +668,14 @@ function pintarTextos(p) {
     lista.replaceChildren(...[...grupos].map(([g, filas]) => h('div', { class: 'grupo' }, h('h3', {}, g), filas)));
     if (!grupos.size) lista.append(h('p', { class: 'vacio' }, 'Ningún texto coincide.'));
   }
-  anadir(p, intro(`Todos los textos de la interfaz, en «${idioma()}». Vacío = el heredado. Marcas: **negrita**, {ic:icono} para un icono, y {dato} donde el juego pone un valor (déjalo igual).`),
+  anadir(p, intro(`Todos los textos de la interfaz, en «${idioma()}». Vacío = el heredado; al pulsar en uno se copia el heredado para cambiarlo. Marcas: **negrita**, {ic:icono} para un icono, y {dato} donde el juego pone un valor (déjalo igual).`),
     idioma() !== herIdioma ? h('p', { class: 'nota', style: 'color:var(--aviso)' }, `El paquete del que hereda está en «${herIdioma}»: sus textos no se usan en «${idioma()}», así que hay que escribirlos todos (los que se ven son de referencia).`) : null,
     h('div', { class: 'linea', style: 'margin-bottom:10px' }, buscar, h('label', { class: 'linea', style: 'white-space:nowrap' }, soloPropios, 'Solo los cambiados')),
     lista);
   pintarLista();
 }
 function pintarReglas(p) {
-  const objetos = clavesDe(['objetos']).filter(k => !efectivo(['objetos', k, 'especial']));
+  const objetos = clavesDe(['objetos']).filter(k => !efectivo(['objetos', k, 'especial']) && !fueraDe('objetos', k));
   anadir(p, intro('Valores por defecto de las partidas (cada nivel puede cambiarlos).'), rejilla(Object.entries(REGLAS).map(([k, t]) => {
     const [etq, paso] = REGLA[k];
     if (t === 'n') return campo({ camino: ['reglas', k], etiqueta: etq, tipo: 'numero', min: 0, max: 10000, paso });
@@ -640,19 +688,42 @@ function pintarReglas(p) {
 }
 function pintarJugador(p) {
   const trajes = idsDe(['jugador', 'trajes']);
-  anadir(p, intro('El personaje del jugador y los trajes que puede elegir.'), rejilla(
+  const quitado = t => efectivo(['jugador', 'trajes', { id: t }, 'quitar']) === true;
+  const inicial = efectivo(['jugador', 'traje']);
+  anadir(p, intro('El personaje del jugador y los trajes. Se pueden quitar todos menos el básico; uno que no se pueda elegir solo lo lleva el jugador si es el del principio o si lo pone un nivel.'), rejilla(
     campo({ camino: ['jugador', 'color'], etiqueta: 'Color del jugador', tipo: 'color' }),
     campo({ camino: ['jugador', 'estiloCara'], etiqueta: 'Estilo de la cara', tipo: 'opciones', opciones: ESTILOS_CARA.map(v => [v, v === 'card' ? 'Tarjeta' : 'Recortada']) }),
-    campo({ camino: ['jugador', 'traje'], etiqueta: 'Traje con el que empieza', tipo: 'opciones', opciones: trajes.map(t => [t, efectivo(['jugador', 'trajes', { id: t }, 'nombre']) || t]) }),
+    campo({ camino: ['jugador', 'traje'], etiqueta: 'Traje con el que empieza', tipo: 'opciones', alCambiar: () => render(),
+      opciones: trajes.filter(t => !quitado(t)).map(t => [t, efectivo(['jugador', 'trajes', { id: t }, 'nombre']) || t]) }),
   ), h('h3', {}, 'Trajes'), trajes.map(t => {
     const c = ['jugador', 'trajes', { id: t }];
-    const nuevo = !heredado(c), mio = propio(c);
-    return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `traje:${t}`, icono: efectivo([...c, 'icono']), nuevo, esPropio: mio && Object.keys(mio).length > 1,
-      quitar: mio ? () => { quitarDe(S.datos, c); if (!propio(['jugador', 'trajes'])?.length) quitarDe(S.datos, ['jugador', 'trajes']); cambio(); render(); } : null },
-    rejilla(
+    const nuevo = !heredado(c), mio = propio(c), fuera = quitado(t);
+    const cambios = mio ? Object.keys(mio).filter(k => !['id', 'quitar'].includes(k)) : [];
+    const limpiarLista = () => { if (!propio(['jugador', 'trajes'])?.length) quitarDe(S.datos, ['jugador', 'trajes']); };
+    const botones = [];
+    if (t === TRAJE_BASICO) { /* el básico no se puede quitar */ }
+    else if (nuevo) botones.push(['Quitar', () => { quitarDe(S.datos, c); limpiarLista(); cambio(); render(); }, 'peligro']);
+    else if (fuera) botones.push(['Recuperar', () => {
+      if (heredado([...c, 'quitar']) === true) ponerEn(S.datos, [...c, 'quitar'], false); else { quitarDe(S.datos, [...c, 'quitar']); if (Object.keys(propio(c) || {}).length <= 1) { quitarDe(S.datos, c); limpiarLista(); } }
+      cambio(); render();
+    }]);
+    else botones.push(['Quitar del paquete', () => {
+      if (t === inicial) return toast('Es el traje con el que se empieza: elige otro antes de quitarlo');
+      ponerEn(S.datos, [...c, 'quitar'], true); cambio(); render();
+    }, 'peligro']);
+    if (!nuevo && cambios.length) botones.push(['Deshacer los cambios', () => {
+      const q = propio([...c, 'quitar']); quitarDe(S.datos, c); if (q !== undefined) ponerEn(S.datos, [...c, 'quitar'], q); limpiarLista(); cambio(); render();
+    }, 'peligro']);
+    return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `traje:${t}`, icono: efectivo([...c, 'icono']), nuevo, esPropio: cambios.length > 0,
+      fuera: fuera ? 'quitado' : efectivo([...c, 'seleccionable']) === false ? 'no se elige' : null,
+      etiqueta: t === inicial ? 'el del principio' : '', botones },
+    t === TRAJE_BASICO ? h('p', { class: 'nota' }, 'El traje básico no se puede quitar.') : null,
+    fuera ? h('p', { class: 'nota' }, 'Quitado: no está en el juego con este paquete.') : rejilla(
       campo({ camino: [...c, 'nombre'], etiqueta: 'Nombre' }),
       campo({ camino: [...c, 'icono'], etiqueta: 'Icono', tipo: 'icono' }),
-      campo({ camino: [...c, 'pieza'], etiqueta: 'Pieza del modelo', ayuda: 'Muestra las piezas traje_<pieza> del personaje.glb' }),
+      campo({ camino: [...c, 'seleccionable'], etiqueta: 'Se puede elegir en el juego', tipo: 'sino', heredado: heredado([...c, 'seleccionable']) ?? true,
+        ayuda: 'En Caras y trajes', alCambiar: () => render() }),
+      campo({ camino: [...c, 'pieza'], etiqueta: 'Pieza del modelo', ayuda: 'Muestra las piezas traje_<pieza> del modelo personaje' }),
       campo({ camino: [...c, 'emblema'], etiqueta: 'Emblema del pecho', ayuda: 'Texto corto' }),
     ));
   }), h('div', { class: 'botones' }, h('button', { type: 'button', onclick: () => {
@@ -661,20 +732,26 @@ function pintarJugador(p) {
     abiertas.add(`traje:${id}`); cambio(); render();
   } }, 'Añadir traje…')));
 }
+/* «incluir» de un enemigo u objeto (sí por defecto) */
+const fueraDe = (clave, k) => efectivo([clave, k, 'incluir']) === false;
 function tipos(p, clave, que, cuerpo, nuevoTipo, etiqueta) {
   const ids = clavesDe([clave]);
   anadir(p, ids.map(k => {
     const c = [clave, k], nuevo = !heredado(c), mio = propio(c);
     return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `${clave}:${k}`, icono: efectivo([...c, 'icono']), color: efectivo([...c, 'color']),
-      etiqueta: etiqueta(k), nuevo, esPropio: !!mio, quitar: mio ? () => { quitarDe(S.datos, c); cambio(); render(); } : null }, cuerpo(c, k));
+      etiqueta: etiqueta(k), nuevo, esPropio: !!mio, fuera: fueraDe(clave, k) ? 'no incluido' : null,
+      quitar: mio ? () => { quitarDe(S.datos, c); cambio(); render(); } : null },
+    rejilla(campo({ camino: [...c, 'incluir'], etiqueta: 'Incluir en el paquete', tipo: 'sino', heredado: heredado([...c, 'incluir']) ?? true,
+      ayuda: 'Si no, no sale en el juego', alCambiar: () => render() })),
+    cuerpo(c, k));
   }), h('div', { class: 'botones' }, h('button', { type: 'button', onclick: () => {
     const id = pedirId(que, ids); if (!id) return;
     ponerEn(S.datos, [clave, id], nuevoTipo(id)); abiertas.add(`${clave}:${id}`); cambio(); render();
   } }, `Añadir ${que}…`)));
 }
 function pintarEnemigos(p) {
-  const objetos = clavesDe(['objetos']).filter(k => !efectivo(['objetos', k, 'especial']));
-  anadir(p, intro('Cada enemigo tiene un comportamiento del motor; el paquete pone el nombre, el aspecto y los valores. Los niveles guardan el id del tipo. Solo puede haber un jefe.'));
+  const objetos = clavesDe(['objetos']).filter(k => !efectivo(['objetos', k, 'especial']) && !fueraDe('objetos', k));
+  anadir(p, intro('Cada enemigo tiene un comportamiento del motor; el paquete pone el nombre, el aspecto y los valores. Los niveles guardan el id del tipo. Solo puede haber un jefe. Uno que no se incluya no sale en el juego: en los niveles se cambia por otro con el mismo comportamiento o se quita.'));
   tipos(p, 'enemigos', 'enemigo', (c) => {
     const jefe = efectivo([...c, 'comportamiento']) === 'jefe';
     return [rejilla(
@@ -695,7 +772,7 @@ function pintarEnemigos(p) {
   k => efectivo(['enemigos', k, 'comportamiento']) || '');
 }
 function pintarObjetos(p) {
-  anadir(p, intro('Cada objeto tiene un efecto del motor. Tiene que haber uno (y solo uno) con efecto «llave». Los «especiales» no se ponen en los niveles: los suelta el jefe.'));
+  anadir(p, intro('Cada objeto tiene un efecto del motor. Tiene que haber uno (y solo uno) con efecto «llave», que no se puede dejar fuera. Los «especiales» no se ponen en los niveles: los suelta el jefe. Uno que no se incluya no sale en el juego ni en las mejoras al azar: en los niveles se cambia por otro con el mismo efecto o se quita.'));
   tipos(p, 'objetos', 'objeto', (c) => {
     const ef = efectivo([...c, 'efecto']);
     return rejilla(
@@ -714,18 +791,217 @@ function pintarObjetos(p) {
   k => efectivo(['objetos', k, 'efecto']) || '');
 }
 function pintarModelos(p) {
+  const pestanas = [...MODELOS, 'muros'];
+  if (!pestanas.includes(S.modelo)) S.modelo = MODELOS[0];
+  anadir(p, intro('Cada pieza del juego tiene un modelo hecho con código (un .json con las formas que lo componen, que se puede copiar y cambiar) y puede tener además un modelo 3D (.glb), que se usa en su lugar si está activado.'),
+    h('div', { class: 'pestanas', role: 'tablist' }, pestanas.map(k => h('button', { type: 'button', role: 'tab', class: k === S.modelo ? 'activa' : '', 'aria-selected': String(k === S.modelo),
+      onclick: () => { S.modelo = k; render(); } }, k === 'muros' ? 'Muros' : MODELO[k]))));
+  if (S.modelo === 'muros') return pintarMuros(p);
+  pintarModelo(p, S.modelo);
+}
+
+/* El JSON de un modelo con código: el propio (archivo del paquete) o el heredado (URL) */
+async function jsonModelo(k) {
+  const r = propio(['modelos', k, 'codigo']);
+  if (r && S.archivos[r]) return JSON.parse(await S.archivos[r].text());
+  const u = heredado(['modelos', k, 'codigo']);
+  if (!u) return null;
+  const res = await fetch(u);
+  if (!res.ok) throw new Error(`${nombreArchivo(u)}: ${res.status}`);
+  return res.json();
+}
+function ponerJsonModelo(k, M) {
+  const ruta = propio(['modelos', k, 'codigo']) || rutaNueva(S.archivos, 'modelos', k, 'json');
+  S.archivos[ruta] = new Blob([JSON.stringify(M, null, 2) + '\n'], { type: 'application/json' });
+  ponerEn(S.datos, ['modelos', k, 'codigo'], ruta);
+  cambio();
+}
+
+function pintarModelo(p, k) {
+  const c = ['modelos', k];
+  const rCod = propio([...c, 'codigo']), herCod = heredado([...c, 'codigo']);
+  const glb = efectivo([...c, 'glb']), enUso = modeloEnUso({ codigo: efectivo([...c, 'codigo']), glb, usarGlb: efectivo([...c, 'usarGlb']) });
+  const lienzo = h('canvas', { class: 'lienzo', 'aria-label': `Vista 3D: ${MODELO[k]}` });
+  const estadoVista = h('p', { class: 'enUso' });
+  const columnaVista = h('div', {}, lienzo, estadoVista,
+    h('p', { class: 'enUso' }, 'En uso: ', h('b', {}, enUso?.tipo === 'glb' ? 'el modelo 3D (.glb)' : enUso ? 'el hecho con código (.json)' : 'ninguno')));
+  const izq = h('div');
+  anadir(izq, h('p', { class: 'nota' }, MODELO_AYUDA[k]), h('h3', {}, 'Hecho con código (.json)'));
+
+  // --- Modelo con código ---
+  const entradaJson = h('input', { type: 'file', accept: '.json,application/json', onchange: async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    let M;
+    try { M = JSON.parse(await f.text()); } catch (err) { return toast(`«${f.name}» no es JSON: ${err.message}`); }
+    const v = validarModelo(M);
+    if (v.errores.length) return toast(`«${f.name}» no es un modelo válido:\n${v.errores.slice(0, 4).join('\n')}`, 7000);
+    ponerJsonModelo(k, M); render();
+  } });
+  if (!rCod) {
+    anadir(izq, h('p', {}, herCod ? `Se usa el heredado (${nombreArchivo(herCod)}).` : 'No hay ninguno (ni heredado).'),
+      h('div', { class: 'botones' },
+        herCod ? h('button', { type: 'button', class: 'prin', onclick: async () => {
+          try { ponerJsonModelo(k, await jsonModelo(k)); render(); toast('Copiado: ya puedes cambiarlo'); } catch (e) { toast(e.message); }
+        } }, 'Copiar el heredado para cambiarlo') : null,
+        entradaJson, h('button', { type: 'button', onclick: () => entradaJson.click() }, 'Subir un .json…')));
+  } else {
+    const area = h('textarea', { rows: 16, spellcheck: 'false', 'aria-label': `Instrucciones del modelo ${MODELO[k]} (JSON)`, style: 'font-family:ui-monospace,Consolas,monospace;font-size:12px' });
+    const errorJson = h('p', { class: 'nota', style: 'color:var(--error)' });
+    const materiales = h('div', { class: 'materiales' });
+    let M = null;
+    const aplicar = (nuevo, { repintarMateriales = true } = {}) => {
+      M = nuevo; ponerJsonModelo(k, M);
+      area.value = JSON.stringify(M, null, 2);
+      if (repintarMateriales) pintarMateriales();
+      clearTimeout(lienzo.espera); lienzo.espera = setTimeout(verModelo, 150);
+    };
+    const pintarMateriales = () => {
+      materiales.replaceChildren();
+      for (const [n, m] of Object.entries(M?.materiales || {})) {
+        if (m.motor) continue;
+        for (const [campoM, etq] of [['color', n], ['emisivo', `${n} (brillo)`]]) {
+          if (campoM === 'emisivo' && !m.emisivo) continue;
+          const id = `mat-${n}-${campoM}`;
+          const val = esHex(m[campoM]) ? m[campoM] : '#ffffff';
+          const texto = h('input', { id, value: val, oninput: e => { if (esHex(e.target.value)) { color.value = e.target.value; poner(e.target.value); } } });
+          const color = h('input', { type: 'color', value: val, 'aria-label': `${etq} (selector)`, oninput: e => { texto.value = e.target.value; poner(e.target.value); } });
+          const poner = v => { const N = structuredClone(M); N.materiales[n][campoM] = v; aplicar(N, { repintarMateriales: false }); };
+          materiales.append(h('div', { class: 'campo' }, h('label', { for: id }, `Color de «${etq}»`), h('div', { class: 'linea' }, color, texto)));
+        }
+      }
+      if (!materiales.children.length) materiales.append(h('p', { class: 'vacio' }, 'Sin materiales con color.'));
+    };
+    area.addEventListener('change', () => {
+      let N;
+      try { N = JSON.parse(area.value); } catch (e) { errorJson.textContent = `No es JSON válido: ${e.message}`; return; }
+      const v = validarModelo(N);
+      if (v.errores.length) { errorJson.textContent = v.errores.slice(0, 6).join(' · '); return; }
+      errorJson.textContent = '';
+      aplicar(N);
+    });
+    jsonModelo(k).then(x => { M = x; area.value = JSON.stringify(M, null, 2); pintarMateriales(); }).catch(e => { errorJson.textContent = e.message; });
+    anadir(izq, h('p', { class: 'nota' }, `Propio: ${rCod}${S.archivos[rCod] ? ` · ${kb(S.archivos[rCod].size)}` : ' · ¡falta el archivo!'}`),
+      h('h3', {}, 'Colores'), materiales,
+      h('h3', {}, 'Instrucciones'),
+      h('p', { class: 'nota' }, 'Piezas (caja, cajaRedondeada, esfera, icosaedro, cilindro, cono, capsula, toro, circulo, plano, torno o grupo) con sus medidas, material, posición (pos), giro en grados (rot), escala e hijos. Los cambios se aplican al salir del cuadro. El formato está en docs/MODELOS.md.'),
+      area, errorJson,
+      h('div', { class: 'botones' },
+        h('button', { type: 'button', onclick: () => downloadBlob(S.archivos[rCod], `${k}.json`) }, 'Descargar'),
+        entradaJson, h('button', { type: 'button', onclick: () => entradaJson.click() }, 'Subir otro .json…'),
+        h('button', { type: 'button', class: 'peligro', onclick: () => {
+          if (!confirm('¿Quitar el modelo propio? Se vuelve a usar el heredado.')) return;
+          delete S.archivos[rCod]; quitarDe(S.datos, [...c, 'codigo']); limpiarModelo(k); cambio(); render();
+        } }, herCod ? 'Quitar (volver al heredado)' : 'Quitar')));
+  }
+
+  // --- Modelo 3D ---
+  anadir(izq, h('h3', {}, 'Modelo 3D (.glb)'), rejilla(
+    campoArchivo({ camino: [...c, 'glb'], etiqueta: 'Archivo .glb', tipo: 'modelo', carpeta: 'modelos', nombre: k, sinArchivo: 'Sin modelo 3D',
+      alCambiar: v => { if (!v) limpiarModelo(k); }, ayuda: 'Con texturas incluidas. Se puede abrir y retocar en Blender.' }),
+    glb ? campo({ camino: [...c, 'usarGlb'], etiqueta: 'Usar el modelo 3D', tipo: 'sino', heredado: heredado([...c, 'usarGlb']) ?? true,
+      ayuda: 'Si no, se usa el hecho con código', alCambiar: () => render() }) : null));
+
+  p.append(h('div', { class: 'modelo' }, izq, columnaVista));
+
+  // --- Vista 3D ---
+  async function verModelo() {
+    const uso = modeloEnUso({ codigo: efectivo([...c, 'codigo']), glb: efectivo([...c, 'glb']), usarGlb: efectivo([...c, 'usarGlb']) });
+    estadoVista.textContent = 'Cargando la vista…';
+    try {
+      let fuente;
+      if (uso?.tipo === 'glb') fuente = { glb: S.archivos[uso.ruta] || uso.ruta };
+      else if (uso) fuente = { json: await jsonModelo(k) };
+      else { estadoVista.textContent = 'Sin modelo.'; return; }
+      await vista3d(lienzo, fuente);
+      estadoVista.textContent = 'Arrastra para girarlo.';
+    } catch (e) { estadoVista.textContent = `No se puede ver: ${e.message}`; }
+  }
+  verModelo();
+}
+/* Si un modelo se queda sin nada propio, se quita su entrada */
+function limpiarModelo(k) {
+  const m = propio(['modelos', k]);
+  if (m && !m.codigo && !m.glb) quitarDe(S.datos, ['modelos', k]);
+  if (vacio(propio(['modelos']))) quitarDe(S.datos, ['modelos']);
+}
+
+/* Vista 3D de un modelo (Three.js se carga al usarla): fuente = { json } o { glb: Blob | URL }. Hay una sola a la vez:
+   cada lienzo guarda la suya y al cambiar el modelo solo se cambia lo que enseña */
+let vistaActual = null;
+async function vista3d(lienzo, fuente) {
+  const [THREE, { construirModelo }, { GLTFLoader }] = await Promise.all([
+    import('three'), import('./js/web/modelo-codigo.js'), import('three/addons/loaders/GLTFLoader.js')]);
+  let modelo;
+  if (fuente.json) {
+    const emblema = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    modelo = construirModelo(fuente.json, { materialMotor: () => emblema });
+  } else {
+    const loader = new GLTFLoader();
+    const gltf = fuente.glb instanceof Blob
+      ? await fuente.glb.arrayBuffer().then(buf => new Promise((ok, mal) => loader.parse(buf, '', ok, mal)))
+      : await loader.loadAsync(fuente.glb);
+    modelo = gltf.scene;
+  }
+  if (!lienzo.isConnected) return;
+  if (!lienzo.vista) { vistaActual?.parar(); lienzo.vista = vistaActual = crearVista(THREE, lienzo); }
+  lienzo.vista.poner(modelo);
+}
+function crearVista(THREE, lienzo) {
+  const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const escena = new THREE.Scene();
+  escena.add(new THREE.HemisphereLight(0xe6ecff, 0x3b2f5c, 1.15));
+  const sol = new THREE.DirectionalLight(0xffffff, 1.7); sol.position.set(-5, 14, 7); escena.add(sol);
+  const pivote = new THREE.Group(); escena.add(pivote);
+  const camara = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
+  let modelo = null, giro = 0.6, inclinado = 0.25, arrastre = null, vivo = true;
+  lienzo.onpointerdown = e => { arrastre = { x: e.clientX, y: e.clientY, g: giro, i: inclinado }; lienzo.setPointerCapture(e.pointerId); };
+  lienzo.onpointermove = e => { if (!arrastre) return; giro = arrastre.g + (e.clientX - arrastre.x) / 80; inclinado = Math.max(-1.2, Math.min(1.2, arrastre.i + (e.clientY - arrastre.y) / 120)); };
+  lienzo.onpointerup = () => { arrastre = null; };
+  const soltar = () => { if (modelo) { pivote.remove(modelo); modelo.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); } };
+  function poner(m) {
+    soltar();
+    modelo = m;
+    const caja = new THREE.Box3().setFromObject(m), tam = caja.getSize(new THREE.Vector3()), centro = caja.getCenter(new THREE.Vector3());
+    const r = Math.max(tam.x, tam.y, tam.z, 0.1);
+    m.position.sub(centro); pivote.add(m);
+    camara.near = r / 100; camara.far = r * 100;
+    camara.position.set(0, r * 0.55, r * 2.6); camara.lookAt(0, 0, 0); camara.updateProjectionMatrix();
+  }
+  function parar() {
+    vivo = false; soltar(); renderer.dispose(); renderer.forceContextLoss();
+    delete lienzo.vista;
+    if (vistaActual?.parar === parar) vistaActual = null;
+  }
+  const bucle = () => {
+    if (!vivo) return;
+    if (!lienzo.isConnected) return parar();
+    const w = lienzo.clientWidth, hh = lienzo.clientHeight;
+    if (w && hh && lienzo.width !== Math.round(w * renderer.getPixelRatio())) { renderer.setSize(w, hh, false); camara.aspect = w / hh; camara.updateProjectionMatrix(); }
+    if (!arrastre) giro += 0.006;
+    pivote.rotation.set(inclinado, giro, 0);
+    renderer.render(escena, camara);
+    requestAnimationFrame(bucle);
+  };
+  bucle();
+  return { poner, parar };
+}
+
+function pintarMuros(p) {
   const muros = idsDe(['muros']);
-  anadir(p, intro('Modelos 3D (.glb). Sin modelo, el juego usa uno hecho con código. Las piezas y tamaños que se esperan están en docs/MODELOS.md.'),
-    rejilla(MODELOS.map(k => campoArchivo({ camino: ['modelos', k], etiqueta: MODELO[k], tipo: 'modelo', carpeta: 'modelos', nombre: k, sinArchivo: 'Hecho con código' }))),
-    h('h3', {}, 'Muros'),
-    h('p', { class: 'nota' }, 'Texturas de muro que puede elegir un nivel. basalto y mármol tienen versión hecha con código.'),
+  anadir(p, h('p', { class: 'nota' }, 'Texturas de muro que puede elegir un nivel. basalto y mármol tienen además una versión hecha con código, que se usa si no hay modelo 3D o está desactivado.'),
     rejilla(campo({ camino: ['muroPorDefecto'], etiqueta: 'Muro por defecto', tipo: 'opciones', opciones: muros.map(m => [m, efectivo(['muros', { id: m }, 'nombre']) || m]) })),
     muros.map(m => {
       const c = ['muros', { id: m }], nuevo = !heredado(c), mio = propio(c);
       return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `muro:${m}`, nuevo, esPropio: mio && Object.keys(mio).length > 1,
+        fuera: efectivo([...c, 'modelo']) && efectivo([...c, 'usarGlb']) === false ? 'modelo 3D sin usar' : null,
         quitar: mio ? () => { quitarDe(S.datos, c); if (!propio(['muros'])?.length) quitarDe(S.datos, ['muros']); cambio(); render(); } : null },
       rejilla(campo({ camino: [...c, 'nombre'], etiqueta: 'Nombre' }),
-        campoArchivo({ camino: [...c, 'modelo'], etiqueta: 'Modelo del muro', tipo: 'modelo', carpeta: 'modelos', nombre: `muro-${m}`, sinArchivo: 'Hecho con código (si es basalto o mármol)' })));
+        campoArchivo({ camino: [...c, 'modelo'], etiqueta: 'Modelo del muro', tipo: 'modelo', carpeta: 'modelos', nombre: `muro-${m}`, sinArchivo: 'Hecho con código (si es basalto o mármol)' }),
+        efectivo([...c, 'modelo']) ? campo({ camino: [...c, 'usarGlb'], etiqueta: 'Usar el modelo 3D', tipo: 'sino', heredado: heredado([...c, 'usarGlb']) ?? true,
+          ayuda: 'Si no, el hecho con código', alCambiar: () => render() }) : null));
     }),
     h('div', { class: 'botones' }, h('button', { type: 'button', onclick: () => {
       const id = pedirId('muro', muros); if (!id) return;
@@ -733,15 +1009,17 @@ function pintarModelos(p) {
     } }, 'Añadir muro…')));
 }
 function pintarFondos(p) {
-  const fondos = idsDe(['fondos']);
-  anadir(p, intro('Imágenes de fondo que el jugador puede elegir en Configuración.'), rejilla(
-    campo({ camino: ['tema', 'fondo', 'inicial'], etiqueta: 'Fondo con el que empieza', tipo: 'opciones', opciones: fondos.map(f => [f, efectivo(['fondos', { id: f }, 'nombre']) || f]), ayuda: 'Sin ninguno: el degradado de color' }),
+  const fondos = idsDe(['fondos']), sinUsar = f => efectivo(['fondos', { id: f }, 'usar']) === false;
+  anadir(p, intro('Imágenes de fondo que el jugador puede elegir en Configuración. Una que no se use no sale en el juego (también las heredadas).'), rejilla(
+    campo({ camino: ['tema', 'fondo', 'inicial'], etiqueta: 'Fondo con el que empieza', tipo: 'opciones', opciones: fondos.filter(f => !sinUsar(f)).map(f => [f, efectivo(['fondos', { id: f }, 'nombre']) || f]), ayuda: 'Sin ninguno: el degradado de color' }),
     campo({ camino: ['tema', 'fondo', 'colorDegradado'], etiqueta: 'Color del degradado', tipo: 'color' }),
   ), h('h3', {}, 'Imágenes'), fondos.length ? null : h('p', { class: 'vacio' }, 'Ninguna.'), fondos.map(f => {
     const c = ['fondos', { id: f }], nuevo = !heredado(c), mio = propio(c);
-    return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `fondo:${f}`, nuevo, esPropio: mio && Object.keys(mio).length > 1,
+    return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `fondo:${f}`, nuevo, esPropio: mio && Object.keys(mio).length > 1, fuera: sinUsar(f) ? 'sin usar' : null,
       quitar: mio ? () => { const r = propio([...c, 'imagen']); if (r) delete S.archivos[r]; quitarDe(S.datos, c); if (!propio(['fondos'])?.length) quitarDe(S.datos, ['fondos']); cambio(); render(); } : null },
-    rejilla(campo({ camino: [...c, 'nombre'], etiqueta: 'Nombre' }),
+    rejilla(campo({ camino: [...c, 'usar'], etiqueta: 'Usar en el paquete', tipo: 'sino', heredado: heredado([...c, 'usar']) ?? true,
+        ayuda: 'Si no, no se puede elegir', alCambiar: () => render() }),
+      campo({ camino: [...c, 'nombre'], etiqueta: 'Nombre' }),
       campoArchivo({ camino: [...c, 'imagen'], etiqueta: 'Imagen', tipo: 'imagen', carpeta: 'fondos', nombre: f })));
   }), h('div', { class: 'botones' }, h('button', { type: 'button', onclick: () => {
     const id = pedirId('fondo', fondos); if (!id) return;
@@ -888,8 +1166,9 @@ $('#nuevoId').oninput = e => { e.target.dataset.tocado = '1'; };
 $('#dlgNuevo').onclose = async () => {
   if ($('#dlgNuevo').returnValue !== 'crear') return;
   try {
-    await abrir(paqueteNuevo({ id: $('#nuevoId').value.trim(), nombre: $('#nuevoNombre').value.trim(), hereda: $('#nuevoHereda').value }), {}, { cambiado: true });
-    S.seccion = 'ficha'; render();
+    const nuevo = paqueteNuevo({ id: $('#nuevoId').value.trim(), nombre: $('#nuevoNombre').value.trim(), hereda: $('#nuevoHereda').value });
+    S.seccion = 'ficha';           // antes de abrirlo: si se elige otro apartado mientras carga, se respeta
+    await abrir(nuevo, {}, { cambiado: true });
   } catch (e) { toast(e.message); }
 };
 $('#btnAbrir').onclick = async () => {

@@ -21,11 +21,12 @@ export const REGLAS = {
 };
 export const AJUSTES_JEFE = ['esperaEntreOleadas', 'quietoTrasOleada', 'alcance', 'bombasPorOleada', 'probabilidadFogueo', 'tiempoParaReloj'];
 
+export const TRAJE_BASICO = 'basic';                  // el traje que no se puede quitar
 export const HUECO = /\[[^\]]*\]/;                       // un hueco de la plantilla sin rellenar: "[NOMBRE DEL JUEGO]"
 export const ID_PAQUETE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const ID_TIPO = /^[a-z][a-zA-Z0-9_-]{0,31}$/;
 const EXT = {
-  imagen: /\.(png|jpe?g|webp|gif|svg)$/i, modelo: /\.glb$/i, sonido: /\.(ogg|mp3|wav|webm|m4a)$/i, svg: /\.svg$/i,
+  imagen: /\.(png|jpe?g|webp|gif|svg)$/i, modelo: /\.glb$/i, codigo: /\.json$/i, sonido: /\.(ogg|mp3|wav|webm|m4a)$/i, svg: /\.svg$/i,
   css: /\.css$/i, json: /\.(json|webmanifest)$/i, fuente: /\.(woff2?|ttf|otf)$/i,
 };
 
@@ -55,7 +56,10 @@ function recorrerRutas(P, fn) {
   campo(t, 'css', 'tema.css', 'css');
   if (Array.isArray(t?.fuentes)) t.fuentes.forEach((_, i) => campo(t.fuentes, i, `tema.fuentes[${i}]`, 'fuente'));
   for (const k of Object.keys(esObj(P.textos) ? P.textos : {})) campo(P.textos, k, `textos.${k}`, 'json');
-  for (const k of Object.keys(esObj(P.modelos) ? P.modelos : {})) campo(P.modelos, k, `modelos.${k}`, 'modelo');
+  for (const [k, m] of Object.entries(esObj(P.modelos) ? P.modelos : {})) {
+    if (typeof m === 'string') campo(P.modelos, k, `modelos.${k}`, /\.json$/i.test(m) ? 'codigo' : 'modelo');
+    else if (esObj(m)) { campo(m, 'codigo', `modelos.${k}.codigo`, 'codigo'); campo(m, 'glb', `modelos.${k}.glb`, 'modelo'); }
+  }
   (Array.isArray(P.muros) ? P.muros : []).forEach((m, i) => campo(m, 'modelo', `muros[${i}].modelo`, 'modelo'));
   (Array.isArray(P.fondos) ? P.fondos : []).forEach((f, i) => campo(f, 'imagen', `fondos[${i}].imagen`, 'imagen'));
   for (const k of Object.keys(esObj(P.iconos) ? P.iconos : {})) campo(P.iconos, k, `iconos.${k}`, 'svg');
@@ -64,7 +68,7 @@ function recorrerRutas(P, fn) {
   campo(P, 'caras', 'caras', 'carpeta');
 }
 
-/* Lista de las rutas del paquete: [{ campo, ruta, tipo }] (tipo: imagen, modelo, sonido, svg, css, json, fuente, carpeta) */
+/* Lista de las rutas del paquete: [{ campo, ruta, tipo }] (tipo: imagen, modelo, codigo, sonido, svg, css, json, fuente, carpeta) */
 export function rutasDe(P) {
   const r = [];
   recorrerRutas(clonar(P), (ruta, _, campo, tipo) => r.push({ campo, ruta, tipo }));
@@ -154,7 +158,11 @@ export function validarPaquete(P, { completo = false } = {}) {
     else {
       color(J.color, 'jugador.color'); texto(J.traje, 'jugador.traje');
       if (J.estiloCara !== undefined && !ESTILOS_CARA.includes(J.estiloCara)) err(`jugador.estiloCara: uno de ${ESTILOS_CARA.join(', ')}`);
-      if (J.trajes !== undefined) lista(J.trajes, 'jugador.trajes', (t, n) => { texto(t.nombre, `${n}.nombre`); texto(t.icono, `${n}.icono`); texto(t.pieza, `${n}.pieza`); texto(t.emblema, `${n}.emblema`); });
+      if (J.trajes !== undefined) lista(J.trajes, 'jugador.trajes', (t, n) => {
+        texto(t.nombre, `${n}.nombre`); texto(t.icono, `${n}.icono`); texto(t.pieza, `${n}.pieza`); texto(t.emblema, `${n}.emblema`);
+        bool(t.seleccionable, `${n}.seleccionable`); bool(t.quitar, `${n}.quitar`);
+        if (t.quitar === true && t.id === TRAJE_BASICO) err(`${n}: el traje básico («${TRAJE_BASICO}») no se puede quitar`);
+      });
     }
   }
   function lista(L, nombre, cada) {
@@ -174,7 +182,7 @@ export function validarPaquete(P, { completo = false } = {}) {
     for (const [k, x] of Object.entries(o)) {
       if (!ID_TIPO.test(k)) err(`${nombre}.${k}: id no válido (letras, números, _ y -)`);
       else if (!esObj(x)) err(`${nombre}.${k}: debe ser un objeto`);
-      else { texto(x.nombre, `${nombre}.${k}.nombre`); texto(x.desc, `${nombre}.${k}.desc`); texto(x.icono, `${nombre}.${k}.icono`); color(x.color, `${nombre}.${k}.color`); cada(x, `${nombre}.${k}`); }
+      else { texto(x.nombre, `${nombre}.${k}.nombre`); texto(x.desc, `${nombre}.${k}.desc`); texto(x.icono, `${nombre}.${k}.icono`); color(x.color, `${nombre}.${k}.color`); bool(x.incluir, `${nombre}.${k}.incluir`); cada(x, `${nombre}.${k}`); }
     }
   };
   tipos(P.enemigos, 'enemigos', (e, n) => {
@@ -202,11 +210,17 @@ export function validarPaquete(P, { completo = false } = {}) {
 
   if (P.modelos !== undefined) {
     if (!esObj(P.modelos)) err('modelos: debe ser un objeto');
-    else for (const k of Object.keys(P.modelos)) if (!MODELOS.includes(k)) aviso(`modelos.${k}: el motor no lo usa (los muros van en «muros»)`);
+    else for (const [k, m] of Object.entries(P.modelos)) {
+      if (!MODELOS.includes(k)) aviso(`modelos.${k}: el motor no lo usa (los muros van en «muros»)`);
+      if (typeof m === 'string') continue;
+      if (!esObj(m)) { err(`modelos.${k}: una ruta o { codigo, glb, usarGlb }`); continue; }
+      for (const c of Object.keys(m)) if (!['codigo', 'glb', 'usarGlb'].includes(c)) aviso(`modelos.${k}.${c}: no se conoce (se ignora)`);
+      bool(m.usarGlb, `modelos.${k}.usarGlb`);
+    }
   }
-  if (P.muros !== undefined) lista(P.muros, 'muros', (m, n) => texto(m.nombre, `${n}.nombre`));
+  if (P.muros !== undefined) lista(P.muros, 'muros', (m, n) => { texto(m.nombre, `${n}.nombre`); bool(m.usarGlb, `${n}.usarGlb`); });
   texto(P.muroPorDefecto, 'muroPorDefecto');
-  if (P.fondos !== undefined) lista(P.fondos, 'fondos', (f, n) => texto(f.nombre, `${n}.nombre`));
+  if (P.fondos !== undefined) lista(P.fondos, 'fondos', (f, n) => { texto(f.nombre, `${n}.nombre`); bool(f.usar, `${n}.usar`); });
   if (P.iconos !== undefined && !esObj(P.iconos)) err('iconos: debe ser un objeto');
   if (P.sonidos !== undefined) {
     if (!esObj(P.sonidos)) err('sonidos: debe ser un objeto');
@@ -275,13 +289,47 @@ function mezclar(a, b) {
 }
 export const fusionar = (...capas) => capas.reduce((acc, c) => mezclar(acc, c), {});
 
+/* Un modelo puede ser una ruta (.glb o .json) o { codigo: .json, glb: .glb, usarGlb }: cada capa se pasa a la forma
+   larga antes de fusionar, así un paquete puede poner un .glb y conservar el modelo con código que hereda */
+export function normalizarCapa(datos) {
+  if (!esObj(datos?.modelos)) return datos;
+  const c = clonar(datos);
+  for (const [k, m] of Object.entries(c.modelos)) if (typeof m === 'string') c.modelos[k] = /\.json$/i.test(m) ? { codigo: m } : { glb: m };
+  return c;
+}
+
+/* Quita del paquete ya fusionado lo que dice que no se use: trajes con «quitar», enemigos y objetos con «incluir»: false
+   y fondos con «usar»: false (y las mejoras al azar o de fogueo de los objetos quitados). Devuelve P, cambiado. */
+export function filtrarPaquete(P) {
+  if (Array.isArray(P.jugador?.trajes)) P.jugador.trajes = P.jugador.trajes.filter(t => t?.quitar !== true);
+  const fuera = new Set();
+  for (const clave of ['enemigos', 'objetos']) if (esObj(P[clave])) for (const [k, x] of Object.entries(P[clave]))
+    if (x?.incluir === false) { delete P[clave][k]; if (clave === 'objetos') fuera.add(k); }
+  const sinQuitados = o => { if (esObj(o)) for (const k of Object.keys(o)) if (fuera.has(k)) delete o[k]; };
+  sinQuitados(P.mejorasAleatorias);
+  for (const e of Object.values(P.enemigos || {})) sinQuitados(e?.ajustes?.mejorasDeFogueo);
+  if (Array.isArray(P.fondos)) P.fondos = P.fondos.filter(f => f?.usar !== false);
+  return P;
+}
+
+/* El modelo que se usa: el .glb si lo hay y no está desactivado; si no, el hecho con código (.json) → { tipo, ruta } */
+export function modeloEnUso(m) {
+  if (typeof m === 'string') return { tipo: /\.json$/i.test(m) ? 'codigo' : 'glb', ruta: m };
+  if (!esObj(m)) return null;
+  if (m.glb && m.usarGlb !== false) return { tipo: 'glb', ruta: m.glb };
+  if (m.codigo) return { tipo: 'codigo', ruta: m.codigo };
+  return null;
+}
+
 /* ---------- Carga ----------
    leerJSON(ruta) lee un JSON por su ruta desde la raíz del sitio (fetch o disco). El índice paquetes/index.json dice
    dónde está cada paquete: [{ id, ruta }]. Devuelve el paquete fusionado y de solo lectura, con:
      capas: ids de la cadena de herencia (base primero) · css: hojas de estilo de cada capa, en orden
      textosCargados: los textos del idioma del paquete, fusionados · nivelesCargados: [{ id, nombre, niveles: [nivel] }]
-     avisos: lo que no impide jugar */
-export async function cargarPaquete(id, leerJSON, { indice, maxCapas = 8, resolverRuta } = {}) {
+     avisos: lo que no impide jugar
+   Con filtrar (por defecto) se quita lo que el paquete dice que no se use (ver filtrarPaquete); PakEd lo pide sin
+   filtrar para enseñar lo heredado tal cual. */
+export async function cargarPaquete(id, leerJSON, { indice, maxCapas = 8, resolverRuta, filtrar = true } = {}) {
   indice ??= await leerJSON('paquetes/index.json');
   if (!Array.isArray(indice)) throw new ErrorPaquete('paquetes/index.json debe ser una lista');
   const raizDe = pid => {
@@ -305,8 +353,9 @@ export async function cargarPaquete(id, leerJSON, { indice, maxCapas = 8, resolv
     capas.unshift({ id: actual, raiz, datos });
     actual = datos.hereda ?? (actual === 'base' ? null : 'base');
   }
-  const P = fusionar(...capas.map(c => conRutas(c.datos, c.raiz)));
+  const P = fusionar(...capas.map(c => conRutas(normalizarCapa(c.datos), c.raiz)));
   P.id = id; delete P.hereda;
+  if (filtrar) filtrarPaquete(P);
   P.capas = capas.map(c => c.id);
   P.css = capas.filter(c => c.datos.tema?.css).map(c => unir(c.raiz, c.datos.tema.css));
   const idioma = P.identidad?.idioma || 'es';
@@ -359,6 +408,7 @@ export function catalogosDe(P) {
   }]));
   const jefe = Object.values(P.enemigos || {}).find(e => e.comportamiento === 'jefe')?.ajustes || {};
   const trajes = P.jugador?.trajes || [];
+  const elegibles = trajes.filter(t => t.seleccionable !== false || t.id === P.jugador?.traje);
   return {
     DEFAULT_RULES: { ...P.reglas },
     ITEM_TYPES: Object.fromEntries(objetos.filter(o => !o[2]).map(o => [o[0], o[1]])),
@@ -371,7 +421,7 @@ export function catalogosDe(P) {
     },
     PLAYER_COLOR: P.jugador?.color,
     PLAYER_FACE_STYLE: P.jugador?.estiloCara || 'card',
-    COSTUMES: Object.fromEntries(trajes.map(t => [t.id, t.nombre])),
+    COSTUMES: Object.fromEntries(elegibles.map(t => [t.id, t.nombre])),     // los que se pueden elegir
     COSTUME_ICON: Object.fromEntries(trajes.map(t => [t.id, t.icono])),
     COSTUME_PIECE: Object.fromEntries(trajes.map(t => [t.id, { pieza: t.pieza || t.id, emblema: t.emblema || '' }])),
     DEFAULT_COSTUME: P.jugador?.traje,

@@ -1,0 +1,69 @@
+{
+  "formato": "modelo-codigo",
+  "version": 1,
+  "nombre": "objeto",
+  "materiales": {
+    "cara": {
+      "color": "#ffffff",
+      "rugosidad": 0.45
+    },
+    "borde": {
+      "color": "#ffd166",
+      "rugosidad": 0.35,
+      "metal": 0.35
+    }
+  },
+  "piezas": [
+    {
+      "nombre": "cara_delante",
+      "forma": "circulo",
+      "medidas": {
+        "radio": 0.27,
+        "lados": 28
+      },
+      "material": "cara",
+      "moverForma": [
+        0,
+        0,
+        0.035
+      ]
+    },
+    {
+      "nombre": "cara_detras",
+      "forma": "circulo",
+      "medidas": {
+        "radio": 0.27,
+        "lados": 28
+      },
+      "material": "cara",
+      "girarForma": [
+        0,
+        180,
+        0
+      ],
+      "moverForma": [
+        0,
+        0,
+        -0.035
+      ]
+    },
+    {
+      "nombre": "canto",
+      "forma": "cilindro",
+      "medidas": {
+        "radioArriba": 0.27,
+        "radioAbajo": 0.27,
+        "alto": 0.07,
+        "lados": 28,
+        "franjas": 1,
+        "abierto": true
+      },
+      "material": "borde",
+      "girarForma": [
+        90,
+        0,
+        0
+      ]
+    }
+  ]
+}

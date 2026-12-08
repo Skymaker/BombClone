@@ -142,3 +142,78 @@ test('desde el juego: Configuración → Paquete → «Editar en PakEd»', async
   expect(await page.evaluate(() => PakEd.S.datos.id)).toBe('base');
   await expect(page.locator('#titPaquete')).toContainText('Base');
 });
+
+test('quitar trajes, dejar fuera enemigos y objetos, y cambiar un modelo hecho con código', async ({ page }) => {
+  const errores = vigilarErrores(page);
+  await nuevo(page, 'Sin Cosas');
+
+  // Textos: al entrar se copia el heredado; si no se cambia, sigue siendo el heredado
+  await seccion(page, 'textos');
+  const jugar = page.getByLabel('menu.jugar', { exact: true });
+  await jugar.click();
+  await expect(jugar).toHaveValue('Jugar');
+  await page.getByLabel('menu.comoJugar', { exact: true }).click();
+  await expect(jugar).toHaveValue('');
+  expect(await page.evaluate(() => PakEd.S.datos.textos)).toBeUndefined();
+  await jugar.click();
+  await jugar.press('End');
+  await jugar.pressSequentially('!');
+  await expect(jugar).toHaveValue('Jugar!');
+
+  // Trajes: el básico no se quita; el locutor sí; el superhéroe no se puede elegir
+  await seccion(page, 'jugador');
+  await page.locator('details[data-id="traje:basic"] summary').click();
+  await expect(page.locator('details[data-id="traje:basic"]')).toContainText('no se puede quitar');
+  await expect(page.locator('details[data-id="traje:basic"] .botones')).toHaveCount(0);
+  await page.locator('details[data-id="traje:radio"] summary').click();
+  await page.locator('details[data-id="traje:radio"]').getByRole('button', { name: 'Quitar del paquete' }).click();
+  await expect(page.locator('details[data-id="traje:radio"] summary')).toContainText('quitado');
+  await page.locator('details[data-id="traje:hero"] summary').click();
+  await page.locator('details[data-id="traje:hero"]').getByLabel('Se puede elegir en el juego').selectOption({ label: 'No' });
+
+  // Enemigos y objetos fuera del paquete
+  await seccion(page, 'enemigos');
+  await page.locator('details[data-id="enemigos:bomber"] summary').click();
+  await page.locator('details[data-id="enemigos:bomber"]').getByLabel('Incluir en el paquete').selectOption({ label: 'No' });
+  await expect(page.locator('details[data-id="enemigos:bomber"] summary')).toContainText('no incluido');
+  await seccion(page, 'objetos');
+  await page.locator('details[data-id="objetos:kick"] summary').click();
+  await page.locator('details[data-id="objetos:kick"]').getByLabel('Incluir en el paquete').selectOption({ label: 'No' });
+  await seccion(page, 'reglas');
+  await expect(page.locator('main')).not.toContainText('Patada (kick)');      // ya no está en las mejoras al azar
+
+  // Modelos: una pestaña por pieza; la bomba hecha con código se copia y se le cambia el color
+  await seccion(page, 'modelos');
+  for (const n of ['Personajes', 'Bomba', 'Llama', 'Bloque rompible', 'Objeto', 'Llave', 'Salida', 'Muros'])
+    await expect(page.getByRole('tab', { name: n, exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Bomba', exact: true }).click();
+  await page.getByRole('button', { name: 'Copiar el heredado para cambiarlo' }).click();
+  await page.getByLabel('Color de «bomba»', { exact: true }).fill('#cc2233');
+  // Y un .glb, desactivado: se usa el hecho con código
+  await page.locator('.campo.archivo', { hasText: 'Archivo .glb' }).locator('input[type=file]')
+    .setInputFiles({ name: 'bomba.glb', mimeType: 'model/gltf-binary', buffer: await readFile('paquetes/frikimalismo/modelos/bomba.glb') });
+  await page.getByLabel('Usar el modelo 3D').selectOption({ label: 'No' });
+  await expect(page.locator('.modelo')).toContainText('En uso: el hecho con código');
+  await expect(page.locator('.modelo')).toContainText('Arrastra para girarlo', { timeout: 30_000 });   // la vista 3D
+
+  await expect(estado(page)).toContainText('El paquete es válido');
+  const datos = await page.evaluate(() => PakEd.S.datos);
+  expect(datos).toMatchObject({ jugador: { trajes: expect.arrayContaining([{ id: 'radio', quitar: true }, { id: 'hero', seleccionable: false }]) },
+    enemigos: { bomber: { incluir: false } }, objetos: { kick: { incluir: false } },
+    modelos: { bomba: { codigo: 'modelos/bomba.json', glb: 'modelos/bomba.glb', usarGlb: false } } });
+
+  // En el juego
+  await page.locator('#btnProbar').click();
+  await expect.poll(() => !!page.frame({ url: /juego\.html\?paquete=sin-cosas/ }), { timeout: 20_000 }).toBe(true);
+  const marco = page.frame({ url: /juego\.html\?paquete=sin-cosas/ });
+  await marco.waitForFunction(() => window.FB?.listo === true, null, { timeout: 45_000 });
+  const juego = await marco.evaluate(async () => {
+    await FB.modelsReady;
+    let bola;
+    FB.MODELS.bomba.traverse(o => { if (o.isMesh && o.name === 'bola') bola = '#' + o.material.color.getHexString(); });
+    return { enemigos: Object.keys(FB.ENEMY_TYPES), kick: 'kick' in FB.ITEM_TYPES, trajes: FB.Pack.jugador.trajes.map(t => t.id), bola,
+      boton: document.querySelector('#btnPlay').textContent.trim() };
+  });
+  expect(juego).toEqual({ enemigos: ['wander', 'chaser', 'boss'], kick: false, trajes: ['basic', 'hero'], bola: '#cc2233', boton: expect.stringContaining('Jugar!') });
+  expect(errores).toEqual([]);
+});

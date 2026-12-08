@@ -1,0 +1,72 @@
+{
+  "formato": "modelo-codigo",
+  "version": 1,
+  "nombre": "bomba",
+  "materiales": {
+    "bomba": {
+      "color": "#22253f",
+      "rugosidad": 0.35,
+      "metal": 0.2,
+      "plano": true
+    },
+    "mecha": {
+      "color": "#c9a66b",
+      "rugosidad": 0.9
+    },
+    "chispa": {
+      "color": "#fff176",
+      "sinLuz": true
+    }
+  },
+  "piezas": [
+    {
+      "nombre": "bola",
+      "forma": "icosaedro",
+      "medidas": {
+        "radio": 0.33,
+        "detalle": 1
+      },
+      "material": "bomba",
+      "pos": [
+        0,
+        0.33,
+        0
+      ]
+    },
+    {
+      "nombre": "mecha",
+      "forma": "cilindro",
+      "medidas": {
+        "radioArriba": 0.04,
+        "radioAbajo": 0.05,
+        "alto": 0.16,
+        "lados": 6
+      },
+      "material": "mecha",
+      "pos": [
+        0.08,
+        0.68,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -22.918
+      ]
+    },
+    {
+      "nombre": "chispa",
+      "forma": "icosaedro",
+      "medidas": {
+        "radio": 0.07,
+        "detalle": 0
+      },
+      "material": "chispa",
+      "pos": [
+        0.13,
+        0.77,
+        0
+      ]
+    }
+  ]
+}

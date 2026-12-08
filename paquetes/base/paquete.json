@@ -232,7 +232,15 @@
       "especial": true
     }
   },
-  "modelos": {},
+  "modelos": {
+    "personaje": "modelos/personaje.json",
+    "bomba": "modelos/bomba.json",
+    "llama": "modelos/llama.json",
+    "bloque": "modelos/bloque.json",
+    "objeto": "modelos/objeto.json",
+    "llave": "modelos/llave.json",
+    "salida": "modelos/salida.json"
+  },
   "muros": [
     {
       "id": "basalto",

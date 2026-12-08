@@ -374,4 +374,11 @@ un iframe con `juego.html?paquete=<id>`. El borrador se guarda en IndexedDB (`me
   paquetes en el navegador; lo comparten el juego y PakEd).
 - Los niveles no se editan aquí (eso es el editor de niveles de la fase 5): se añaden grupos desde un `.niveles.zip` o
   desde los niveles propios del juego. Las imágenes y modelos propios de un nivel no pueden ir en un paquete.
-- Un tipo o elemento heredado no se puede quitar (la fusión no borra): solo deshacer sus cambios.
+- Quitar o desactivar lo heredado (2026-12-08): la fusión no borra, así que se marca y `filtrarPaquete` lo quita tras
+  fusionar: trajes `quitar` (no el básico) y `seleccionable`, enemigos y objetos `incluir`, fondos `usar`, modelos y
+  muros `usarGlb`. PakEd carga lo heredado sin filtrar (`filtrar: false`) para enseñarlo con sus marcas.
+- Modelos hechos con código (2026-12-08): los modelos de `base` pasan de `PROC_MODELS` (código en juego.html) a
+  `.json` en `paquetes/base/modelos/` (formato `modelo-codigo`, docs/MODELOS.md), que monta `js/web/modelo-codigo.js`.
+  Montan lo mismo que el código de antes (mismos vértices, materiales y nombres; las capturas no cambian). Un modelo
+  puede tener `.json` y `.glb` a la vez. En PakEd, una pestaña por pieza: copiar el heredado, colores, instrucciones,
+  `.glb` y vista 3D. Los muros siguen hechos con código en el juego (texturas horneadas).

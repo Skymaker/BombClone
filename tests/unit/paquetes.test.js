@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validarPaquete, fusionar, cargarPaquete, rutaSegura, conRutas, catalogosDe, ErrorPaquete, OBJETIVOS } from '../../js/core/paquetes.js';
+import { validarPaquete, fusionar, cargarPaquete, rutaSegura, conRutas, catalogosDe, ErrorPaquete, OBJETIVOS, MODELOS, modeloEnUso, rutasDe } from '../../js/core/paquetes.js';
+import { validarModelo } from '../../js/core/modelo-codigo.js';
 import { leerDisco } from './paquete-disco.js';
 import { PAQUETE } from './entorno.js';
 import { normalizeLevel } from '../../js/core/nivel.js';
@@ -104,13 +105,19 @@ test('base y frikimalismo están completos y sin avisos', async () => {
   for (const id of ['base', 'frikimalismo']) {
     const P = await cargarPaquete(id, leerDisco);
     assert.deepEqual(P.avisos, [], id);
-    const archivos = [...P.css, P.identidad.logo, ...Object.values(P.modelos), ...P.muros.map(m => m.modelo), ...P.fondos.map(f => f.imagen)]
+    const archivos = [...P.css, P.identidad.logo, ...Object.values(P.modelos).flatMap(m => [m.codigo, m.glb]), ...P.muros.map(m => m.modelo), ...P.fondos.map(f => f.imagen)]
       .filter(Boolean);
     for (const a of archivos) assert.ok(existsSync(join(RAIZ, a)), `${id}: falta ${a}`);
     const C = catalogosDe(P);
     for (const t of [...Object.values(C.ITEM_TYPES), ...Object.values(C.SPECIAL_ITEMS), ...Object.values(C.ENEMY_TYPES)])
       assert.ok(ICONS[t.icon], `${id}: falta el icono ${t.icon}`);
     assert.deepEqual(Object.keys(C.GOAL_TEXT), OBJETIVOS);
+    // Todos los modelos tienen su versión hecha con código (la de base), válida
+    for (const k of MODELOS) {
+      assert.ok(P.modelos[k]?.codigo, `${id}: modelos.${k} sin .json`);
+      const v = validarModelo(JSON.parse(readFileSync(join(RAIZ, P.modelos[k].codigo), 'utf8')));
+      assert.deepEqual(v, { errores: [], avisos: [] }, `${id}: ${P.modelos[k].codigo}`);
+    }
     for (const g of P.nivelesCargados) for (const l of g.niveles) {
       const L = normalizeLevel(l);
       assert.ok(L.id.startsWith('builtin-'), `${id}: ${L.id}`);
@@ -168,4 +175,44 @@ test('la aplicación instalada abre con un paquete que existe (sin él el juego 
   const indice = JSON.parse(readFileSync(join(RAIZ, 'paquetes/index.json'), 'utf8'));
   assert.ok(indice.some(p => p.id === id), `start_url con ?paquete=${id}, que no está en paquetes/index.json`);
   assert.equal(m.id, 'juego.html');   // la identidad de la app no cambia con el start_url
+});
+
+test('quitar y desactivar: trajes, enemigos, objetos, fondos y modelos', async () => {
+  const datos = { formato: 'paquete-juego', version: 1, id: 'sin-cosas',
+    jugador: { trajes: [{ id: 'hero', quitar: true }, { id: 'radio', seleccionable: false }] },
+    enemigos: { bomber: { incluir: false } },
+    objetos: { kick: { incluir: false }, pass: { incluir: true } },
+    fondos: [{ id: 'nubes', nombre: 'Nubes', imagen: 'fondos/nubes.webp', usar: false }],
+    modelos: { bomba: 'modelos/bomba.glb', llave: { glb: 'modelos/llave.glb', usarGlb: false } } };
+  assert.deepEqual(validarPaquete(datos).errores, []);
+  const P = await cargarPaquete('sin-cosas', leerDisco, { indice: [...INDICE, { id: 'sin-cosas', datos }] });
+  assert.deepEqual(P.jugador.trajes.map(t => t.id), ['basic', 'radio']);
+  assert.ok(!P.enemigos.bomber && P.enemigos.wander);
+  assert.ok(!P.objetos.kick && P.objetos.pass);
+  assert.ok(!('kick' in P.mejorasAleatorias) && !('kick' in P.enemigos.boss.ajustes.mejorasDeFogueo));
+  assert.deepEqual(P.fondos, []);
+  // Un .glb propio no borra el modelo con código heredado; con usarGlb: false se usa el de código
+  assert.ok(P.modelos.bomba.codigo.endsWith('modelos/bomba.json') && P.modelos.bomba.glb.endsWith('modelos/bomba.glb'));
+  assert.equal(modeloEnUso(P.modelos.bomba).tipo, 'glb');
+  assert.equal(modeloEnUso(P.modelos.llave).tipo, 'codigo');
+  assert.deepEqual(Object.keys(catalogosDe(P).COSTUMES), ['basic']);          // radio no se puede elegir
+  assert.ok(catalogosDe(P).COSTUME_PIECE.radio);                              // pero existe (un nivel puede ponerlo)
+  // Sin filtrar (lo que ve PakEd) sigue todo, con sus marcas
+  const T = await cargarPaquete('sin-cosas', leerDisco, { indice: [...INDICE, { id: 'sin-cosas', datos }], filtrar: false });
+  assert.equal(T.enemigos.bomber.incluir, false);
+  assert.ok(T.jugador.trajes.some(t => t.id === 'hero' && t.quitar));
+  assert.ok(rutasDe(datos).some(r => r.campo === 'modelos.llave.glb' && r.tipo === 'modelo'));
+});
+
+test('quitar y desactivar: lo que no se puede', async () => {
+  const base = { formato: 'paquete-juego', version: 1, id: 'x' };
+  assert.match(errores({ ...base, jugador: { trajes: [{ id: 'basic', quitar: true }] } }).join(), /básico/);
+  assert.match(errores({ ...base, enemigos: { wander: { incluir: 'no' } } }).join(), /incluir: debe ser true o false/);
+  assert.match(errores({ ...base, modelos: { bomba: 5 } }).join(), /modelos.bomba/);
+  assert.match(errores({ ...base, modelos: { bomba: { codigo: 'bomba.glb' } } }).join(), /no es un archivo de codigo/);
+  // La llave no se puede dejar fuera, ni el traje con el que se empieza
+  const sinLlave = { ...base, objetos: { key: { incluir: false } } };
+  await assert.rejects(cargarPaquete('x', leerDisco, { indice: [...INDICE, { id: 'x', datos: sinLlave }] }), /llave/);
+  const sinTraje = { ...base, jugador: { traje: 'hero', trajes: [{ id: 'hero', quitar: true }] } };
+  await assert.rejects(cargarPaquete('x', leerDisco, { indice: [...INDICE, { id: 'x', datos: sinTraje }] }), /jugador.traje/);
 });

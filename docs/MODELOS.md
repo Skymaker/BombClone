@@ -1,9 +1,18 @@
 # Modelos 3D
 
-Los modelos 3D los pone cada paquete (`modelos` y `muros` de su `paquete.json`), en formato `.glb`; los de
-Frikibomber están en `paquetes/frikimalismo/modelos/`. Lo que el paquete no trae (el paquete `base` no trae ninguno)
-lo hace el juego con código. Esta guía vale para cualquier paquete: el juego busca por nombre las piezas que anima y
-los materiales que cambia. Los accesorios de los enemigos (`acc_<accesorio>`) y los trajes (`traje_<pieza>`) se
+Los modelos los pone cada paquete (`modelos` y `muros` de su `paquete.json`). Cada pieza (personaje, bomba, llama,
+bloque, objeto, llave y salida) puede tener dos:
+
+- **Hecho con código**: un `.json` con las formas que lo componen (ver [Modelos hechos con código](#modelos-hechos-con-código)).
+  El paquete `base` trae así los suyos, en `paquetes/base/modelos/`, y los demás los heredan.
+- **Modelo 3D**: un `.glb`, con sus texturas. Los de Frikibomber están en `paquetes/frikimalismo/modelos/`.
+
+Si hay `.glb`, se usa ese, salvo que el paquete lo desactive (`"usarGlb": false`): entonces se usa el hecho con código.
+En `paquete.json`, `"bomba": "modelos/bomba.glb"` (o `.json`) es la forma corta; la larga es
+`"bomba": { "codigo": "modelos/bomba.json", "glb": "modelos/bomba.glb", "usarGlb": true }`, y cada campo que falte
+se hereda. PakEd (*Modelos 3D y muros*) tiene una pestaña por pieza para copiar y cambiar el hecho con código, subir
+un `.glb`, activarlo o no, y verlo en 3D.
+Esta guía vale para cualquier paquete: el juego busca por nombre las piezas que anima y los materiales que cambia. Los accesorios de los enemigos (`acc_<accesorio>`) y los trajes (`traje_<pieza>`) se
 eligen con los campos `accesorio` y `pieza` del paquete.
 Se pueden abrir y retocar en Blender (*Archivo → Importar → glTF 2.0*) y volver a guardar con
 *Archivo → Exportar → glTF 2.0*, formato **glTF Binary (.glb)** y el mismo nombre de archivo.
@@ -28,7 +37,8 @@ El juego los carga al arrancar.
 - Se pueden cambiar formas, colores, texturas y añadir piezas libremente.
 - **Hay que respetar los nombres** de las piezas y materiales que aparecen abajo: el juego los busca para animarlos
   o cambiarlos. Mayúsculas, minúsculas y sufijos como `.001` dan igual.
-- Si falta un archivo o no se puede cargar, el juego usa su versión integrada (la original).
+- Si un `.glb` no se puede cargar, el juego usa el hecho con código; si tampoco lo hay, una caja gris (los muros,
+  su versión hecha con código).
 - Se pueden recuperar los originales desde el historial de git.
 
 ## Nombres que usa el juego
@@ -96,6 +106,41 @@ El juego los carga al arrancar.
 - Material `luz`: las luces de los chevrones; el juego las deja casi apagadas mientras la salida está cerrada.
 - Para que pese poco no lleva texturas ni normales (el juego la ilumina en facetado) y usa colores lisos:
   materiales `salida`, `glifo`, `pista` y `pedestal`.
+
+## Modelos hechos con código
+
+Un `.json` con las instrucciones para montar el modelo con formas sencillas. Lo comprueba `js/core/modelo-codigo.js`
+y lo monta `js/web/modelo-codigo.js`. Ejemplo (la bomba de `base`, resumida):
+
+```json
+{
+  "formato": "modelo-codigo", "version": 1, "nombre": "bomba",
+  "materiales": {
+    "bomba": { "color": "#22253f", "rugosidad": 0.35, "metal": 0.2, "plano": true },
+    "chispa": { "color": "#fff176", "sinLuz": true }
+  },
+  "piezas": [
+    { "nombre": "bola", "forma": "icosaedro", "medidas": { "radio": 0.33, "detalle": 1 }, "material": "bomba", "pos": [0, 0.33, 0] },
+    { "nombre": "chispa", "forma": "icosaedro", "medidas": { "radio": 0.07 }, "material": "chispa", "pos": [0.13, 0.77, 0] }
+  ]
+}
+```
+
+- **Piezas** (`piezas`, y dentro de cada una `hijos`): `nombre` (el que busca el juego), `forma`, `medidas`,
+  `material`, `pos` [x, y, z], `rot` [x, y, z] en grados, `escala` (número o [x, y, z]). `moverForma` y `girarForma`
+  mueven o giran la forma dentro de la pieza (para poner su origen en una articulación, como la cadera o el hombro).
+  `degradado` pinta los vértices a lo largo de un eje: `{ "eje": "y", "colores": [[0, "#fff27a"], [1, "#e02a1a"]] }`
+  (con un material `coloresVertice`).
+- **Formas y sus medidas** (lo que falte toma el valor de Three.js):
+  `caja` (ancho, alto, fondo) · `cajaRedondeada` (… y radio, segmentos) · `esfera` (radio, lados, franjas, y arcos en
+  grados) · `icosaedro` (radio, detalle) · `cilindro` (radioArriba, radioAbajo, alto, lados, franjas, abierto) ·
+  `cono` (radio, alto, lados) · `capsula` (radio, largo, segmentosTapa, lados) · `toro` (radio, tubo, lados, segmentos,
+  arco) · `circulo` (radio, lados) · `plano` (ancho, alto, segAncho, segAlto) · `torno` (perfil: [[radio, altura]…],
+  lados) · `grupo` (sin forma: solo junta hijos).
+- **Materiales**: `color` y `emisivo` (#rrggbb), `brillo` (intensidad del emisivo), `rugosidad`, `metal` y `opacidad`
+  (0–1), `plano` (facetado), `dobleCara`, `sinLuz` (no le afecta la luz) y `coloresVertice`. Dos cosas las pone el
+  motor: `"textura": "cajon"` (el cajón de madera del bloque) y `"motor": "emblema:<pieza>"` (la chapa del pecho de un
+  traje, con su emblema).
 
 ## Lo que no está aquí
 

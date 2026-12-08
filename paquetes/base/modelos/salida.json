@@ -1,0 +1,246 @@
+{
+  "formato": "modelo-codigo",
+  "version": 1,
+  "nombre": "salida",
+  "materiales": {
+    "salida": {
+      "color": "#4d4d52",
+      "rugosidad": 0.55,
+      "metal": 0.3,
+      "plano": true
+    },
+    "luz": {
+      "color": "#ff7a0d",
+      "emisivo": "#ff6a08",
+      "rugosidad": 0.4
+    }
+  },
+  "piezas": [
+    {
+      "nombre": "anillo",
+      "forma": "toro",
+      "medidas": {
+        "radio": 0.42,
+        "tubo": 0.045,
+        "lados": 6,
+        "segmentos": 36
+      },
+      "material": "salida",
+      "pos": [
+        0,
+        0.505,
+        0
+      ]
+    },
+    {
+      "nombre": "pedestal",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.48,
+        "alto": 0.04,
+        "fondo": 0.22
+      },
+      "material": "salida",
+      "pos": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    {
+      "nombre": "remolino",
+      "forma": "circulo",
+      "medidas": {
+        "radio": 1,
+        "lados": 32
+      },
+      "material": "salida",
+      "pos": [
+        0,
+        0.505,
+        0
+      ],
+      "escala": 0.345
+    },
+    {
+      "nombre": "luz",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.07,
+        "alto": 0.06,
+        "fondo": 0.13
+      },
+      "material": "luz",
+      "pos": [
+        0,
+        0.975,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "nombre": "luz",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.07,
+        "alto": 0.06,
+        "fondo": 0.13
+      },
+      "material": "luz",
+      "pos": [
+        -0.30211,
+        0.86504,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        40
+      ]
+    },
+    {
+      "nombre": "luz",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.07,
+        "alto": 0.06,
+        "fondo": 0.13
+      },
+      "material": "luz",
+      "pos": [
+        -0.46286,
+        0.58661,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        80
+      ]
+    },
+    {
+      "nombre": "luz",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.07,
+        "alto": 0.06,
+        "fondo": 0.13
+      },
+      "material": "luz",
+      "pos": [
+        -0.40703,
+        0.27,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        120
+      ]
+    },
+    {
+      "nombre": "luz",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.07,
+        "alto": 0.06,
+        "fondo": 0.13
+      },
+      "material": "luz",
+      "pos": [
+        -0.16075,
+        0.06334,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        160
+      ]
+    },
+    {
+      "nombre": "luz",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.07,
+        "alto": 0.06,
+        "fondo": 0.13
+      },
+      "material": "luz",
+      "pos": [
+        0.16075,
+        0.06334,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        200
+      ]
+    },
+    {
+      "nombre": "luz",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.07,
+        "alto": 0.06,
+        "fondo": 0.13
+      },
+      "material": "luz",
+      "pos": [
+        0.40703,
+        0.27,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        240
+      ]
+    },
+    {
+      "nombre": "luz",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.07,
+        "alto": 0.06,
+        "fondo": 0.13
+      },
+      "material": "luz",
+      "pos": [
+        0.46286,
+        0.58661,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        280
+      ]
+    },
+    {
+      "nombre": "luz",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.07,
+        "alto": 0.06,
+        "fondo": 0.13
+      },
+      "material": "luz",
+      "pos": [
+        0.30211,
+        0.86504,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        320
+      ]
+    }
+  ]
+}

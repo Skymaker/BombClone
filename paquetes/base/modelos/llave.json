@@ -1,0 +1,67 @@
+{
+  "formato": "modelo-codigo",
+  "version": 1,
+  "nombre": "llave",
+  "materiales": {
+    "ambar": {
+      "color": "#ed9419",
+      "emisivo": "#f28c14",
+      "brillo": 0.55,
+      "plano": true
+    },
+    "plomo": {
+      "color": "#1a1a1c",
+      "plano": true
+    }
+  },
+  "piezas": [
+    {
+      "nombre": "zpm",
+      "forma": "cilindro",
+      "medidas": {
+        "radioArriba": 0.235,
+        "radioAbajo": 0.06,
+        "alto": 0.78,
+        "lados": 12
+      },
+      "material": "ambar",
+      "moverForma": [
+        0,
+        0.39,
+        0
+      ]
+    },
+    {
+      "nombre": "cuello",
+      "forma": "cilindro",
+      "medidas": {
+        "radioArriba": 0.25,
+        "radioAbajo": 0.245,
+        "alto": 0.03,
+        "lados": 12
+      },
+      "material": "plomo",
+      "moverForma": [
+        0,
+        0.795,
+        0
+      ]
+    },
+    {
+      "nombre": "tapa",
+      "forma": "cilindro",
+      "medidas": {
+        "radioArriba": 0.29,
+        "radioAbajo": 0.29,
+        "alto": 0.1,
+        "lados": 12
+      },
+      "material": "ambar",
+      "moverForma": [
+        0,
+        0.86,
+        0
+      ]
+    }
+  ]
+}

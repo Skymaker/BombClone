@@ -1,0 +1,393 @@
+{
+  "formato": "modelo-codigo",
+  "version": 1,
+  "nombre": "personaje",
+  "materiales": {
+    "piel": {
+      "color": "#ffffff",
+      "rugosidad": 0.55,
+      "plano": true
+    },
+    "oscuro": {
+      "color": "#2b2d42",
+      "rugosidad": 0.7,
+      "plano": true
+    },
+    "bomba": {
+      "color": "#22253f",
+      "rugosidad": 0.35,
+      "metal": 0.2,
+      "plano": true
+    },
+    "mecha": {
+      "color": "#c9a66b",
+      "rugosidad": 0.9
+    },
+    "chispa": {
+      "color": "#fff176",
+      "sinLuz": true
+    },
+    "capa": {
+      "color": "#d61f8c",
+      "rugosidad": 0.6,
+      "plano": true,
+      "dobleCara": true
+    },
+    "microfono": {
+      "color": "#3d3d55",
+      "rugosidad": 0.3,
+      "metal": 0.6,
+      "plano": true
+    },
+    "emblema_heroe": {
+      "motor": "emblema:heroe"
+    },
+    "emblema_locutor": {
+      "motor": "emblema:locutor"
+    }
+  },
+  "piezas": [
+    {
+      "nombre": "cuerpo",
+      "forma": "capsula",
+      "medidas": {
+        "radio": 0.2,
+        "largo": 0.22,
+        "segmentosTapa": 3,
+        "lados": 8
+      },
+      "material": "piel",
+      "pos": [
+        0,
+        0.5,
+        0
+      ],
+      "hijos": [
+        {
+          "nombre": "acc_troll",
+          "hijos": [
+            {
+              "nombre": "mochila_bomba",
+              "forma": "icosaedro",
+              "medidas": {
+                "radio": 0.33,
+                "detalle": 1
+              },
+              "material": "bomba",
+              "pos": [
+                0,
+                0.02,
+                -0.22
+              ],
+              "escala": 0.45
+            },
+            {
+              "nombre": "mochila_mecha",
+              "forma": "cilindro",
+              "medidas": {
+                "radioArriba": 0.04,
+                "radioAbajo": 0.05,
+                "alto": 0.16,
+                "lados": 6
+              },
+              "material": "mecha",
+              "pos": [
+                0,
+                0.2,
+                -0.24
+              ],
+              "escala": 0.7
+            }
+          ]
+        },
+        {
+          "nombre": "traje_heroe",
+          "hijos": [
+            {
+              "nombre": "capa",
+              "forma": "plano",
+              "medidas": {
+                "ancho": 0.44,
+                "alto": 0.5,
+                "segAncho": 1,
+                "segAlto": 3
+              },
+              "material": "capa",
+              "moverForma": [
+                0,
+                -0.25,
+                0
+              ],
+              "pos": [
+                0,
+                0.24,
+                -0.19
+              ],
+              "rot": [
+                11.459,
+                0,
+                0
+              ]
+            },
+            {
+              "nombre": "emblema_heroe",
+              "forma": "circulo",
+              "medidas": {
+                "radio": 0.085,
+                "lados": 20
+              },
+              "material": "emblema_heroe",
+              "pos": [
+                0,
+                0.06,
+                0.205
+              ]
+            }
+          ]
+        },
+        {
+          "nombre": "traje_locutor",
+          "hijos": [
+            {
+              "nombre": "emblema_locutor",
+              "forma": "circulo",
+              "medidas": {
+                "radio": 0.085,
+                "lados": 20
+              },
+              "material": "emblema_locutor",
+              "pos": [
+                0,
+                0.06,
+                0.205
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "acc_opinologo_cara",
+      "hijos": [
+        {
+          "nombre": "antena",
+          "forma": "cilindro",
+          "medidas": {
+            "radioArriba": 0.015,
+            "radioAbajo": 0.015,
+            "alto": 0.22,
+            "lados": 4
+          },
+          "material": "oscuro",
+          "moverForma": [
+            0,
+            0.11,
+            0
+          ],
+          "pos": [
+            0,
+            -0.03,
+            0
+          ],
+          "hijos": [
+            {
+              "nombre": "antena_punta",
+              "forma": "icosaedro",
+              "medidas": {
+                "radio": 0.05,
+                "detalle": 0
+              },
+              "material": "chispa",
+              "pos": [
+                0,
+                0.22,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "acc_spoiler_cara",
+      "hijos": [
+        {
+          "nombre": "cuerno_izq",
+          "forma": "cono",
+          "medidas": {
+            "radio": 0.06,
+            "alto": 0.18,
+            "lados": 5
+          },
+          "material": "oscuro",
+          "pos": [
+            -0.13,
+            0.06,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            28.648
+          ]
+        },
+        {
+          "nombre": "cuerno_der",
+          "forma": "cono",
+          "medidas": {
+            "radio": 0.06,
+            "alto": 0.18,
+            "lados": 5
+          },
+          "material": "oscuro",
+          "pos": [
+            0.13,
+            0.06,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            -28.648
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "piernaI",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.11,
+        "alto": 0.24,
+        "fondo": 0.13
+      },
+      "material": "oscuro",
+      "moverForma": [
+        0,
+        -0.12,
+        0
+      ],
+      "pos": [
+        -0.09,
+        0.28,
+        0
+      ]
+    },
+    {
+      "nombre": "piernaD",
+      "forma": "caja",
+      "medidas": {
+        "ancho": 0.11,
+        "alto": 0.24,
+        "fondo": 0.13
+      },
+      "material": "oscuro",
+      "moverForma": [
+        0,
+        -0.12,
+        0
+      ],
+      "pos": [
+        0.09,
+        0.28,
+        0
+      ]
+    },
+    {
+      "nombre": "brazoI",
+      "forma": "capsula",
+      "medidas": {
+        "radio": 0.055,
+        "largo": 0.16,
+        "segmentosTapa": 2,
+        "lados": 6
+      },
+      "material": "piel",
+      "moverForma": [
+        0,
+        -0.1,
+        0
+      ],
+      "pos": [
+        -0.26,
+        0.64,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -14.324
+      ]
+    },
+    {
+      "nombre": "brazoD",
+      "forma": "capsula",
+      "medidas": {
+        "radio": 0.055,
+        "largo": 0.16,
+        "segmentosTapa": 2,
+        "lados": 6
+      },
+      "material": "piel",
+      "moverForma": [
+        0,
+        -0.1,
+        0
+      ],
+      "pos": [
+        0.26,
+        0.64,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        14.324
+      ],
+      "hijos": [
+        {
+          "nombre": "traje_locutor_micro",
+          "hijos": [
+            {
+              "nombre": "microfono_palo",
+              "forma": "cilindro",
+              "medidas": {
+                "radioArriba": 0.018,
+                "radioAbajo": 0.022,
+                "alto": 0.16,
+                "lados": 6
+              },
+              "material": "microfono",
+              "pos": [
+                0,
+                -0.2,
+                0.06
+              ],
+              "rot": [
+                68.755,
+                0,
+                0
+              ],
+              "hijos": [
+                {
+                  "nombre": "microfono_cabeza",
+                  "forma": "icosaedro",
+                  "medidas": {
+                    "radio": 0.05,
+                    "detalle": 1
+                  },
+                  "material": "microfono",
+                  "pos": [
+                    0,
+                    0.09,
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

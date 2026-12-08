@@ -35,14 +35,17 @@ nada de código.
   `start_url` dice con qué paquete abre la aplicación instalada (aquí `juego.html?paquete=frikimalismo`).
 - **PakEd** (`paked.html`, o Configuración → Paquete → *Crear o editar paquetes*) edita un paquete sin tocar el JSON:
   ficha, identidad y logo, colores y letra (variables del tema y CSS), todos los textos, reglas y mejoras, jugador y
-  trajes, enemigos y objetos (también nuevos), modelos 3D, muros, fondos, iconos, sonidos y grupos de niveles (de un
+  trajes (también quitarlos, menos el básico, o que no se puedan elegir), enemigos y objetos (también nuevos, o dejarlos
+  fuera del paquete), modelos (una pestaña por pieza: el hecho con código, que se copia y se cambia, y el `.glb`, que se
+  activa o no, con vista 3D), muros, fondos (que se usan o no), iconos, sonidos y grupos de niveles (de un
   `.niveles.zip` o de los niveles propios del juego), y un apartado *Avanzado* con el `paquete.json` tal cual. Cada
   campo vacío toma el valor del paquete del que hereda, que se ve como sugerencia. Comprueba el paquete mientras se
   edita (también completo, con lo heredado), lo **exporta** como `.paquete.zip`, lo **guarda en el juego** del
   navegador y lo **prueba** en una vista previa. Abre paquetes del juego (`paked.html?abrir=<id>`) y `.paquete.zip`;
   lo que se está editando se guarda solo en el navegador. Un paquete incluido con el juego se puede exportar, pero
   para guardarlo en el juego hay que cambiarle el id.
-- `base` es el juego neutro: sin marca, con los modelos hechos por código y un nivel de práctica.
+- `base` es el juego neutro: sin marca, con los modelos hechos con código (`paquetes/base/modelos/*.json`, ver
+  [MODELOS.md](docs/MODELOS.md)) y un nivel de práctica.
 - Claves técnicas del motor que no son de la marca y no cambian (para no perder datos guardados): la base de datos
   `frikibomber`, las claves `fb…` de `localStorage`, la extensión `.frikibomber.zip`, los mensajes `frikibomber-preview`
   del visor y los ids de tipo `wander`, `coin`… de los niveles.

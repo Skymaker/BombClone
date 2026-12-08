@@ -1,0 +1,31 @@
+{
+  "formato": "modelo-codigo",
+  "version": 1,
+  "nombre": "bloque",
+  "materiales": {
+    "bloque": {
+      "color": "#ffffff",
+      "rugosidad": 0.8,
+      "textura": "cajon"
+    }
+  },
+  "piezas": [
+    {
+      "nombre": "bloque_caja",
+      "forma": "cajaRedondeada",
+      "medidas": {
+        "ancho": 0.84,
+        "alto": 0.78,
+        "fondo": 0.84,
+        "segmentos": 2,
+        "radio": 0.1
+      },
+      "material": "bloque",
+      "pos": [
+        0,
+        0.39,
+        0
+      ]
+    }
+  ]
+}

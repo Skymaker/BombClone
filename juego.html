@@ -386,6 +386,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Pack, t, tHtml, aplicarTextos, SERVIDOS, IMPORTADOS, probarPaquete, conPaquete } from './js/web/paquete.js';   // el primero: carga el paquete activo
 import { leerPaqueteZip, paqueteZip } from './js/core/paquetes-zip.js';
+import { modeloEnUso } from './js/core/paquetes.js';
+import { construirModelo } from './js/web/modelo-codigo.js';
 import { uid, esc, slug, EXT, collectAssetIds } from './js/core/util.js';
 import { LEVEL_VERSION, DEFAULT_RULES, ITEM_TYPES, SPECIAL_ITEMS, itemType, ENEMY_TYPES, PLAYER_COLOR, FACE_STYLES, COSTUMES,
          FACE_STYLE_ICON, COSTUME_ICON, COSTUME_PIECE, DEFAULT_COSTUME, enemyConfig, VICTORY_MODES, GOAL_TEXT, UPGRADES, BOSS,
@@ -481,33 +483,9 @@ scene.add(sun, sun.target);
 
 /* Geometrías y materiales compartidos */
 const GEO = {
-  crate: new RoundedBoxGeometry(0.84, 0.78, 0.84, 2, 0.1),
-  bomb: new THREE.IcosahedronGeometry(0.33, 1),
-  fuse: new THREE.CylinderGeometry(0.04, 0.05, 0.16, 6),
-  spark: new THREE.IcosahedronGeometry(0.07, 0),
-  // Lengua de fuego: gota puntiaguda de 1 de alto, amarilla en la base, naranja y roja en la punta (colores por vértice)
-  tongue: (() => {
-    const g = new THREE.LatheGeometry(Array.from({ length: 13 }, (_, i) => {
-      const y = i / 12; return new THREE.Vector2(0.3 * Math.sin(Math.PI * Math.pow(y, 0.6)) + (i ? 0.001 : 0), y);
-    }), 10);
-    const pos = g.attributes.position, cols = [], c = new THREE.Color();
-    const Y = new THREE.Color(0xfff27a), O = new THREE.Color(0xff8c1a), R = new THREE.Color(0xe02a1a);
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i);
-      if (y < 0.45) c.copy(Y).lerp(O, y / 0.45); else c.copy(O).lerp(R, (y - 0.45) / 0.55);
-      cols.push(c.r, c.g, c.b);
-    }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-    return g;
-  })(),
   debris: new THREE.BoxGeometry(0.13, 0.13, 0.13),
 };
 const MAT = {
-  crate: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .8 }),
-  bomb: new THREE.MeshStandardMaterial({ color: 0x22253f, roughness: .35, metalness: .2, flatShading: true }),
-  fuse: new THREE.MeshStandardMaterial({ color: 0xc9a66b, roughness: .9 }),
-  spark: new THREE.MeshBasicMaterial({ color: 0xfff176 }),
-  flame: new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true }),
   debris: new THREE.MeshStandardMaterial({ color: 0xe08a3c, flatShading: true }),
   slab: new THREE.MeshStandardMaterial({ color: 0x4a3b78, roughness: .9, flatShading: true }),
 };
@@ -521,13 +499,6 @@ function canvasTex(w, h, draw, nearest = false) {
   else t.anisotropy = 4;
   return t;
 }
-const crateDefaultTex = canvasTex(128, 128, (x, w, h) => {
-  x.fillStyle = '#f4a259'; x.fillRect(0, 0, w, h);
-  x.fillStyle = '#e07b39';
-  for (let i = 0; i < 4; i++) x.fillRect(0, i * 32 + 29, w, 3);
-  x.strokeStyle = '#b85c25'; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12);
-  x.lineWidth = 10; x.beginPath(); x.moveTo(10, 10); x.lineTo(w - 10, h - 10); x.stroke();
-});
 
 /* Tarjeta de cara: imagen (o cara por defecto) en un marco redondeado */
 // style: 'player' o el comportamiento del enemigo: 'vagabundo' | 'perseguidor' | 'bombardero' | 'jefe' (cara por defecto si no hay imagen)
@@ -543,9 +514,6 @@ function makeFace(img, color, kind, style) {
 }
 
 /* ---------- Aspecto de items y salida ---------- */
-GEO.tokenFront = new THREE.CircleGeometry(0.27, 28).translate(0, 0, 0.035);
-GEO.tokenBack = new THREE.CircleGeometry(0.27, 28).rotateY(Math.PI).translate(0, 0, -0.035);
-GEO.tokenRim = new THREE.CylinderGeometry(0.27, 0.27, 0.07, 28, 1, true).rotateX(Math.PI / 2);
 GEO.bubble = new THREE.IcosahedronGeometry(0.5, 2);
 MAT.bubble = new THREE.MeshStandardMaterial({ color: 0x48cae4, transparent: true, opacity: .28, depthWrite: false,
   roughness: .1, metalness: .2, emissive: 0x0077b6, emissiveIntensity: .4 });
@@ -989,20 +957,8 @@ function disposeGame() {
 }
 
 /* ---------- Jugador ---------- */
-/* Personaje low-poly (jugador y enemigos): cuerpo, piernas, brazos, accesorio y tarjeta de cara */
-GEO.body = new THREE.CapsuleGeometry(0.2, 0.22, 3, 8);
-GEO.leg = new THREE.BoxGeometry(0.11, 0.24, 0.13).translate(0, -0.12, 0);
-GEO.arm = new THREE.CapsuleGeometry(0.055, 0.16, 2, 6).translate(0, -0.1, 0);
-GEO.horn = new THREE.ConeGeometry(0.06, 0.18, 5);
-GEO.antenna = new THREE.CylinderGeometry(0.015, 0.015, 0.22, 4).translate(0, 0.11, 0);
-GEO.antennaTip = new THREE.IcosahedronGeometry(0.05, 0);
-MAT.dark = new THREE.MeshStandardMaterial({ color: 0x2b2d42, flatShading: true, roughness: .7 });
-
-GEO.cape = new THREE.PlaneGeometry(0.44, 0.5, 1, 3).translate(0, -0.25, 0);
-GEO.emblem = new THREE.CircleGeometry(0.085, 20);
-GEO.micStick = new THREE.CylinderGeometry(0.018, 0.022, 0.16, 6);
-GEO.micHead = new THREE.IcosahedronGeometry(0.05, 1);
-MAT.cape = new THREE.MeshStandardMaterial({ color: 0xd61f8c, roughness: .6, side: THREE.DoubleSide, flatShading: true });
+/* Personaje low-poly (jugador y enemigos): el modelo «personaje» del paquete (cuerpo, piernas, brazos, accesorios y
+   trajes) y la tarjeta de cara, que pone el juego */
 MAT.mic = new THREE.MeshStandardMaterial({ color: 0x3d3d55, roughness: .3, metalness: .6, flatShading: true });
 const EMBLEM = {}; // texturas de chapa del pecho (compartidas)
 // Chapa del pecho de un traje: kind 'heroe' (blanca) o 'locutor' (rosa); el texto es el «emblema» del traje en el paquete
@@ -1022,8 +978,9 @@ function emblemMat(kind) {
    MODELOS 3D EDITABLES (los del paquete activo: modelos y muros de su paquete.json)
    Cada modelo es un .glb que se puede abrir y retocar en Blender (ver docs/MODELOS.md).
    1 unidad = 1 casilla. El juego busca por nombre las piezas que anima y los materiales que cambia.
-   Si el paquete no trae un modelo o no se puede cargar (p. ej. abriendo el HTML como archivo local), se usa la versión
-   hecha con código de PROC_MODELS, que es también la que se exportó para crear los .glb (el paquete base no trae ninguno).
+   Cada modelo puede ser un .glb o uno hecho con código: un .json con formas sencillas (js/core/modelo-codigo.js) que monta
+   js/web/modelo-codigo.js. El paquete base trae así los suyos (paquetes/base/modelos/*.json); un paquete puede traer un
+   .glb y desactivarlo (usarGlb: false) para usar el hecho con código.
    ===================================================================== */
 const MODEL_NAMES = ['personaje', 'bomba', 'llama', 'muro', 'bloque', 'objeto', 'salida', 'llave'];
 const MODELS = {};
@@ -1402,98 +1359,43 @@ function wallOrientations(levelId, cells) {
   return out;
 }
 
-const PROC_MODELS = (() => {
-  const mesh = (name, geo, mat, props = {}) => {
-    const m = new THREE.Mesh(geo, mat); m.name = name;
-    if (props.pos) m.position.set(...props.pos);
-    if (props.rot) m.rotation.set(...props.rot);
-    if (props.scale) Array.isArray(props.scale) ? m.scale.set(...props.scale) : m.scale.setScalar(props.scale);
-    return m;
-  };
-  const group = (name, ...kids) => { const g = new THREE.Group(); g.name = name; g.add(...kids); return g; };
-  const named = (mat, name) => (mat.name = name, mat);
-  named(MAT.bomb, 'bomba'); named(MAT.fuse, 'mecha'); named(MAT.spark, 'chispa');
-  named(MAT.flame, 'llama');
-  named(MAT.dark, 'oscuro'); named(MAT.cape, 'capa'); named(MAT.mic, 'microfono');
-  const crate = new THREE.MeshStandardMaterial({ name: 'bloque', map: crateDefaultTex, roughness: .8 });
-  const token = new THREE.MeshStandardMaterial({ name: 'cara', color: 0xffffff, roughness: .45 });
-  const rim = new THREE.MeshStandardMaterial({ name: 'borde', color: 0xffd166, roughness: .35, metalness: .35 });
-  const gate = new THREE.MeshStandardMaterial({ name: 'salida', color: 0x4d4d52, roughness: .55, metalness: .3, flatShading: true });
-  const luz = new THREE.MeshStandardMaterial({ name: 'luz', color: 0xff7a0d, emissive: 0xff6a08, roughness: .4 });
-  const skin = new THREE.MeshStandardMaterial({ name: 'piel', color: 0xffffff, flatShading: true, roughness: .55 });
-  return {
-    ...Object.fromEntries(Object.values(WALL_STYLES).map(S => [S.file, S.make])),
-    bloque: () => group('bloque', mesh('bloque_caja', GEO.crate, crate, { pos: [0, 0.39, 0] })),
-    bomba: () => group('bomba',
-      mesh('bola', GEO.bomb, MAT.bomb, { pos: [0, 0.33, 0] }),
-      mesh('mecha', GEO.fuse, MAT.fuse, { pos: [0.08, 0.68, 0], rot: [0, 0, -0.4] }),
-      mesh('chispa', GEO.spark, MAT.spark, { pos: [0.13, 0.77, 0] })),
-    // Una sola lengua de fuego: el juego pone varias por casilla y anima cada una
-    llama: () => group('llama', mesh('lengua', GEO.tongue, MAT.flame)),
-    llave: () => {
-      // ZPM sencillo (por si no se puede cargar el modelo «llave» del paquete)
-      const ambar = new THREE.MeshStandardMaterial({ name: 'ambar', color: 0xed9419, emissive: 0xf28c14, emissiveIntensity: .55, flatShading: true });
-      const plomo = new THREE.MeshStandardMaterial({ name: 'plomo', color: 0x1a1a1c, flatShading: true });
-      return group('llave',
-        mesh('zpm', new THREE.CylinderGeometry(0.235, 0.06, 0.78, 12).translate(0, 0.39, 0), ambar),
-        mesh('cuello', new THREE.CylinderGeometry(0.25, 0.245, 0.03, 12).translate(0, 0.795, 0), plomo),
-        mesh('tapa', new THREE.CylinderGeometry(0.29, 0.29, 0.1, 12).translate(0, 0.86, 0), ambar));
-    },
-    objeto: () => group('objeto',
-      mesh('cara_delante', GEO.tokenFront, token), mesh('cara_detras', GEO.tokenBack, token), mesh('canto', GEO.tokenRim, rim)),
-    salida: () => {
-      // Stargate sencillo (por si no se puede cargar el modelo «salida» del paquete)
-      const ring = mesh('anillo', new THREE.TorusGeometry(0.42, 0.045, 6, 36), gate, { pos: [0, 0.505, 0] });
-      const lights = [];
-      for (let k = 0; k < 9; k++) {
-        const a = Math.PI / 2 + k * 2 * Math.PI / 9;
-        lights.push(mesh('luz', new THREE.BoxGeometry(0.07, 0.06, 0.13), luz,
-          { pos: [Math.cos(a) * 0.47, 0.505 + Math.sin(a) * 0.47, 0], rot: [0, 0, a - Math.PI / 2] }));
-      }
-      const base = mesh('pedestal', new THREE.BoxGeometry(0.48, 0.04, 0.22), gate, { pos: [0, 0.02, 0] });
-      const disc = mesh('remolino', new THREE.CircleGeometry(1, 32), gate, { pos: [0, 0.505, 0], scale: 0.345 });
-      return group('salida', ring, base, disc, ...lights);
-    },
-    personaje: () => {
-      const body = mesh('cuerpo', GEO.body, skin, { pos: [0, 0.5, 0] });
-      const armR = mesh('brazoD', GEO.arm, skin, { pos: [0.26, 0.64, 0], rot: [0, 0, 0.25] });
-      // Accesorios de cada enemigo y trajes del jugador: el juego deja solo el que toca (acc_<enemigo>, traje_<traje>…)
-      body.add(
-        group('acc_troll',
-          mesh('mochila_bomba', GEO.bomb, MAT.bomb, { pos: [0, 0.02, -0.22], scale: 0.45 }),
-          mesh('mochila_mecha', GEO.fuse, MAT.fuse, { pos: [0, 0.2, -0.24], scale: 0.7 })),
-        group('traje_heroe',
-          mesh('capa', GEO.cape, MAT.cape, { pos: [0, 0.24, -0.19], rot: [0.2, 0, 0] }),
-          mesh('emblema_heroe', GEO.emblem, emblemMat('heroe'), { pos: [0, 0.06, 0.205] })),
-        group('traje_locutor', mesh('emblema_locutor', GEO.emblem, emblemMat('locutor'), { pos: [0, 0.06, 0.205] })));
-      const mic = mesh('microfono_palo', GEO.micStick, MAT.mic, { pos: [0, -0.2, 0.06], rot: [1.2, 0, 0] });
-      mic.add(mesh('microfono_cabeza', GEO.micHead, MAT.mic, { pos: [0, 0.09, 0] }));
-      armR.add(group('traje_locutor_micro', mic));
-      // Encima de la cara (el juego pone el origen en el borde de arriba de la tarjeta)
-      const antena = mesh('antena', GEO.antenna, MAT.dark, { pos: [0, -0.03, 0] });
-      antena.add(mesh('antena_punta', GEO.antennaTip, MAT.spark, { pos: [0, 0.22, 0] }));
-      const overFace = [group('acc_opinologo_cara', antena),
-        group('acc_spoiler_cara', ...[-1, 1].map(s => mesh(s < 0 ? 'cuerno_izq' : 'cuerno_der', GEO.horn, MAT.dark, { pos: [0.13 * s, 0.06, 0], rot: [0, 0, -0.5 * s] })))];
-      return group('personaje', body, ...overFace,
-        mesh('piernaI', GEO.leg, MAT.dark, { pos: [-0.09, 0.28, 0] }),
-        mesh('piernaD', GEO.leg, MAT.dark, { pos: [0.09, 0.28, 0] }),
-        mesh('brazoI', GEO.arm, skin, { pos: [-0.26, 0.64, 0], rot: [0, 0, -0.25] }),
-        armR);
-    },
-  };
-})();
+// Muros hechos con código (basalto, mármol…): los usa el juego si el paquete no trae su .glb o lo desactiva (usarGlb: false).
+// Los demás modelos hechos con código son .json del paquete (paquetes/base/modelos), montados por js/web/modelo-codigo.js
+const PROC_MODELS = Object.fromEntries(Object.values(WALL_STYLES).map(S => [S.file, S.make]));
 
-// Archivo de cada modelo en el paquete; los muros, por su id en «muros» (muro = el de por defecto, muro_<id> = los demás)
-const MODEL_FILES = { ...Pack.modelos };
-for (const w of Pack.muros || []) if (w.modelo) MODEL_FILES[w.id === Pack.muroPorDefecto ? 'muro' : 'muro_' + w.id] = w.modelo;
+// Modelo de cada pieza en el paquete: el .glb si lo trae y no está desactivado (usarGlb: false), o el hecho con código
+// (.json, ver js/core/modelo-codigo.js). Los muros, por su id en «muros» (muro = el de por defecto, muro_<id> = los demás)
+const MODEL_FILES = {};
+for (const [k, m] of Object.entries(Pack.modelos || {})) { const u = modeloEnUso(m); if (u) MODEL_FILES[k] = { ...u, codigo: m.codigo }; }
+for (const w of Pack.muros || []) if (w.modelo && w.usarGlb !== false) MODEL_FILES[w.id === Pack.muroPorDefecto ? 'muro' : 'muro_' + w.id] = { tipo: 'glb', ruta: w.modelo };
+// Piezas del motor que pide un modelo con código: el emblema de un traje (depende de los trajes del paquete)
+const engineMaterial = n => n.startsWith('emblema:') ? emblemMat(n.slice(8)) : null;
+async function codeModel(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${r.status}`);
+  return construirModelo(await r.json(), { materialMotor: engineMaterial });
+}
+// Si no hay modelo o no se puede cargar: una caja gris (los muros, su versión hecha con código)
+function fallbackModel(name) {
+  if (PROC_MODELS[name]) return PROC_MODELS[name]();
+  if (name.startsWith('muro')) return PROC_MODELS.muro();
+  const g = new THREE.Group(); g.name = name;
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6).translate(0, 0.3, 0), new THREE.MeshStandardMaterial({ color: 0x888888 })));
+  return g;
+}
 async function loadGameModel(name) {
   let m = null;
-  const file = MODEL_FILES[name];
-  if (file) {
-    try { m = (await gltfLoader.loadAsync(file)).scene; }
-    catch (e) { console.warn(`No se pudo cargar ${file}; se usa el modelo integrado.`, e.message || e); }
+  const f = MODEL_FILES[name];
+  if (f?.tipo === 'glb') {
+    try { m = (await gltfLoader.loadAsync(f.ruta)).scene; }
+    catch (e) { console.warn(`No se pudo cargar ${f.ruta}; se usa el modelo hecho con código.`, e.message || e); }
   }
-  m ??= (PROC_MODELS[name] || PROC_MODELS.muro)();
+  const codigo = f?.tipo === 'codigo' ? f.ruta : f?.codigo;
+  if (!m && codigo) {
+    try { m = await codeModel(codigo); }
+    catch (e) { console.warn(`No se pudo montar el modelo ${name} (${codigo}).`, e.message || e); }
+  }
+  m ??= fallbackModel(name);
   m.traverse(o => { if (o.isMesh) { o.castShadow = name !== 'llama'; o.receiveShadow = /^(muro|bloque|salida)/.test(name); } });
   return m;
 }
