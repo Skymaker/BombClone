@@ -406,7 +406,7 @@ import { Store, emptyCast, loadPacks, savePacks, activePack, loadProfile, loadGr
 import { loadJSZip, addLevelToZip, readLevelFromZip, levelZip, groupZip, importLevelsFile, importLevelFile } from './js/core/zip.js';
 import { DIFFICULTY_WEIGHTS, DIFFICULTY_NAMES, estimateLevelTime, levelDifficulty } from './js/core/dificultad.js';
 import { downloadBlob, blobToImage, loadAssetImage } from './js/web/navegador.js';
-import { hydrateIcons, iconsReady, iconImg } from './js/web/iconos.js';
+import { hydrateIcons, cargarIconos, iconImg } from './js/web/iconos.js';
 import { roundRect, smoothUpscale, drawFaceCard, drawCutout } from './js/web/caras-dibujo.js';
 
 const $ = s => document.querySelector(s);
@@ -3674,7 +3674,7 @@ renderer.setAnimationLoop((time, frame) => {
 /* Arranque: ?level=<id> abre directamente un nivel (incluido o guardado) */
 (async () => {
   Background.init().catch(() => {});
-  await Promise.all([iconsReady, modelsReady]);
+  await Promise.all([cargarIconos(), modelsReady]);
   $('#loading').remove();
   const params = new URLSearchParams(location.search);
   if (params.has('preview')) { startPreview(); window.FB.listo = true; return; }
