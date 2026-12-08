@@ -26,6 +26,73 @@ export const TEXTURAS = {
   }),
 };
 
+/* Dibujos del motor con los colores del modelo (textura: { dibujo, colores, repetir, diagonal }); se repiten sin cortes */
+const DIBUJOS = {
+  // Cuadro escocés: franjas anchas del 2.º color y finas del 3.º, cruzadas y semitransparentes sobre el fondo
+  cuadros: (x, S, [fondo, ancha, fina = ancha]) => {
+    x.fillStyle = fondo; x.fillRect(0, 0, S, S);
+    x.globalAlpha = 0.6; x.fillStyle = ancha;
+    x.fillRect(0, S * 0.25, S, S * 0.5); x.fillRect(S * 0.25, 0, S * 0.5, S);
+    x.globalAlpha = 0.85; x.fillStyle = fina;
+    x.fillRect(0, S * 0.06, S, S * 0.05); x.fillRect(S * 0.06, 0, S * 0.05, S);
+    x.globalAlpha = 1;
+  },
+  // Rayas iguales de cada color, en orden; en diagonal, a 45° (x + y constante: enlazan igual entre copias)
+  rayas: (x, S, colores, diagonal) => {
+    const n = colores.length, w = S / n;
+    if (!diagonal) return colores.forEach((c, i) => { x.fillStyle = c; x.fillRect(0, i * w, S, w + 1); });
+    for (let k = -1; k <= 2; k++) colores.forEach((c, i) => {
+      const a = k * S + i * w;
+      x.fillStyle = c; x.beginPath(); x.moveTo(a, 0); x.lineTo(a + w + 1, 0); x.lineTo(a + w + 1 - S, S); x.lineTo(a - S, S); x.fill();
+    });
+  },
+  // Lunares al tresbolillo
+  lunares: (x, S, [fondo, ...lunar]) => {
+    x.fillStyle = fondo; x.fillRect(0, 0, S, S);
+    [[0.25, 0.25], [0.75, 0.75]].forEach(([u, v], i) => {
+      x.fillStyle = lunar[i % lunar.length];
+      for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { x.beginPath(); x.arc(u * S + dx, v * S + dy, S * 0.12, 0, 7); x.fill(); }
+    });
+  },
+  // Copos de nieve de seis brazos (jersey de punto): un copo grande y uno pequeño
+  copos: (x, S, [fondo, copo, otro = copo]) => {
+    x.fillStyle = fondo; x.fillRect(0, 0, S, S);
+    x.lineCap = 'round';
+    const uno = (cx, cy, r, c) => {
+      x.strokeStyle = c; x.lineWidth = r * 0.2;
+      for (let k = 0; k < 6; k++) {
+        const a = k * Math.PI / 3, ex = cx + Math.cos(a) * r, ey = cy + Math.sin(a) * r;
+        x.beginPath(); x.moveTo(cx, cy); x.lineTo(ex, ey);
+        const mx = cx + Math.cos(a) * r * 0.6, my = cy + Math.sin(a) * r * 0.6;
+        for (const s of [-1, 1]) { x.moveTo(mx, my); x.lineTo(mx + Math.cos(a + s * 0.8) * r * 0.3, my + Math.sin(a + s * 0.8) * r * 0.3); }
+        x.stroke();
+      }
+    };
+    uno(S * 0.3, S * 0.3, S * 0.2, copo); uno(S * 0.78, S * 0.76, S * 0.12, otro);
+  },
+  // Ladrillos a soga: el 1.er color es la llaga (mortero); los demás se alternan
+  ladrillos: (x, S, [llaga, ...lad]) => {
+    x.fillStyle = llaga; x.fillRect(0, 0, S, S);
+    const fh = S / 4, bw = S / 2, g = S * 0.03;
+    for (let f = 0; f < 4; f++) for (let k = -1; k < 3; k++) {
+      x.fillStyle = lad[(f + k + 4) % lad.length];
+      x.fillRect(k * bw + (f % 2) * bw / 2 + g / 2, f * fh + g / 2, bw - g, fh - g);
+    }
+  },
+};
+const dibujos = new Map();
+function texturaDibujo(t) {
+  const clave = JSON.stringify(t);
+  if (dibujos.has(clave)) return dibujos.get(clave);
+  const S = 128;
+  const tex = lienzo(S, S, x => DIBUJOS[t.dibujo](x, S, t.colores, !!t.diagonal));
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  const r = t.repetir ?? 1;
+  tex.repeat.set(...(Array.isArray(r) ? r : [r, r]));
+  dibujos.set(clave, tex);
+  return tex;
+}
+
 function geometria(forma, medidas = {}) {
   const m = { ...FORMAS[forma], ...medidas };
   switch (forma) {
@@ -66,7 +133,7 @@ function material(nombre, m, { materialMotor }) {
   }
   const comun = { name: nombre, color: m.color ?? '#ffffff', vertexColors: !!m.coloresVertice, side: m.dobleCara ? THREE.DoubleSide : THREE.FrontSide };
   if (m.opacidad !== undefined && m.opacidad < 1) Object.assign(comun, { transparent: true, opacity: m.opacidad, depthWrite: false });
-  const map = m.textura ? TEXTURAS[m.textura]?.() : null;
+  const map = !m.textura ? null : typeof m.textura === 'object' ? texturaDibujo(m.textura) : TEXTURAS[m.textura]?.();
   if (map) comun.map = map;
   if (m.sinLuz) return new THREE.MeshBasicMaterial(comun);
   return new THREE.MeshStandardMaterial({ ...comun, roughness: m.rugosidad ?? 1, metalness: m.metal ?? 0, flatShading: !!m.plano,
@@ -101,6 +168,7 @@ export function construirModelo(M, opciones = {}) {
   };
   const g = new THREE.Group();
   g.name = M.nombre || 'modelo';
+  if (M.variantes) g.userData.variantes = M.variantes;   // el juego elige una por copia (pintarVariante)
   for (const p of M.piezas) g.add(pieza(p));
   return g;
 }

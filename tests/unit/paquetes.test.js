@@ -101,16 +101,17 @@ test('un paquete importado (ya leído) también se carga', async () => {
   assert.equal(P.enemigos.boss.nombre, 'Jefe');
 });
 
-test('base y frikimalismo están completos y sin avisos', async () => {
-  for (const id of ['base', 'frikimalismo']) {
+test('base, frikimalismo y aquila están completos y sin avisos', async () => {
+  for (const id of ['base', 'frikimalismo', 'aquila']) {
     const P = await cargarPaquete(id, leerDisco);
     assert.deepEqual(P.avisos, [], id);
-    const archivos = [...P.css, P.identidad.logo, ...Object.values(P.modelos).flatMap(m => [m.codigo, m.glb]), ...P.muros.map(m => m.modelo), ...P.fondos.map(f => f.imagen)]
+    const archivos = [...P.css, P.identidad.logo, ...Object.values(P.modelos).flatMap(m => [m.codigo, m.glb]), ...P.muros.flatMap(m => [m.modelo, m.codigo]), ...P.fondos.map(f => f.imagen),
+      P.jugador.cara, P.suelo?.imagen, ...Object.values(P.enemigos).map(e => e.cara), ...Object.values(P.sonidos || {}), ...Object.values(P.iconos || {})]
       .filter(Boolean);
     for (const a of archivos) assert.ok(existsSync(join(RAIZ, a)), `${id}: falta ${a}`);
     const C = catalogosDe(P);
     for (const t of [...Object.values(C.ITEM_TYPES), ...Object.values(C.SPECIAL_ITEMS), ...Object.values(C.ENEMY_TYPES)])
-      assert.ok(ICONS[t.icon], `${id}: falta el icono ${t.icon}`);
+      assert.ok(ICONS[t.icon] || P.iconos?.[t.icon], `${id}: falta el icono ${t.icon}`);
     assert.deepEqual(Object.keys(C.GOAL_TEXT), OBJETIVOS);
     // Todos los modelos tienen su versión hecha con código (la de base), válida
     for (const k of MODELOS) {
@@ -118,6 +119,8 @@ test('base y frikimalismo están completos y sin avisos', async () => {
       const v = validarModelo(JSON.parse(readFileSync(join(RAIZ, P.modelos[k].codigo), 'utf8')));
       assert.deepEqual(v, { errores: [], avisos: [] }, `${id}: ${P.modelos[k].codigo}`);
     }
+    for (const m of P.muros.filter(m => m.codigo))
+      assert.deepEqual(validarModelo(JSON.parse(readFileSync(join(RAIZ, m.codigo), 'utf8'))), { errores: [], avisos: [] }, `${id}: ${m.codigo}`);
     for (const g of P.nivelesCargados) for (const l of g.niveles) {
       const L = normalizeLevel(l);
       assert.ok(L.id.startsWith('builtin-'), `${id}: ${L.id}`);
@@ -215,4 +218,16 @@ test('quitar y desactivar: lo que no se puede', async () => {
   await assert.rejects(cargarPaquete('x', leerDisco, { indice: [...INDICE, { id: 'x', datos: sinLlave }] }), /llave/);
   const sinTraje = { ...base, jugador: { traje: 'hero', trajes: [{ id: 'hero', quitar: true }] } };
   await assert.rejects(cargarPaquete('x', leerDisco, { indice: [...INDICE, { id: 'x', datos: sinTraje }] }), /jugador.traje/);
+});
+
+test('caras, suelo, muros hechos con código y sonido de la oleada', () => {
+  const P = (x) => ({ formato: 'paquete-juego', version: 1, id: 'p', ...x });
+  assert.deepEqual(errores(P({ jugador: { cara: 'caras/yo.png' }, enemigos: { wander: { cara: 'caras/e.webp' } },
+    suelo: { colores: ['#ffffff', '#eeeeee'], base: '#112233', imagen: 'suelo.png' }, muros: [{ id: 'hielo', codigo: 'modelos/hielo.json' }],
+    sonidos: { oleada: 'sonidos/campana.wav' } })), []);
+  assert.match(errores(P({ jugador: { cara: 'cara.glb' } })).join(), /jugador\.cara/);
+  assert.match(errores(P({ muros: [{ id: 'x', codigo: 'x.glb' }] })).join(), /muros\[0\]\.codigo/);
+  assert.match(errores(P({ suelo: { colores: ['#ffffff'] } })).join(), /suelo\.colores/);
+  assert.match(errores(P({ suelo: { base: 'rojo' } })).join(), /suelo\.base/);
+  assert.match(errores(P({ suelo: [] })).join(), /suelo: debe ser un objeto/);
 });

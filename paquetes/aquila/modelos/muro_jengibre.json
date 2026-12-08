@@ -1,0 +1,559 @@
+{
+ "formato": "modelo-codigo",
+ "version": 1,
+ "nombre": "muro_jengibre",
+ "materiales": {
+  "muro": {
+   "color": "#b8692e",
+   "rugosidad": 0.85,
+   "plano": true,
+   "textura": {
+    "dibujo": "lunares",
+    "colores": [
+     "#ffffff",
+     "#d9c2ad"
+    ],
+    "repetir": 3
+   }
+  },
+  "glaseado": {
+   "color": "#fffaf0",
+   "rugosidad": 0.5
+  },
+  "caramelo_rojo": {
+   "color": "#e0253b",
+   "rugosidad": 0.25
+  },
+  "caramelo_verde": {
+   "color": "#2bb35a",
+   "rugosidad": 0.25
+  }
+ },
+ "piezas": [
+  {
+   "nombre": "muro_jengibre",
+   "forma": "cajaRedondeada",
+   "medidas": {
+    "ancho": 0.96,
+    "alto": 0.96,
+    "fondo": 0.96,
+    "segmentos": 2,
+    "radio": 0.1
+   },
+   "material": "muro",
+   "pos": [
+    0,
+    0.48,
+    0
+   ]
+  },
+  {
+   "nombre": "glaseado_x1",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    0,
+    0.035,
+    -0.445
+   ],
+   "girarForma": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "nombre": "glaseado_y1",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    -0.445,
+    0.48,
+    -0.445
+   ]
+  },
+  {
+   "nombre": "glaseado_z1",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    -0.445,
+    0.035,
+    0
+   ],
+   "girarForma": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "glaseado_x2",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    0,
+    0.035,
+    0.445
+   ],
+   "girarForma": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "nombre": "glaseado_y2",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    -0.445,
+    0.48,
+    0.445
+   ]
+  },
+  {
+   "nombre": "glaseado_z2",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    -0.445,
+    0.925,
+    0
+   ],
+   "girarForma": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "glaseado_x3",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    0,
+    0.925,
+    -0.445
+   ],
+   "girarForma": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "nombre": "glaseado_y3",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    0.445,
+    0.48,
+    -0.445
+   ]
+  },
+  {
+   "nombre": "glaseado_z3",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    0.445,
+    0.035,
+    0
+   ],
+   "girarForma": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "glaseado_x4",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    0,
+    0.925,
+    0.445
+   ],
+   "girarForma": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "nombre": "glaseado_y4",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    0.445,
+    0.48,
+    0.445
+   ]
+  },
+  {
+   "nombre": "glaseado_z4",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.032,
+    "radioAbajo": 0.032,
+    "alto": 0.74,
+    "lados": 6
+   },
+   "material": "glaseado",
+   "pos": [
+    0.445,
+    0.925,
+    0
+   ],
+   "girarForma": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "caramelo_a",
+   "forma": "esfera",
+   "medidas": {
+    "radio": 0.075,
+    "lados": 12,
+    "franjas": 8
+   },
+   "material": "caramelo_verde",
+   "pos": [
+    0.485,
+    0.48,
+    0.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "escala": [
+    1,
+    1,
+    0.45
+   ]
+  },
+  {
+   "nombre": "puntos_a",
+   "forma": "toro",
+   "medidas": {
+    "radio": 0.17,
+    "tubo": 0.016,
+    "lados": 4,
+    "segmentos": 20
+   },
+   "material": "glaseado",
+   "pos": [
+    0.485,
+    0.48,
+    0.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "nombre": "caramelo_b",
+   "forma": "esfera",
+   "medidas": {
+    "radio": 0.075,
+    "lados": 12,
+    "franjas": 8
+   },
+   "material": "caramelo_rojo",
+   "pos": [
+    -0.485,
+    0.48,
+    0.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "escala": [
+    1,
+    1,
+    0.45
+   ]
+  },
+  {
+   "nombre": "puntos_b",
+   "forma": "toro",
+   "medidas": {
+    "radio": 0.17,
+    "tubo": 0.016,
+    "lados": 4,
+    "segmentos": 20
+   },
+   "material": "glaseado",
+   "pos": [
+    -0.485,
+    0.48,
+    0.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "nombre": "caramelo_c",
+   "forma": "esfera",
+   "medidas": {
+    "radio": 0.075,
+    "lados": 12,
+    "franjas": 8
+   },
+   "material": "caramelo_verde",
+   "pos": [
+    0.0,
+    0.965,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "escala": [
+    1,
+    1,
+    0.45
+   ]
+  },
+  {
+   "nombre": "puntos_c",
+   "forma": "toro",
+   "medidas": {
+    "radio": 0.17,
+    "tubo": 0.016,
+    "lados": 4,
+    "segmentos": 20
+   },
+   "material": "glaseado",
+   "pos": [
+    0.0,
+    0.965,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "caramelo_d",
+   "forma": "esfera",
+   "medidas": {
+    "radio": 0.075,
+    "lados": 12,
+    "franjas": 8
+   },
+   "material": "caramelo_rojo",
+   "pos": [
+    0.0,
+    -0.005,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "escala": [
+    1,
+    1,
+    0.45
+   ]
+  },
+  {
+   "nombre": "puntos_d",
+   "forma": "toro",
+   "medidas": {
+    "radio": 0.17,
+    "tubo": 0.016,
+    "lados": 4,
+    "segmentos": 20
+   },
+   "material": "glaseado",
+   "pos": [
+    0.0,
+    -0.005,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "caramelo_e",
+   "forma": "esfera",
+   "medidas": {
+    "radio": 0.075,
+    "lados": 12,
+    "franjas": 8
+   },
+   "material": "caramelo_verde",
+   "pos": [
+    0.0,
+    0.48,
+    0.485
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "escala": [
+    1,
+    1,
+    0.45
+   ]
+  },
+  {
+   "nombre": "puntos_e",
+   "forma": "toro",
+   "medidas": {
+    "radio": 0.17,
+    "tubo": 0.016,
+    "lados": 4,
+    "segmentos": 20
+   },
+   "material": "glaseado",
+   "pos": [
+    0.0,
+    0.48,
+    0.485
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "caramelo_f",
+   "forma": "esfera",
+   "medidas": {
+    "radio": 0.075,
+    "lados": 12,
+    "franjas": 8
+   },
+   "material": "caramelo_rojo",
+   "pos": [
+    0.0,
+    0.48,
+    -0.485
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "escala": [
+    1,
+    1,
+    0.45
+   ]
+  },
+  {
+   "nombre": "puntos_f",
+   "forma": "toro",
+   "medidas": {
+    "radio": 0.17,
+    "tubo": 0.016,
+    "lados": 4,
+    "segmentos": 20
+   },
+   "material": "glaseado",
+   "pos": [
+    0.0,
+    0.48,
+    -0.485
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

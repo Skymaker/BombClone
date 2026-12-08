@@ -1,0 +1,342 @@
+{
+ "formato": "modelo-codigo",
+ "version": 1,
+ "nombre": "bomba",
+ "materiales": {
+  "petardo": {
+   "color": "#d62839",
+   "rugosidad": 0.45,
+   "metal": 0.1
+  },
+  "oro": {
+   "color": "#f2c14e",
+   "rugosidad": 0.25,
+   "metal": 0.7
+  },
+  "mecha": {
+   "color": "#c9a66b",
+   "rugosidad": 0.9
+  },
+  "chispa": {
+   "color": "#fff176",
+   "sinLuz": true
+  }
+ },
+ "piezas": [
+  {
+   "nombre": "bola",
+   "pos": [
+    0,
+    0.27,
+    0
+   ],
+   "hijos": [
+    {
+     "nombre": "petardo_cuerpo",
+     "forma": "cilindro",
+     "medidas": {
+      "radioArriba": 0.19,
+      "radioAbajo": 0.19,
+      "alto": 0.4,
+      "lados": 18
+     },
+     "material": "petardo",
+     "girarForma": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "nombre": "petardo_banda_i",
+     "forma": "cilindro",
+     "medidas": {
+      "radioArriba": 0.195,
+      "radioAbajo": 0.195,
+      "alto": 0.04,
+      "lados": 18
+     },
+     "material": "oro",
+     "pos": [
+      -0.12,
+      0,
+      0
+     ],
+     "girarForma": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "nombre": "petardo_banda_d",
+     "forma": "cilindro",
+     "medidas": {
+      "radioArriba": 0.195,
+      "radioAbajo": 0.195,
+      "alto": 0.04,
+      "lados": 18
+     },
+     "material": "oro",
+     "pos": [
+      0.12,
+      0,
+      0
+     ],
+     "girarForma": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "nombre": "petardo_estrella",
+     "forma": "icosaedro",
+     "medidas": {
+      "radio": 0.06,
+      "detalle": 0
+     },
+     "material": "oro",
+     "pos": [
+      0,
+      0,
+      0.18
+     ],
+     "escala": [
+      1,
+      1,
+      0.4
+     ]
+    },
+    {
+     "nombre": "petardo_cuello_d",
+     "forma": "cilindro",
+     "medidas": {
+      "radioArriba": 0.09,
+      "radioAbajo": 0.09,
+      "alto": 0.07,
+      "lados": 14
+     },
+     "material": "petardo",
+     "pos": [
+      0.235,
+      0,
+      0
+     ],
+     "girarForma": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "nombre": "petardo_boca_d",
+     "forma": "cilindro",
+     "medidas": {
+      "radioArriba": 0.18,
+      "radioAbajo": 0.09,
+      "alto": 0.12,
+      "lados": 14
+     },
+     "material": "petardo",
+     "pos": [
+      0.33,
+      0,
+      0
+     ],
+     "girarForma": [
+      0,
+      0,
+      -90
+     ]
+    },
+    {
+     "nombre": "petardo_filo_d",
+     "forma": "toro",
+     "medidas": {
+      "radio": 0.178,
+      "tubo": 0.016,
+      "lados": 6,
+      "segmentos": 18
+     },
+     "material": "oro",
+     "pos": [
+      0.39,
+      0,
+      0
+     ],
+     "rot": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "nombre": "petardo_cuello_i",
+     "forma": "cilindro",
+     "medidas": {
+      "radioArriba": 0.09,
+      "radioAbajo": 0.09,
+      "alto": 0.07,
+      "lados": 14
+     },
+     "material": "petardo",
+     "pos": [
+      -0.235,
+      0,
+      0
+     ],
+     "girarForma": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "nombre": "petardo_boca_i",
+     "forma": "cilindro",
+     "medidas": {
+      "radioArriba": 0.18,
+      "radioAbajo": 0.09,
+      "alto": 0.12,
+      "lados": 14
+     },
+     "material": "petardo",
+     "pos": [
+      -0.33,
+      0,
+      0
+     ],
+     "girarForma": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "nombre": "petardo_filo_i",
+     "forma": "toro",
+     "medidas": {
+      "radio": 0.178,
+      "tubo": 0.016,
+      "lados": 6,
+      "segmentos": 18
+     },
+     "material": "oro",
+     "pos": [
+      -0.39,
+      0,
+      0
+     ],
+     "rot": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "nombre": "lazo_lazada_i",
+     "forma": "toro",
+     "medidas": {
+      "radio": 0.06,
+      "tubo": 0.02,
+      "lados": 6,
+      "segmentos": 14
+     },
+     "material": "oro",
+     "pos": [
+      -0.06,
+      0.22,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      35
+     ],
+     "escala": [
+      1,
+      0.7,
+      1
+     ]
+    },
+    {
+     "nombre": "lazo_lazada_d",
+     "forma": "toro",
+     "medidas": {
+      "radio": 0.06,
+      "tubo": 0.02,
+      "lados": 6,
+      "segmentos": 14
+     },
+     "material": "oro",
+     "pos": [
+      0.06,
+      0.22,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      -35
+     ],
+     "escala": [
+      1,
+      0.7,
+      1
+     ]
+    },
+    {
+     "nombre": "lazo_nudo",
+     "forma": "esfera",
+     "medidas": {
+      "radio": 0.03,
+      "lados": 8,
+      "franjas": 6
+     },
+     "material": "oro",
+     "pos": [
+      0,
+      0.195,
+      0
+     ]
+    },
+    {
+     "nombre": "mecha",
+     "forma": "cilindro",
+     "medidas": {
+      "radioArriba": 0.012,
+      "radioAbajo": 0.014,
+      "alto": 0.09,
+      "lados": 6
+     },
+     "material": "mecha",
+     "pos": [
+      0.45,
+      0.03,
+      0
+     ],
+     "girarForma": [
+      0,
+      0,
+      -70
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "chispa",
+   "forma": "icosaedro",
+   "medidas": {
+    "radio": 0.065,
+    "detalle": 0
+   },
+   "material": "chispa",
+   "pos": [
+    0.5,
+    0.32,
+    0
+   ]
+  }
+ ]
+}

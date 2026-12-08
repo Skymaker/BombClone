@@ -1,0 +1,139 @@
+{
+  "id": "builtin-aq03",
+  "name": "Lluvia de petardos",
+  "rules": {
+    "timeLimit": 300
+  },
+  "skins": {
+    "blocks": {
+      "wallStyle": "nieve"
+    }
+  },
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 13,
+    "y": 10
+  },
+  "tiles": [
+    "###############",
+    "#....BBBB.B.BB#",
+    "#.#B#B#.#.#.#B#",
+    "#.B.BB.....BBB#",
+    "#B#.#.#.#B#.#.#",
+    "#BB.BBB..B....#",
+    "#.#.#.#.#B#.#.#",
+    "#........B....#",
+    "#.#.#B#B#.#.#.#",
+    "#B..BB.B......#",
+    "#.#.#.#.#.#.#B#",
+    "#.B..BBB..BBB.#",
+    "###############"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 13,
+      "y": 8
+    },
+    {
+      "type": "wander",
+      "x": 12,
+      "y": 5
+    },
+    {
+      "type": "chaser",
+      "x": 10,
+      "y": 9
+    },
+    {
+      "type": "bomber",
+      "x": 3,
+      "y": 7
+    },
+    {
+      "type": "bomber",
+      "x": 7,
+      "y": 3
+    }
+  ],
+  "items": [
+    {
+      "type": "key",
+      "x": 6,
+      "y": 11
+    },
+    {
+      "type": "bomb",
+      "x": 2,
+      "y": 11
+    },
+    {
+      "type": "bomb",
+      "x": 12,
+      "y": 1
+    },
+    {
+      "type": "fire",
+      "x": 9,
+      "y": 6
+    },
+    {
+      "type": "fire",
+      "x": 6,
+      "y": 5
+    },
+    {
+      "type": "fire",
+      "x": 13,
+      "y": 2
+    },
+    {
+      "type": "speed",
+      "x": 5,
+      "y": 8
+    },
+    {
+      "type": "kick",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "type": "shield",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "life",
+      "x": 9,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 1,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 9,
+      "y": 4
+    },
+    {
+      "type": "coin",
+      "x": 3,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 7
+    }
+  ]
+}

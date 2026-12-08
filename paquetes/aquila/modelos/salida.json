@@ -1,0 +1,374 @@
+{
+ "formato": "modelo-codigo",
+ "version": 1,
+ "nombre": "salida",
+ "materiales": {
+  "ladrillo": {
+   "color": "#ffffff",
+   "rugosidad": 0.95,
+   "plano": true,
+   "textura": {
+    "dibujo": "ladrillos",
+    "colores": [
+     "#e8dcc8",
+     "#a33a2a",
+     "#8c2f22",
+     "#b4452f"
+    ],
+    "repetir": [
+     2,
+     2
+    ]
+   }
+  },
+  "ladrillo_tiro": {
+   "color": "#ffffff",
+   "rugosidad": 0.95,
+   "plano": true,
+   "textura": {
+    "dibujo": "ladrillos",
+    "colores": [
+     "#e8dcc8",
+     "#a33a2a",
+     "#8c2f22",
+     "#b4452f"
+    ],
+    "repetir": [
+     1,
+     1
+    ]
+   }
+  },
+  "piedra": {
+   "color": "#efe9df",
+   "rugosidad": 0.8,
+   "plano": true
+  },
+  "nieve": {
+   "color": "#fbfdff",
+   "rugosidad": 1
+  },
+  "hueco": {
+   "color": "#1a0f0a",
+   "rugosidad": 1
+  },
+  "tronco": {
+   "color": "#5a3a22",
+   "rugosidad": 0.9,
+   "plano": true
+  },
+  "luz": {
+   "color": "#ff8a00",
+   "emisivo": "#ff6a00",
+   "rugosidad": 0.4,
+   "plano": true
+  },
+  "calcetin": {
+   "color": "#d62839",
+   "rugosidad": 0.9,
+   "plano": true
+  }
+ },
+ "piezas": [
+  {
+   "nombre": "chimenea_hogar",
+   "forma": "caja",
+   "medidas": {
+    "ancho": 0.8,
+    "alto": 0.72,
+    "fondo": 0.56
+   },
+   "material": "ladrillo",
+   "pos": [
+    0,
+    0.36,
+    0
+   ]
+  },
+  {
+   "nombre": "chimenea_repisa",
+   "forma": "cajaRedondeada",
+   "medidas": {
+    "ancho": 0.92,
+    "alto": 0.08,
+    "fondo": 0.66,
+    "radio": 0.02,
+    "segmentos": 1
+   },
+   "material": "piedra",
+   "pos": [
+    0,
+    0.76,
+    0
+   ]
+  },
+  {
+   "nombre": "chimenea_tiro",
+   "forma": "caja",
+   "medidas": {
+    "ancho": 0.46,
+    "alto": 0.34,
+    "fondo": 0.4
+   },
+   "material": "ladrillo_tiro",
+   "pos": [
+    0,
+    0.97,
+    -0.03
+   ]
+  },
+  {
+   "nombre": "chimenea_nieve",
+   "forma": "cajaRedondeada",
+   "medidas": {
+    "ancho": 0.52,
+    "alto": 0.07,
+    "fondo": 0.46,
+    "radio": 0.03,
+    "segmentos": 2
+   },
+   "material": "nieve",
+   "pos": [
+    0,
+    1.16,
+    -0.03
+   ]
+  },
+  {
+   "nombre": "chimenea_brasa",
+   "forma": "caja",
+   "medidas": {
+    "ancho": 0.28,
+    "alto": 0.02,
+    "fondo": 0.22
+   },
+   "material": "luz",
+   "pos": [
+    0,
+    1.2,
+    -0.03
+   ]
+  },
+  {
+   "nombre": "chimenea_hueco",
+   "forma": "caja",
+   "medidas": {
+    "ancho": 0.5,
+    "alto": 0.42,
+    "fondo": 0.04
+   },
+   "material": "hueco",
+   "pos": [
+    0,
+    0.25,
+    0.27
+   ]
+  },
+  {
+   "nombre": "tronco_a",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.045,
+    "radioAbajo": 0.045,
+    "alto": 0.38,
+    "lados": 8
+   },
+   "material": "tronco",
+   "pos": [
+    0,
+    0.09,
+    0.3
+   ],
+   "girarForma": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "nombre": "tronco_b",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.04,
+    "radioAbajo": 0.04,
+    "alto": 0.3,
+    "lados": 8
+   },
+   "material": "tronco",
+   "pos": [
+    0,
+    0.15,
+    0.29
+   ],
+   "rot": [
+    0,
+    25,
+    0
+   ],
+   "girarForma": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "nombre": "fuego_centro",
+   "forma": "cono",
+   "medidas": {
+    "radio": 0.12,
+    "alto": 0.26,
+    "lados": 8
+   },
+   "material": "luz",
+   "pos": [
+    0,
+    0.3,
+    0.3
+   ]
+  },
+  {
+   "nombre": "fuego_i",
+   "forma": "cono",
+   "medidas": {
+    "radio": 0.07,
+    "alto": 0.16,
+    "lados": 8
+   },
+   "material": "luz",
+   "pos": [
+    -0.12,
+    0.24,
+    0.3
+   ]
+  },
+  {
+   "nombre": "fuego_d",
+   "forma": "cono",
+   "medidas": {
+    "radio": 0.07,
+    "alto": 0.16,
+    "lados": 8
+   },
+   "material": "luz",
+   "pos": [
+    0.12,
+    0.24,
+    0.3
+   ]
+  },
+  {
+   "nombre": "calcetin_i",
+   "pos": [
+    -0.26,
+    0.73,
+    0.34
+   ],
+   "hijos": [
+    {
+     "nombre": "calcetin_i_pierna",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.1,
+      "alto": 0.16,
+      "fondo": 0.04
+     },
+     "material": "calcetin",
+     "pos": [
+      0,
+      -0.1,
+      0
+     ]
+    },
+    {
+     "nombre": "calcetin_i_pie",
+     "forma": "cajaRedondeada",
+     "medidas": {
+      "ancho": 0.13,
+      "alto": 0.07,
+      "fondo": 0.04,
+      "radio": 0.015,
+      "segmentos": 1
+     },
+     "material": "calcetin",
+     "pos": [
+      -0.025,
+      -0.19,
+      0
+     ]
+    },
+    {
+     "nombre": "calcetin_i_ribete",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.12,
+      "alto": 0.045,
+      "fondo": 0.05
+     },
+     "material": "nieve",
+     "pos": [
+      0,
+      -0.02,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "calcetin_d",
+   "pos": [
+    0.26,
+    0.73,
+    0.34
+   ],
+   "hijos": [
+    {
+     "nombre": "calcetin_d_pierna",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.1,
+      "alto": 0.16,
+      "fondo": 0.04
+     },
+     "material": "calcetin",
+     "pos": [
+      0,
+      -0.1,
+      0
+     ]
+    },
+    {
+     "nombre": "calcetin_d_pie",
+     "forma": "cajaRedondeada",
+     "medidas": {
+      "ancho": 0.13,
+      "alto": 0.07,
+      "fondo": 0.04,
+      "radio": 0.015,
+      "segmentos": 1
+     },
+     "material": "calcetin",
+     "pos": [
+      0.025,
+      -0.19,
+      0
+     ]
+    },
+    {
+     "nombre": "calcetin_d_ribete",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.12,
+      "alto": 0.045,
+      "fondo": 0.05
+     },
+     "material": "nieve",
+     "pos": [
+      0,
+      -0.02,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

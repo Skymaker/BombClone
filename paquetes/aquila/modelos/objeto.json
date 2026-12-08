@@ -1,0 +1,104 @@
+{
+ "formato": "modelo-codigo",
+ "version": 1,
+ "nombre": "objeto",
+ "materiales": {
+  "cara": {
+   "color": "#ffffff",
+   "rugosidad": 0.45
+  },
+  "borde": {
+   "color": "#ffd166",
+   "rugosidad": 0.2,
+   "metal": 0.45
+  },
+  "tapa": {
+   "color": "#d9b44a",
+   "rugosidad": 0.3,
+   "metal": 0.8,
+   "plano": true
+  }
+ },
+ "piezas": [
+  {
+   "nombre": "bola_arbol",
+   "forma": "esfera",
+   "medidas": {
+    "radio": 0.3,
+    "lados": 24,
+    "franjas": 14
+   },
+   "material": "borde",
+   "escala": [
+    1,
+    1,
+    0.8
+   ]
+  },
+  {
+   "nombre": "cara_delante",
+   "forma": "circulo",
+   "medidas": {
+    "radio": 0.19,
+    "lados": 28
+   },
+   "material": "cara",
+   "pos": [
+    0,
+    0,
+    0.246
+   ]
+  },
+  {
+   "nombre": "cara_detras",
+   "forma": "circulo",
+   "medidas": {
+    "radio": 0.19,
+    "lados": 28
+   },
+   "material": "cara",
+   "pos": [
+    0,
+    0,
+    -0.246
+   ],
+   "girarForma": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "nombre": "bola_tapa",
+   "forma": "cilindro",
+   "medidas": {
+    "radioArriba": 0.07,
+    "radioAbajo": 0.075,
+    "alto": 0.07,
+    "lados": 12
+   },
+   "material": "tapa",
+   "pos": [
+    0,
+    0.31,
+    0
+   ]
+  },
+  {
+   "nombre": "bola_anilla",
+   "forma": "toro",
+   "medidas": {
+    "radio": 0.035,
+    "tubo": 0.012,
+    "lados": 6,
+    "segmentos": 12
+   },
+   "material": "tapa",
+   "pos": [
+    0,
+    0.375,
+    0
+   ]
+  }
+ ]
+}

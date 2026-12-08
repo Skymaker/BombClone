@@ -13,7 +13,7 @@ export const EFECTOS = ['puntos', 'bomba', 'alcance', 'velocidad', 'patada', 'at
 export const OBJETIVOS = ['exit', 'key-exit', 'enemies-exit', 'enemies-key-exit', 'enemies'];
 export const ESTILOS_CARA = ['card', 'cutout'];
 export const MODELOS = ['personaje', 'bomba', 'llama', 'bloque', 'objeto', 'llave', 'salida'];
-export const SONIDOS = ['bomba', 'explosion', 'muerte', 'moneda', 'mejora', 'aparece', 'patada', 'golpe', 'enemigoMuere', 'victoria', 'cuentaAtras'];
+export const SONIDOS = ['bomba', 'explosion', 'muerte', 'moneda', 'mejora', 'aparece', 'patada', 'golpe', 'enemigoMuere', 'victoria', 'cuentaAtras', 'oleada'];
 /* Tipo de cada regla: n = número ≥ 0, b = sí/no, o una lista de valores */
 export const REGLAS = {
   timeLimit: 'n', lives: 'n', bombTimer: 'n', flameTime: 'n', startBombs: 'n', startRange: 'n', startSpeed: 'n',
@@ -60,7 +60,10 @@ function recorrerRutas(P, fn) {
     if (typeof m === 'string') campo(P.modelos, k, `modelos.${k}`, /\.json$/i.test(m) ? 'codigo' : 'modelo');
     else if (esObj(m)) { campo(m, 'codigo', `modelos.${k}.codigo`, 'codigo'); campo(m, 'glb', `modelos.${k}.glb`, 'modelo'); }
   }
-  (Array.isArray(P.muros) ? P.muros : []).forEach((m, i) => campo(m, 'modelo', `muros[${i}].modelo`, 'modelo'));
+  (Array.isArray(P.muros) ? P.muros : []).forEach((m, i) => { campo(m, 'modelo', `muros[${i}].modelo`, 'modelo'); campo(m, 'codigo', `muros[${i}].codigo`, 'codigo'); });
+  campo(P.jugador, 'cara', 'jugador.cara', 'imagen');
+  for (const [k, e] of Object.entries(esObj(P.enemigos) ? P.enemigos : {})) campo(e, 'cara', `enemigos.${k}.cara`, 'imagen');
+  campo(P.suelo, 'imagen', 'suelo.imagen', 'imagen');
   (Array.isArray(P.fondos) ? P.fondos : []).forEach((f, i) => campo(f, 'imagen', `fondos[${i}].imagen`, 'imagen'));
   for (const k of Object.keys(esObj(P.iconos) ? P.iconos : {})) campo(P.iconos, k, `iconos.${k}`, 'svg');
   for (const k of Object.keys(esObj(P.sonidos) ? P.sonidos : {})) campo(P.sonidos, k, `sonidos.${k}`, 'sonido');
@@ -220,6 +223,16 @@ export function validarPaquete(P, { completo = false } = {}) {
   }
   if (P.muros !== undefined) lista(P.muros, 'muros', (m, n) => { texto(m.nombre, `${n}.nombre`); bool(m.usarGlb, `${n}.usarGlb`); });
   texto(P.muroPorDefecto, 'muroPorDefecto');
+  if (P.suelo !== undefined) {
+    if (!esObj(P.suelo)) err('suelo: debe ser un objeto');
+    else {
+      color(P.suelo.base, 'suelo.base');
+      if (P.suelo.colores !== undefined) {
+        if (!Array.isArray(P.suelo.colores) || P.suelo.colores.length !== 2) err('suelo.colores: dos colores (las casillas alternas)');
+        else P.suelo.colores.forEach((c, i) => color(c, `suelo.colores[${i}]`));
+      }
+    }
+  }
   if (P.fondos !== undefined) lista(P.fondos, 'fondos', (f, n) => { texto(f.nombre, `${n}.nombre`); bool(f.usar, `${n}.usar`); });
   if (P.iconos !== undefined && !esObj(P.iconos)) err('iconos: debe ser un objeto');
   if (P.sonidos !== undefined) {

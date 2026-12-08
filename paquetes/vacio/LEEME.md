@@ -64,12 +64,14 @@ que siguen su propio formato). No se admite JavaScript en un paquete: solo datos
 - **jugador**: color de la camisa, estilo de cara, traje por defecto y la lista de **trajes**. Cada traje dice qué
   piezas del modelo enseña (`pieza`) y qué dibujo lleva en el pecho (`emblema`: texto corto o imagen). Para añadir
   trajes, copia el bloque. `"seleccionable": false` lo quita de los que se pueden elegir; `"quitar": true` quita uno
-  heredado (el básico, `basic`, no se puede quitar).
+  heredado (el básico, `basic`, no se puede quitar). `cara`: imagen de la cara por defecto (`.png` con el fondo
+  transparente); la que elija el jugador en «Caras» la sustituye.
 - **enemigos**: los cuatro huecos que hoy reconocen los niveles. La clave (`wander`, `chaser`, `bomber`, `boss`) y el
   `comportamiento` son técnicos:
   - `vagabundo`: deambula; `perseguidor`: va a por el jugador y esquiva bombas; `bombardero`: pone bombas cuando
     tiene al jugador a tiro; `jefe`: ocupa 2 × 2 casillas y lanza oleadas de bombas (sus `ajustes`).
-  - `accesorio`: piezas de `personaje.glb` que lleva (antenas, cuernos, mochila…).
+  - `accesorio`: piezas del modelo del personaje que lleva (antenas, cuernos, mochila…).
+  - `cara`: imagen de su cara por defecto, como la del jugador.
 - **objetos**: igual, con su `efecto` técnico. `aviso` (solo la moneda) es el letrero grande al cogerla.
   El reloj de arena es `especial`: solo lo suelta el jefe, no se pone en los niveles.
   En enemigos y objetos, `"incluir": false` deja uno (también heredado) fuera del juego; la llave no se puede dejar fuera.
@@ -77,11 +79,15 @@ que siguen su propio formato). No se admite JavaScript en un paquete: solo datos
   `{ "codigo": …, "glb": …, "usarGlb": false }` para no usar el `.glb`. Lo que no se ponga se hereda (de `base`, los
   hechos con código). Los nombres de piezas y materiales que tienen que llevar, y el formato del `.json`, están en
   [docs/MODELOS.md](../../docs/MODELOS.md).
-- **muros** y **muroPorDefecto**: texturas de muro entre las que elige cada nivel (copia el bloque para más).
+- **muros** y **muroPorDefecto**: texturas de muro entre las que elige cada nivel (copia el bloque para más). Cada
+  muro puede ser un `.glb` (`modelo`) o un modelo hecho con código (`codigo`, `.json`).
+- **suelo**: los dos `colores` de las casillas, el color de la `base` del tablero y, si se quiere, la `imagen` de una
+  casilla (se repite en todas). Un nivel con imagen de suelo propia la sustituye.
 - **fondos**: imágenes de fondo que se ofrecen en Configuración (1920 px por el lado largo, `.webp` o `.jpg`).
   `"usar": false` deja uno (también heredado) sin usar.
 - **iconos**: iconos propios o que sustituyen a los del juego. La clave es su nombre (el mismo que se pone en `icono`).
-- **sonidos**: un archivo por momento del juego. Los que no se pongan usan el sonido sintetizado.
+- **sonidos**: un archivo por momento del juego (`oleada`: cuando el jefe lanza sus bombas). Los que no se pongan
+  usan el sonido sintetizado.
 - **niveles**: las carpetas de paquetes de niveles que trae (salen en el carrusel en este orden).
 - **caras**: la carpeta con el reparto por defecto.
 

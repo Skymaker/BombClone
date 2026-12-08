@@ -1,0 +1,28 @@
+{
+  "tipo": "paquete-niveles",
+  "version": 1,
+  "id": "aquila-navidad",
+  "nombre": "Navidad en el Aquila",
+  "niveles": [
+    {
+      "carpeta": "01-primera-nevada/",
+      "nombre": "Primera nevada"
+    },
+    {
+      "carpeta": "02-el-taller-de-los-elfos/",
+      "nombre": "El taller de los elfos"
+    },
+    {
+      "carpeta": "03-lluvia-de-petardos/",
+      "nombre": "Lluvia de petardos"
+    },
+    {
+      "carpeta": "04-la-fabrica-de-turron/",
+      "nombre": "La fábrica de turrón"
+    },
+    {
+      "carpeta": "05-papa-noel/",
+      "nombre": "¡Papá Noel!"
+    }
+  ]
+}

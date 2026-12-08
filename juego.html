@@ -389,7 +389,7 @@ import { leerPaqueteZip, paqueteZip } from './js/core/paquetes-zip.js';
 import { modeloEnUso } from './js/core/paquetes.js';
 import { construirModelo } from './js/web/modelo-codigo.js';
 import { uid, esc, slug, EXT, collectAssetIds } from './js/core/util.js';
-import { LEVEL_VERSION, DEFAULT_RULES, ITEM_TYPES, SPECIAL_ITEMS, itemType, ENEMY_TYPES, PLAYER_COLOR, FACE_STYLES, COSTUMES,
+import { LEVEL_VERSION, DEFAULT_RULES, ITEM_TYPES, SPECIAL_ITEMS, itemType, ENEMY_TYPES, PLAYER_COLOR, PLAYER_FACE_STYLE, FACE_STYLES, COSTUMES,
          FACE_STYLE_ICON, COSTUME_ICON, COSTUME_PIECE, DEFAULT_COSTUME, enemyConfig, VICTORY_MODES, GOAL_TEXT, UPGRADES, BOSS,
          isBoss, bossType, itemEffect, typeWithEffect } from './js/core/catalogo.js';
 import { conMarcas } from './js/core/textos.js';
@@ -489,6 +489,14 @@ const MAT = {
   debris: new THREE.MeshStandardMaterial({ color: 0xe08a3c, flatShading: true }),
   slab: new THREE.MeshStandardMaterial({ color: 0x4a3b78, roughness: .9, flatShading: true }),
 };
+// Suelo sin imagen: casillas alternas de estos dos colores (los del paquete, «suelo.colores»)
+const FLOOR_COLORS = Pack.suelo?.colores || ['#8fd685', '#7cc576'];
+// Imagen del paquete (cara por defecto de un personaje, suelo…): se pide una vez; null si no hay o falla
+const packImages = new Map();
+const packImage = url => !url ? Promise.resolve(null) : packImages.get(url) || packImages.set(url, new Promise(res => {
+  const i = new Image(); i.crossOrigin = 'anonymous';
+  i.onload = () => res(i); i.onerror = () => res(null); i.src = url;
+})).get(url);
 
 function canvasTex(w, h, draw, nearest = false) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -822,13 +830,15 @@ async function startLevel(raw, opts = {}) {
   const enemyTypes = [...new Set(L.enemies.map(e => e.type))];
   const [wallBase, wallImg, crateImg, floorImg, faceImg, looks, enemyImgs] = await Promise.all([
     wallModel(L.skins.blocks.wallStyle), loadAssetImage(L.skins.blocks.wall), loadAssetImage(L.skins.blocks.crate),
-    loadAssetImage(L.skins.blocks.floor), loadAssetImage(SK.player.face), buildLooks(L),
-    Promise.all(enemyTypes.map(t => loadAssetImage(SK.enemies[t].face)))]);
+    loadAssetImage(L.skins.blocks.floor).then(i => i || packImage(Pack.suelo?.imagen)),
+    loadAssetImage(SK.player.face).then(i => i || packImage(Pack.jugador?.cara)), buildLooks(L),
+    Promise.all(enemyTypes.map(t => loadAssetImage(SK.enemies[t].face).then(i => i || packImage(Pack.enemigos?.[t]?.cara))))]);
   if (G?.L !== L) { looks.disp.forEach(d => d.dispose()); return; } // se cambió de nivel mientras cargaba
   G.looks = looks.looks;
 
   /* Base y suelo */
   const slab = new THREE.Mesh(new RoundedBoxGeometry(W + 0.5, 0.5, H + 0.5, 2, 0.15), MAT.slab);
+  MAT.slab.color.set(Pack.suelo?.base || '#4a3b78');
   // La cara de arriba de la base queda 3 cm por debajo del suelo: en iPhone la profundidad tiene poca
   // precisión y, si están casi pegadas, la base asoma a franjas a través del suelo
   slab.position.set((W - 1) / 2, -0.28, (H - 1) / 2);
@@ -836,7 +846,7 @@ async function startLevel(raw, opts = {}) {
   board.add(slab);
   const floorMap = floorImg ? imageTexture(floorImg, W, H) : canvasTex(W, H, (x) => {
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      x.fillStyle = (i + j) % 2 ? '#7cc576' : '#8fd685'; x.fillRect(i, j, 1, 1);
+      x.fillStyle = FLOOR_COLORS[(i + j) % 2]; x.fillRect(i, j, 1, 1);
     }
   }, true);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: floorMap, roughness: .95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
@@ -867,8 +877,23 @@ async function startLevel(raw, opts = {}) {
     crateTpl = crateTpl.clone(true); swapMaterial(crateTpl, 'bloque', crateMat);
     G.disposables.push(crateMat, crateMat.map);
   }
+  // Variantes de color del modelo (p. ej. regalos): una al azar por bloque; los materiales de cada una se crean una vez
+  const crateVariants = !crateImg && Array.isArray(crateTpl.userData.variantes) ? crateTpl.userData.variantes.map(v => {
+    const mats = new Map();
+    crateTpl.traverse(o => {
+      if (!o.isMesh || mats.has(o.material)) return;
+      const c = v[o.material.name];
+      if (!c) return;
+      const mt = o.material.clone(); mt.color.set(c); mats.set(o.material, mt); G.disposables.push(mt);
+    });
+    return mats;
+  }) : null;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (G.grid[idx(x, y)] === CRATE) {
     const m = crateTpl.clone(true);
+    if (crateVariants) {
+      const mats = crateVariants[Math.floor(Math.random() * crateVariants.length)];
+      m.traverse(o => { if (o.isMesh && mats.has(o.material)) o.material = mats.get(o.material); });
+    }
     m.position.set(x, 0, y);
     m.rotation.y = (((x * 7 + y * 13) % 5) - 2) * 0.03;
     board.add(m);
@@ -902,7 +927,7 @@ async function startLevel(raw, opts = {}) {
 
   /* Jugador */
   const color = SK.player.color || PLAYER_COLOR;
-  const face = makeFace(faceImg, color, 'player', SK.player.faceStyle);
+  const face = makeFace(faceImg, color, 'player', SK.player.faceStyle || PLAYER_FACE_STYLE);
   G.disposables.push(face.tex);
   G.player = makePlayer(L.player.x, L.player.y, color, face, SK.player.costume || DEFAULT_COSTUME);
   board.add(G.player.mesh);
@@ -1367,7 +1392,11 @@ const PROC_MODELS = Object.fromEntries(Object.values(WALL_STYLES).map(S => [S.fi
 // (.json, ver js/core/modelo-codigo.js). Los muros, por su id en «muros» (muro = el de por defecto, muro_<id> = los demás)
 const MODEL_FILES = {};
 for (const [k, m] of Object.entries(Pack.modelos || {})) { const u = modeloEnUso(m); if (u) MODEL_FILES[k] = { ...u, codigo: m.codigo }; }
-for (const w of Pack.muros || []) if (w.modelo && w.usarGlb !== false) MODEL_FILES[w.id === Pack.muroPorDefecto ? 'muro' : 'muro_' + w.id] = { tipo: 'glb', ruta: w.modelo };
+for (const w of Pack.muros || []) {
+  const k = w.id === Pack.muroPorDefecto ? 'muro' : 'muro_' + w.id;
+  if (w.modelo && w.usarGlb !== false) MODEL_FILES[k] = { tipo: 'glb', ruta: w.modelo, codigo: w.codigo };
+  else if (w.codigo) MODEL_FILES[k] = { tipo: 'codigo', ruta: w.codigo };
+}
 // Piezas del motor que pide un modelo con código: el emblema de un traje (depende de los trajes del paquete)
 const engineMaterial = n => n.startsWith('emblema:') ? emblemMat(n.slice(8)) : null;
 async function codeModel(url) {
@@ -2126,7 +2155,7 @@ function tryBossWave(e) {
     G.thrown.push({ owner: e, x: t.x, y: t.y, dud: k === dud && (low ? HOURGLASS : true), t: -(0.3 + k * 0.1), mesh });
     e.thrown++;
   });
-  Sfx.kick();
+  Sfx.wave();
   return true;
 }
 // Bombas en el aire: salen del micrófono y caen en su casilla; allí pasan a ser bombas normales
@@ -2723,6 +2752,7 @@ const Sfx = {
   power() { this.seq([523, 659, 784, 1047], 0.06); },
   reveal() { this.seq([392, 523, 659], 0.09, 'sine', 0.08); },
   kick() { this.tone(240, 110, 0.12, 'triangle', 0.1); },
+  wave() { this.kick(); },   // el jefe lanza una oleada de bombas
   hit() { this.tone(300, 150, 0.15, 'square', 0.06); },
   enemyDie() { this.tone(880, 110, 0.4, 'square', 0.05); this.noise(0.25, 0.15, 3000, 300); },
   win() { this.seq([523, 659, 784, 1047, 784, 1047, 1319], 0.11, 'square', 0.05); },
@@ -2731,7 +2761,7 @@ const Sfx = {
 /* Sonidos del paquete («sonidos»: un archivo por evento) en lugar de los sintetizados. Se descargan al arrancar y se
    decodifican la primera vez que suenan; si un archivo falla, vuelve el sintetizado */
 const SFX_EVENTS = { place: 'bomba', boom: 'explosion', die: 'muerte', coin: 'moneda', power: 'mejora', reveal: 'aparece',
-  kick: 'patada', hit: 'golpe', enemyDie: 'enemigoMuere', win: 'victoria', go: 'cuentaAtras' };
+  kick: 'patada', hit: 'golpe', enemyDie: 'enemigoMuere', win: 'victoria', go: 'cuentaAtras', wave: 'oleada' };
 for (const [m, ev] of Object.entries(SFX_EVENTS)) {
   const url = Pack.sonidos?.[ev];
   if (!url) continue;
@@ -2916,7 +2946,7 @@ function drawLevelPreview(cv, L) {
   const cell = (cx, cy) => [ox + cx * c, oy + cy * c];
   for (let cy = 0; cy < h; cy++) for (let cx = 0; cx < w; cx++) {
     const t = L.tiles[cy][cx], [px, py] = cell(cx, cy);
-    x.fillStyle = t === '#' ? '#5c6378' : t === 'B' ? '#e09f3e' : (cx + cy) % 2 ? '#7fc875' : '#8fd685';
+    x.fillStyle = t === '#' ? '#5c6378' : t === 'B' ? '#e09f3e' : FLOOR_COLORS[(cx + cy) % 2];
     x.fillRect(px, py, c + 0.5, c + 0.5);
     if (t !== '.') { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(px, py + c * 0.78, c + 0.5, c * 0.22); }
   }

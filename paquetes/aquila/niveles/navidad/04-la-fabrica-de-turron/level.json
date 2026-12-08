@@ -1,0 +1,169 @@
+{
+  "id": "builtin-aq04",
+  "name": "La fábrica de turrón",
+  "rules": {
+    "timeLimit": 320
+  },
+  "skins": {
+    "blocks": {
+      "wallStyle": "jengibre"
+    }
+  },
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 13,
+    "y": 10
+  },
+  "tiles": [
+    "#################",
+    "#.....B..BBBBB..#",
+    "#.#.#B#B#.#.#.#.#",
+    "#..B.BBBB.BBBBB.#",
+    "#B#B#.#B#B#.#B#B#",
+    "#.BB...BBB...B..#",
+    "#.#B#.#.#B#.#.#.#",
+    "#BB..B...B.B....#",
+    "#.#.#B#.#B#.#.#.#",
+    "#...BBBB.B...B..#",
+    "#.#.#B#B#B#.#B#B#",
+    "#B.BB.B.BB......#",
+    "#################"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 15,
+      "y": 7
+    },
+    {
+      "type": "chaser",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "type": "chaser",
+      "x": 11,
+      "y": 10
+    },
+    {
+      "type": "bomber",
+      "x": 7,
+      "y": 7
+    },
+    {
+      "type": "bomber",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "type": "chaser",
+      "x": 2,
+      "y": 9
+    }
+  ],
+  "items": [
+    {
+      "type": "key",
+      "x": 9,
+      "y": 9
+    },
+    {
+      "type": "bomb",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "bomb",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "type": "bomb",
+      "x": 6,
+      "y": 1
+    },
+    {
+      "type": "fire",
+      "x": 6,
+      "y": 11
+    },
+    {
+      "type": "fire",
+      "x": 2,
+      "y": 7
+    },
+    {
+      "type": "fire",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "type": "speed",
+      "x": 9,
+      "y": 6
+    },
+    {
+      "type": "speed",
+      "x": 3,
+      "y": 11
+    },
+    {
+      "type": "kick",
+      "x": 11,
+      "y": 1
+    },
+    {
+      "type": "pass",
+      "x": 3,
+      "y": 6
+    },
+    {
+      "type": "shield",
+      "x": 7,
+      "y": 10
+    },
+    {
+      "type": "life",
+      "x": 5,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 7,
+      "y": 4
+    },
+    {
+      "type": "coin",
+      "x": 15,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 2
+    },
+    {
+      "type": "coin",
+      "x": 13,
+      "y": 7
+    }
+  ]
+}

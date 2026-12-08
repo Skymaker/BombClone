@@ -1,0 +1,128 @@
+{
+  "id": "builtin-aq02",
+  "name": "El taller de los elfos",
+  "rules": {
+    "timeLimit": 280,
+    "lives": 4
+  },
+  "skins": {
+    "blocks": {
+      "wallStyle": "jengibre"
+    }
+  },
+  "player": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 13,
+    "y": 9
+  },
+  "tiles": [
+    "###############",
+    "#...BB.....BB.#",
+    "#.#B#.#B#.#B#.#",
+    "#.BB.BBB..BBB.#",
+    "#B#B#B#.#B#B#B#",
+    "#BB..B.......B#",
+    "#B#.#.#.#B#.#.#",
+    "#BB...B..B....#",
+    "#.#.#.#.#B#B#.#",
+    "#B...B.BBB.BBB#",
+    "###############"
+  ],
+  "enemies": [
+    {
+      "type": "wander",
+      "x": 11,
+      "y": 6
+    },
+    {
+      "type": "wander",
+      "x": 3,
+      "y": 9
+    },
+    {
+      "type": "chaser",
+      "x": 9,
+      "y": 1
+    },
+    {
+      "type": "chaser",
+      "x": 7,
+      "y": 5
+    }
+  ],
+  "items": [
+    {
+      "type": "key",
+      "x": 12,
+      "y": 9
+    },
+    {
+      "type": "bomb",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "type": "bomb",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "type": "fire",
+      "x": 7,
+      "y": 9
+    },
+    {
+      "type": "fire",
+      "x": 12,
+      "y": 3
+    },
+    {
+      "type": "speed",
+      "x": 11,
+      "y": 1
+    },
+    {
+      "type": "kick",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "type": "shield",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "type": "coin",
+      "x": 6,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 2,
+      "y": 7
+    },
+    {
+      "type": "coin",
+      "x": 1,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 13,
+      "y": 2
+    },
+    {
+      "type": "coin",
+      "x": 9,
+      "y": 5
+    }
+  ]
+}

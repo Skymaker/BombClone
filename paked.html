@@ -337,8 +337,8 @@ async function validar() {
   const errores = [...v.errores], avisos = [...v.avisos];
   errores.push(...archivosQueFaltan(S.datos, S.archivos).map(f => `Falta el archivo de ${f}`));
   if (S.padreError) errores.push(S.padreError);
-  for (const k of MODELOS) {
-    const r = propio(['modelos', k, 'codigo']);
+  const codigos = [...MODELOS.map(k => propio(['modelos', k, 'codigo'])), ...(propio(['muros']) || []).map(m => m.codigo)];
+  for (const r of codigos) {
     if (!r || !S.archivos[r]) continue;
     try { errores.push(...validarModelo(JSON.parse(await S.archivos[r].text())).errores.map(e => `${r}: ${e}`)); }
     catch (e) { errores.push(`${r}: no es JSON válido (${e.message})`); }
@@ -428,7 +428,7 @@ function iconoVista(nombre) {
 const ACEPTA = {
   imagen: ['.png,.jpg,.jpeg,.webp,.gif,.svg', /\.(png|jpe?g|webp|gif|svg)$/i], svg: ['.svg', /\.svg$/i], modelo: ['.glb', /\.glb$/i],
   sonido: ['.ogg,.mp3,.wav,.webm,.m4a', /\.(ogg|mp3|wav|webm|m4a)$/i], fuente: ['.woff2,.woff,.ttf,.otf', /\.(woff2?|ttf|otf)$/i],
-  json: ['.webmanifest,.json', /\.(json|webmanifest)$/i],
+  json: ['.webmanifest,.json', /\.(json|webmanifest)$/i], codigo: ['.json', /\.json$/i],
 };
 /* Archivo: o = { camino, etiqueta, ayuda, tipo (de ACEPTA), carpeta, nombre (sin extensión) } */
 function campoArchivo(o) {
@@ -510,7 +510,7 @@ const AJUSTE = {
   bombasPorOleada: ['Bombas por oleada', 1], probabilidadFogueo: ['Probabilidad de bomba de fogueo (0–1)', 0.05], tiempoParaReloj: ['Suelta el reloj si quedan (s)', 1],
 };
 const SONIDO = { bomba: 'Poner una bomba', explosion: 'Explosión', muerte: 'Morir', moneda: 'Coger puntos', mejora: 'Coger una mejora', aparece: 'Aparece un objeto',
-  patada: 'Patada a una bomba', golpe: 'Golpe al jefe', enemigoMuere: 'Muere un enemigo', victoria: 'Victoria', cuentaAtras: 'Cuenta atrás' };
+  patada: 'Patada a una bomba', golpe: 'Golpe al jefe', enemigoMuere: 'Muere un enemigo', victoria: 'Victoria', cuentaAtras: 'Cuenta atrás', oleada: 'Oleada del jefe' };
 const MODELO = { personaje: 'Personajes', bomba: 'Bomba', llama: 'Llama', bloque: 'Bloque rompible', objeto: 'Objeto', llave: 'Llave', salida: 'Salida' };
 /* Lo que el juego busca en cada modelo (por nombre): hay que conservarlo al cambiarlo. Más en docs/MODELOS.md */
 const MODELO_AYUDA = {
@@ -693,6 +693,7 @@ function pintarJugador(p) {
   anadir(p, intro('El personaje del jugador y los trajes. Se pueden quitar todos menos el básico; uno que no se pueda elegir solo lo lleva el jugador si es el del principio o si lo pone un nivel.'), rejilla(
     campo({ camino: ['jugador', 'color'], etiqueta: 'Color del jugador', tipo: 'color' }),
     campo({ camino: ['jugador', 'estiloCara'], etiqueta: 'Estilo de la cara', tipo: 'opciones', opciones: ESTILOS_CARA.map(v => [v, v === 'card' ? 'Tarjeta' : 'Recortada']) }),
+    campoArchivo({ camino: ['jugador', 'cara'], etiqueta: 'Cara', tipo: 'imagen', carpeta: 'caras', nombre: 'jugador', ayuda: '.png con el fondo transparente; la que elija el jugador en «Caras» la sustituye', sinArchivo: 'La dibujada por el juego' }),
     campo({ camino: ['jugador', 'traje'], etiqueta: 'Traje con el que empieza', tipo: 'opciones', alCambiar: () => render(),
       opciones: trajes.filter(t => !quitado(t)).map(t => [t, efectivo(['jugador', 'trajes', { id: t }, 'nombre']) || t]) }),
   ), h('h3', {}, 'Trajes'), trajes.map(t => {
@@ -760,7 +761,8 @@ function pintarEnemigos(p) {
       campo({ camino: [...c, 'icono'], etiqueta: 'Icono', tipo: 'icono' }),
       campo({ camino: [...c, 'color'], etiqueta: 'Color', tipo: 'color' }),
       campo({ camino: [...c, 'estiloCara'], etiqueta: 'Estilo de la cara', tipo: 'opciones', opciones: ESTILOS_CARA.map(v => [v, v === 'card' ? 'Tarjeta' : 'Recortada']) }),
-      campo({ camino: [...c, 'accesorio'], etiqueta: 'Accesorio del modelo', ayuda: 'Piezas acc_<accesorio> del personaje.glb' }),
+      campo({ camino: [...c, 'accesorio'], etiqueta: 'Accesorio del modelo', ayuda: 'Piezas acc_<accesorio> del modelo del personaje' }),
+      campoArchivo({ camino: [...c, 'cara'], etiqueta: 'Cara', tipo: 'imagen', carpeta: 'caras', nombre: c[1], ayuda: '.png con el fondo transparente', sinArchivo: 'La dibujada por el juego' }),
       campo({ camino: [...c, 'velocidad'], etiqueta: 'Velocidad (casillas/s)', tipo: 'numero', min: 0.5, max: 8, paso: 0.1 }),
       campo({ camino: [...c, 'vida'], etiqueta: 'Vida (bombazos)', tipo: 'numero', min: 1, max: 50, paso: 1 }),
       campo({ camino: [...c, 'puntos'], etiqueta: 'Puntos', tipo: 'numero', min: 0, max: 100000, paso: 10 }),
@@ -1000,6 +1002,7 @@ function pintarMuros(p) {
         quitar: mio ? () => { quitarDe(S.datos, c); if (!propio(['muros'])?.length) quitarDe(S.datos, ['muros']); cambio(); render(); } : null },
       rejilla(campo({ camino: [...c, 'nombre'], etiqueta: 'Nombre' }),
         campoArchivo({ camino: [...c, 'modelo'], etiqueta: 'Modelo del muro', tipo: 'modelo', carpeta: 'modelos', nombre: `muro-${m}`, sinArchivo: 'Hecho con código (si es basalto o mármol)' }),
+        campoArchivo({ camino: [...c, 'codigo'], etiqueta: 'Modelo hecho con código', tipo: 'codigo', carpeta: 'modelos', nombre: `muro-${m}`, ayuda: '.json (formato modelo-codigo); se usa si no hay modelo 3D o está desactivado', sinArchivo: 'El del motor (basalto o mármol)' }),
         efectivo([...c, 'modelo']) ? campo({ camino: [...c, 'usarGlb'], etiqueta: 'Usar el modelo 3D', tipo: 'sino', heredado: heredado([...c, 'usarGlb']) ?? true,
           ayuda: 'Si no, el hecho con código', alCambiar: () => render() }) : null));
     }),
@@ -1013,6 +1016,11 @@ function pintarFondos(p) {
   anadir(p, intro('Imágenes de fondo que el jugador puede elegir en Configuración. Una que no se use no sale en el juego (también las heredadas).'), rejilla(
     campo({ camino: ['tema', 'fondo', 'inicial'], etiqueta: 'Fondo con el que empieza', tipo: 'opciones', opciones: fondos.filter(f => !sinUsar(f)).map(f => [f, efectivo(['fondos', { id: f }, 'nombre']) || f]), ayuda: 'Sin ninguno: el degradado de color' }),
     campo({ camino: ['tema', 'fondo', 'colorDegradado'], etiqueta: 'Color del degradado', tipo: 'color' }),
+  ), h('h3', {}, 'Suelo del tablero'), rejilla(
+    campo({ camino: ['suelo', 'colores', 0], etiqueta: 'Color de las casillas (1)', tipo: 'color' }),
+    campo({ camino: ['suelo', 'colores', 1], etiqueta: 'Color de las casillas (2)', tipo: 'color' }),
+    campo({ camino: ['suelo', 'base'], etiqueta: 'Color de la base', tipo: 'color' }),
+    campoArchivo({ camino: ['suelo', 'imagen'], etiqueta: 'Imagen de una casilla', tipo: 'imagen', carpeta: 'fondos', nombre: 'suelo', sinArchivo: 'Casillas de color' }),
   ), h('h3', {}, 'Imágenes'), fondos.length ? null : h('p', { class: 'vacio' }, 'Ninguna.'), fondos.map(f => {
     const c = ['fondos', { id: f }], nuevo = !heredado(c), mio = propio(c);
     return tarjeta({ titulo: efectivo([...c, 'nombre']), id: `fondo:${f}`, nuevo, esPropio: mio && Object.keys(mio).length > 1, fuera: sinUsar(f) ? 'sin usar' : null,

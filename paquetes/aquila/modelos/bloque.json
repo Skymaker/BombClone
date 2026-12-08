@@ -1,0 +1,188 @@
+{
+ "formato": "modelo-codigo",
+ "version": 1,
+ "nombre": "bloque",
+ "materiales": {
+  "bloque": {
+   "color": "#d62839",
+   "rugosidad": 0.55,
+   "textura": {
+    "dibujo": "rayas",
+    "colores": [
+     "#ffffff",
+     "#ffffff",
+     "#cfcfcf"
+    ],
+    "repetir": 2,
+    "diagonal": true
+   }
+  },
+  "lazo": {
+   "color": "#ffd23f",
+   "rugosidad": 0.35,
+   "metal": 0.25
+  }
+ },
+ "piezas": [
+  {
+   "nombre": "bloque_caja",
+   "forma": "cajaRedondeada",
+   "medidas": {
+    "ancho": 0.82,
+    "alto": 0.72,
+    "fondo": 0.82,
+    "segmentos": 2,
+    "radio": 0.035
+   },
+   "material": "bloque",
+   "pos": [
+    0,
+    0.36,
+    0
+   ]
+  },
+  {
+   "nombre": "cinta_x",
+   "forma": "caja",
+   "medidas": {
+    "ancho": 0.836,
+    "alto": 0.732,
+    "fondo": 0.13
+   },
+   "material": "lazo",
+   "pos": [
+    0,
+    0.36,
+    0
+   ]
+  },
+  {
+   "nombre": "cinta_z",
+   "forma": "caja",
+   "medidas": {
+    "ancho": 0.13,
+    "alto": 0.732,
+    "fondo": 0.836
+   },
+   "material": "lazo",
+   "pos": [
+    0,
+    0.36,
+    0
+   ]
+  },
+  {
+   "nombre": "lazada_i",
+   "forma": "toro",
+   "medidas": {
+    "radio": 0.11,
+    "tubo": 0.035,
+    "lados": 6,
+    "segmentos": 16
+   },
+   "material": "lazo",
+   "pos": [
+    -0.1,
+    0.79,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    38
+   ],
+   "escala": [
+    1,
+    0.75,
+    1.6
+   ]
+  },
+  {
+   "nombre": "lazada_d",
+   "forma": "toro",
+   "medidas": {
+    "radio": 0.11,
+    "tubo": 0.035,
+    "lados": 6,
+    "segmentos": 16
+   },
+   "material": "lazo",
+   "pos": [
+    0.1,
+    0.79,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    -38
+   ],
+   "escala": [
+    1,
+    0.75,
+    1.6
+   ]
+  },
+  {
+   "nombre": "lazo_nudo",
+   "forma": "esfera",
+   "medidas": {
+    "radio": 0.055,
+    "lados": 10,
+    "franjas": 8
+   },
+   "material": "lazo",
+   "pos": [
+    0,
+    0.75,
+    0
+   ]
+  }
+ ],
+ "variantes": [
+  {
+   "bloque": "#d62839",
+   "lazo": "#ffd23f"
+  },
+  {
+   "bloque": "#1f8a4c",
+   "lazo": "#d62839"
+  },
+  {
+   "bloque": "#2f6fd6",
+   "lazo": "#ffffff"
+  },
+  {
+   "bloque": "#f4c430",
+   "lazo": "#c8102e"
+  },
+  {
+   "bloque": "#8e44ad",
+   "lazo": "#f4c430"
+  },
+  {
+   "bloque": "#f7f7f2",
+   "lazo": "#d62839"
+  },
+  {
+   "bloque": "#ff7eb6",
+   "lazo": "#ffffff"
+  },
+  {
+   "bloque": "#16a5a5",
+   "lazo": "#ffd23f"
+  },
+  {
+   "bloque": "#002855",
+   "lazo": "#e5720a"
+  },
+  {
+   "bloque": "#e5720a",
+   "lazo": "#ffffff"
+  },
+  {
+   "bloque": "#ffffff",
+   "lazo": "#002855"
+  }
+ ]
+}

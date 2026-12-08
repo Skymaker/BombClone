@@ -254,6 +254,11 @@
               }
             }
           }
+        },
+        "cara": {
+          "type": "string",
+          "description": "Cara del jugador por defecto (.png con el fondo transparente); la que se elija en «Caras» la sustituye. Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
         }
       }
     },
@@ -358,6 +363,11 @@
                 "maximum": 1000
               }
             }
+          },
+          "cara": {
+            "type": "string",
+            "description": "Cara de este enemigo por defecto (.png con el fondo transparente); la que se elija en «Caras» la sustituye. Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+            "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
           }
         }
       }
@@ -508,12 +518,43 @@
           "usarGlb": {
             "type": "boolean",
             "description": "false: no se usa el .glb del muro sino su versión hecha con código (basalto y mármol)."
+          },
+          "codigo": {
+            "type": "string",
+            "description": "Modelo del muro hecho con código (.json, formato modelo-codigo, ver docs/MODELOS.md). Se usa si no hay .glb o está desactivado. Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+            "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
           }
         }
       }
     },
     "muroPorDefecto": {
       "type": "string"
+    },
+    "suelo": {
+      "type": "object",
+      "description": "Suelo del tablero cuando el nivel no pone imagen propia.",
+      "properties": {
+        "colores": {
+          "type": "array",
+          "description": "Los dos colores de las casillas alternas.",
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "base": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Color de la base sobre la que está el tablero."
+        },
+        "imagen": {
+          "type": "string",
+          "description": "Imagen de una casilla (se repite en todas). Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        }
+      }
     },
     "fondos": {
       "type": "array",
@@ -607,6 +648,11 @@
         "cuentaAtras": {
           "type": "string",
           "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
+        "oleada": {
+          "type": "string",
+          "description": "El jefe lanza una oleada de bombas. Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
           "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
         }
       },

@@ -141,9 +141,21 @@ y lo monta `js/web/modelo-codigo.js`. Ejemplo (la bomba de `base`, resumida):
   (0–1), `plano` (facetado), `dobleCara`, `sinLuz` (no le afecta la luz) y `coloresVertice`. Dos cosas las pone el
   motor: `"textura": "cajon"` (el cajón de madera del bloque) y `"motor": "emblema:<pieza>"` (la chapa del pecho de un
   traje, con su emblema).
+- **Dibujos del motor**: `"textura": { "dibujo": "cuadros", "colores": ["#c8102e", "#1a1a1a"], "repetir": 2 }`.
+  Dibujos: `cuadros` (escocés), `rayas` (con `"diagonal": true`, a 45°), `lunares`, `copos` (de nieve) y `ladrillos`.
+  De 2 a 4 colores, el primero de fondo; `repetir` es cuántas veces se repite en la pieza (número o `[x, y]`). El
+  `color` del material tiñe el dibujo: con un dibujo en blancos y grises, el color del material decide el tono.
+- **Variantes**: `"variantes": [{ "bloque": "#d62839", "lazo": "#ffd23f" }, …]` en la raíz del modelo. Cada
+  combinación cambia el color de los materiales que nombra; el juego elige una al azar en cada bloque rompible (los
+  regalos de colores del paquete `aquila`). Con una imagen de bloque propia del nivel, no se usan.
+- **Muros**: un muro de «muros» puede traer su modelo hecho con código (`"codigo": "modelos/muro_nieve.json"`). Tiene
+  que ser un cubo de 0,96 con la base a ras de suelo (el juego lo gira al azar) y su material principal llamarse `muro`.
+- **Encima de la cara** (`acc_…_cara`, `traje_…_cara`): el juego pone su origen en el borde de arriba de la cara en
+  cada fotograma (y pisa su posición). Para bajarlo un poco, mete las piezas en un grupo de dentro con su `pos`.
 
 ## Lo que no está aquí
 
-El suelo y la base (dependen del tamaño de cada nivel), las caras, la burbuja del escudo, el remolino de la salida
-y las partículas se generan con código en `juego.html`.
+El suelo y la base (dependen del tamaño de cada nivel; el paquete elige sus colores o una imagen en «suelo»), las
+caras (el paquete puede traer las suyas: `jugador.cara` y `enemigos.<tipo>.cara`), la burbuja del escudo, el remolino
+de la salida y las partículas se generan con código en `juego.html`.
 Los objetos y la salida de un nivel concreto se pueden cambiar además en el propio nivel (`skins`: imagen o modelo `.glb`).

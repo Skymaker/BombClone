@@ -1,0 +1,45 @@
+/* Tema del paquete aquila (X-mas Crackers, AMPA Colegio Aquila · Parla) con los colores del colegio:
+   naranja #E5720A, azul marino #002855 y blanco, con toques navideños. El juego lo carga después de sus estilos. */
+:root{
+  --naranja:#e5720a;--marino:#002855;--blanco:#ffffff;
+  --accent:var(--naranja);--panel:rgba(0,40,85,.9);--card:#002855;--row:#0d3a70;
+  --tema-1:var(--naranja);--tema-2:var(--naranja);--tema-3:#0d3a70;
+  --fuente-titulos:"Mountains of Christmas","Lilita One",system-ui,sans-serif;
+  --fuente-texto:system-ui,"Segoe UI",Roboto,sans-serif;
+}
+/* Tarjetas: azul marino con ribete naranja y franja de bastón de caramelo naranja y blanca arriba */
+.card{border:3px solid var(--naranja);box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,255,255,.08);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 40%),var(--card)}
+.card::before{content:"";display:block;height:10px;margin:-22px -22px 16px;border-radius:19px 19px 0 0;
+  background:repeating-linear-gradient(135deg,var(--naranja) 0 12px,var(--blanco) 12px 24px)}
+.card h1,.card h2{font-family:var(--fuente-titulos);letter-spacing:.5px}
+.card h1{font-weight:700;color:var(--blanco)}
+.card h2{font-weight:700;color:var(--naranja);opacity:1;font-size:19px}
+/* Logo del menú: bola de Navidad blanca con el logo del AMPA */
+.logoBomb > circle{fill:var(--blanco)}
+.logoBomb > ellipse{opacity:.5}
+/* Título: letras naranjas con borde blanco y relieve azul marino */
+.logoTitle{font-family:"Mountains of Christmas","Lilita One",system-ui,sans-serif;font-weight:700;font-size:min(54px,13vw);letter-spacing:1px}
+.logoTitle::before{color:#001a38;-webkit-text-stroke:8px var(--blanco);
+  text-shadow:0 1px 0 #001a38,0 2px 0 #001730,0 3px 0 #001429,0 4px 0 #001122,0 6px 0 var(--blanco),0 9px 10px rgba(0,0,0,.55)}
+.logoTitle span{background:linear-gradient(180deg,var(--blanco) 0 10%,transparent 10%),repeating-linear-gradient(180deg,#e5720a 0 6px,#f59a45 6px 8px);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+#lema i{color:#ffd2a6}
+/* Botones: naranja con ribete blanco; los secundarios, azul */
+.btn{background:linear-gradient(180deg,#f2862a,#c95f04);color:var(--blanco);border:2px solid var(--blanco);
+  box-shadow:0 4px 0 #8a4003,0 6px 12px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #8a4003}
+.btn.sec{background:linear-gradient(180deg,#14467f,#0a3263);color:var(--blanco);border-color:rgba(229,114,10,.8);box-shadow:0 4px 0 #001a38,0 6px 12px rgba(0,0,0,.3)}
+/* Listas */
+.row{border:1px solid rgba(229,114,10,.45)}
+.row button{background:#14467f}
+.row button.play{background:var(--naranja);color:var(--blanco)}
+/* Marcador */
+.chip{background:rgba(0,40,85,.9);border:2px solid var(--naranja)}
+#cLives{background:var(--naranja)}
+.chip.warn{background:var(--blanco);color:var(--marino)}
+#intro{border:3px solid var(--naranja)}
+#intro h2{font-family:var(--fuente-titulos);font-weight:700;font-size:30px}
+#intro b{color:var(--naranja)}
+/* Foco del teclado en los menús */
+.overlay :focus-visible{outline:3px solid var(--naranja);outline-offset:3px}

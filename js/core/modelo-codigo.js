@@ -9,8 +9,14 @@
                                     coloresVertice, textura, motor } },
      "piezas": [ { nombre, forma, medidas: {…}, material, pos: [x,y,z], rot: [x,y,z] (grados), escala: n | [x,y,z],
                    moverForma: [x,y,z], girarForma: [x,y,z] (grados), degradado: { eje, colores: [[valor, "#rrggbb"]…] },
-                   hijos: [ …piezas ] } ]
+                   hijos: [ …piezas ] } ],
+     "variantes": [ { "<material>": "#rrggbb", … }, … ]   (opcional)
    }
+   textura: "cajon" o un dibujo del motor { dibujo: "cuadros" | "rayas" | "lunares" | "copos" | "ladrillos",
+   colores: ["#rrggbb", …] (de 2 a 4: el primero es el fondo), repetir: n | [x, y], diagonal: true|false (solo rayas) }.
+   El color del material tiñe la textura.
+   variantes: combinaciones de colores para los materiales nombrados; el juego elige una al azar en cada copia del
+   modelo (los bloques rompibles: un regalo de cada color).
    1 unidad = 1 casilla; el suelo está en y = 0. El juego busca por nombre las piezas y los materiales que anima o
    cambia (ver docs/MODELOS.md): conviene conservarlos al editar. */
 
@@ -38,6 +44,8 @@ export const NOMBRE_FORMA = {
 export const CAMPOS_MATERIAL = ['color', 'rugosidad', 'metal', 'emisivo', 'brillo', 'opacidad', 'plano', 'dobleCara', 'sinLuz', 'coloresVertice', 'textura', 'motor'];
 /* Lo que pone el motor: texturas dibujadas por código y materiales que dependen del paquete (el emblema de un traje) */
 export const TEXTURAS_MOTOR = ['cajon'];
+export const DIBUJOS = ['cuadros', 'rayas', 'lunares', 'copos', 'ladrillos'];
+const MAX_VARIANTES = 32;
 export const MATERIALES_MOTOR = /^emblema:[a-z][a-zA-Z0-9_-]{0,31}$/;
 const MAX_PIEZAS = 400, MAX_PROFUNDIDAD = 10;
 
@@ -62,7 +70,14 @@ export function validarModelo(M) {
     for (const c of ['rugosidad', 'metal', 'opacidad']) if (m[c] !== undefined && !(esNum(m[c]) && m[c] >= 0 && m[c] <= 1)) err(`${n}.${c}: número entre 0 y 1`);
     if (m.brillo !== undefined && !(esNum(m.brillo) && m.brillo >= 0 && m.brillo <= 20)) err(`${n}.brillo: número entre 0 y 20`);
     for (const c of ['plano', 'dobleCara', 'sinLuz', 'coloresVertice']) if (m[c] !== undefined && typeof m[c] !== 'boolean') err(`${n}.${c}: true o false`);
-    if (m.textura !== undefined && !TEXTURAS_MOTOR.includes(m.textura)) err(`${n}.textura: una de ${TEXTURAS_MOTOR.join(', ')}`);
+    if (esObj(m.textura)) {
+      const t = m.textura, rep = t.repetir;
+      if (!DIBUJOS.includes(t.dibujo)) err(`${n}.textura.dibujo: uno de ${DIBUJOS.join(', ')}`);
+      if (!(Array.isArray(t.colores) && t.colores.length >= 2 && t.colores.length <= 4 && t.colores.every(esColor))) err(`${n}.textura.colores: de 2 a 4 colores #rrggbb`);
+      const repOk = v => esNum(v) && v >= 0.1 && v <= 64;
+      if (rep !== undefined && !(repOk(rep) || (Array.isArray(rep) && rep.length === 2 && rep.every(repOk)))) err(`${n}.textura.repetir: número o [x, y] entre 0,1 y 64`);
+      if (t.diagonal !== undefined && typeof t.diagonal !== 'boolean') err(`${n}.textura.diagonal: true o false`);
+    } else if (m.textura !== undefined && !TEXTURAS_MOTOR.includes(m.textura)) err(`${n}.textura: una de ${TEXTURAS_MOTOR.join(', ')} o { dibujo, colores }`);
     if (m.motor !== undefined && !(typeof m.motor === 'string' && MATERIALES_MOTOR.test(m.motor))) err(`${n}.motor: "emblema:<pieza del traje>"`);
   }
   let cuenta = 0;
@@ -100,6 +115,16 @@ export function validarModelo(M) {
       p.hijos.forEach((h, i) => pieza(h, `${n}.hijos[${i}]`, nivel + 1));
     }
   };
+  if (M.variantes !== undefined) {
+    if (!Array.isArray(M.variantes) || !M.variantes.length || M.variantes.length > MAX_VARIANTES) err(`variantes: lista de 1 a ${MAX_VARIANTES} combinaciones`);
+    else M.variantes.forEach((v, i) => {
+      if (!esObj(v) || !Object.keys(v).length) return err(`variantes[${i}]: { "<material>": "#rrggbb", … }`);
+      for (const [k, c] of Object.entries(v)) {
+        if (!mats[k]) err(`variantes[${i}].${k}: no es uno de «materiales»`);
+        else if (!esColor(c)) err(`variantes[${i}].${k}: color #rrggbb`);
+      }
+    });
+  }
   if (!Array.isArray(M.piezas)) err('piezas: debe ser una lista');
   else M.piezas.forEach((p, i) => pieza(p, `piezas[${i}]`, 1));
   return { errores, avisos };

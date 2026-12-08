@@ -46,3 +46,19 @@ test('errores: formato, formas, medidas, materiales y posiciones', () => {
   assert.match(validarModelo(M0([{ forma: 'caja', material: 'm', medidas: { radio: 1 } }])).avisos.join(), /no lo usa/);
   assert.ok(Object.keys(FORMAS).includes('grupo'));
 });
+
+test('texturas dibujadas por el motor y variantes de color', () => {
+  const T = textura => errores(M0([{ forma: 'caja', material: 'm' }], { m: { textura } }));
+  assert.deepEqual(T('cajon'), []);
+  assert.deepEqual(T({ dibujo: 'cuadros', colores: ['#c8102e', '#1a1a1a'], repetir: 2 }), []);
+  assert.deepEqual(T({ dibujo: 'rayas', colores: ['#ffffff', '#d62839'], repetir: [1, 3], diagonal: true }), []);
+  assert.match(T({ dibujo: 'espiral', colores: ['#ffffff', '#000000'] }).join(), /dibujo: uno de/);
+  assert.match(T({ dibujo: 'lunares', colores: ['#ffffff'] }).join(), /colores: de 2 a 4/);
+  assert.match(T({ dibujo: 'lunares', colores: ['#ffffff', '#000000'], repetir: 0 }).join(), /repetir/);
+  assert.match(T('madera').join(), /textura: una de/);
+  const V = variantes => errores({ ...M0([{ forma: 'caja', material: 'm' }]), variantes });
+  assert.deepEqual(V([{ m: '#00ff00' }, { m: '#0000ff' }]), []);
+  assert.match(V([]).join(), /variantes: lista/);
+  assert.match(V([{ otro: '#00ff00' }]).join(), /no es uno de «materiales»/);
+  assert.match(V([{ m: 'verde' }]).join(), /color/);
+});

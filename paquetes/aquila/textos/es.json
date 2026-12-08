@@ -1,0 +1,25 @@
+{
+  "ayuda": {
+    "reglas": [
+      "Los petardos {ic:bomb} estallan en cruz con una lluvia de confeti y abren los regalos {ic:crate}. Dentro puede haber mejoras, la llave dorada o la chimenea de salida.",
+      "Cada nivel tiene su objetivo (aparece al empezar y en la pausa). Normalmente: atrapa a los elfos, coge la llave dorada y sal por la chimenea.",
+      "¡Cuidado con tu propio confeti! Si te alcanza pierdes una vida y todas las mejoras. Lo que sobra de tiempo al ganar suma puntos.",
+      "Papá Noel toca su campana antes de lanzar cada oleada de petardos: ¡aléjate cuando la oigas!",
+      "Con «Mejoras: aleatorias» (en Configuración) las mejoras cambian de tipo y de sitio en cada partida."
+    ]
+  },
+  "objetivos": {
+    "exit": "Encuentra la chimenea",
+    "key-exit": "Encuentra la llave dorada y la chimenea",
+    "enemies-exit": "Atrapa a los elfos y llega a la chimenea",
+    "enemies-key-exit": "Atrapa a los elfos, coge la llave dorada y sal por la chimenea",
+    "enemies": "Atrapa a todos los elfos"
+  },
+  "partida": {
+    "salidaEncontradaAbierta": "¡Chimenea encontrada y encendida!",
+    "salidaEncontrada": "Has encontrado la chimenea",
+    "salidaAbierta": "¡La chimenea se ha encendido!",
+    "salidaAbiertaSinEncontrar": "¡La chimenea se ha encendido! Búscala…",
+    "llaveAparece": "¡Ha aparecido la llave dorada!"
+  }
+}

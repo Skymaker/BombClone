@@ -61,6 +61,7 @@
   "jugador": {
     "color": "[COLOR DEL JUGADOR]",
     "estiloCara": "[ESTILO DE CARA DEL JUGADOR]",
+    "cara": "[IMAGEN DE LA CARA DEL JUGADOR]",
     "traje": "[ID DEL TRAJE POR DEFECTO]",
     "trajes": [
       {
@@ -81,6 +82,7 @@
       "icono": "[ICONO DEL ENEMIGO VAGABUNDO]",
       "color": "[COLOR DEL ENEMIGO VAGABUNDO]",
       "estiloCara": "[ESTILO DE CARA DEL ENEMIGO VAGABUNDO]",
+      "cara": "[IMAGEN DE LA CARA DEL ENEMIGO VAGABUNDO]",
       "accesorio": "[PIEZA DEL MODELO DEL ENEMIGO VAGABUNDO]",
       "velocidad": "[VELOCIDAD DEL ENEMIGO VAGABUNDO]",
       "vida": "[VIDA DEL ENEMIGO VAGABUNDO]",
@@ -93,6 +95,7 @@
       "icono": "[ICONO DEL ENEMIGO PERSEGUIDOR]",
       "color": "[COLOR DEL ENEMIGO PERSEGUIDOR]",
       "estiloCara": "[ESTILO DE CARA DEL ENEMIGO PERSEGUIDOR]",
+      "cara": "[IMAGEN DE LA CARA DEL ENEMIGO PERSEGUIDOR]",
       "accesorio": "[PIEZA DEL MODELO DEL ENEMIGO PERSEGUIDOR]",
       "velocidad": "[VELOCIDAD DEL ENEMIGO PERSEGUIDOR]",
       "vida": "[VIDA DEL ENEMIGO PERSEGUIDOR]",
@@ -105,6 +108,7 @@
       "icono": "[ICONO DEL ENEMIGO BOMBARDERO]",
       "color": "[COLOR DEL ENEMIGO BOMBARDERO]",
       "estiloCara": "[ESTILO DE CARA DEL ENEMIGO BOMBARDERO]",
+      "cara": "[IMAGEN DE LA CARA DEL ENEMIGO BOMBARDERO]",
       "accesorio": "[PIEZA DEL MODELO DEL ENEMIGO BOMBARDERO]",
       "velocidad": "[VELOCIDAD DEL ENEMIGO BOMBARDERO]",
       "vida": "[VIDA DEL ENEMIGO BOMBARDERO]",
@@ -117,6 +121,7 @@
       "icono": "[ICONO DEL JEFE FINAL]",
       "color": "[COLOR DEL JEFE FINAL]",
       "estiloCara": "[ESTILO DE CARA DEL JEFE FINAL]",
+      "cara": "[IMAGEN DE LA CARA DEL JEFE FINAL]",
       "accesorio": "[PIEZA DEL MODELO DEL JEFE FINAL]",
       "velocidad": "[VELOCIDAD DEL JEFE FINAL]",
       "vida": "[VIDA DEL JEFE FINAL]",
@@ -164,9 +169,10 @@
   },
 
   "muros": [
-    { "id": "[ID DEL MURO 1]", "nombre": "[NOMBRE DEL MURO 1]", "modelo": "[MODELO DEL MURO 1]" }
+    { "id": "[ID DEL MURO 1]", "nombre": "[NOMBRE DEL MURO 1]", "modelo": "[MODELO DEL MURO 1]", "codigo": "[MODELO HECHO CON CÓDIGO DEL MURO 1]" }
   ],
   "muroPorDefecto": "[ID DEL MURO POR DEFECTO]",
+  "suelo": { "colores": ["[COLOR DE LAS CASILLAS 1]", "[COLOR DE LAS CASILLAS 2]"], "base": "[COLOR DE LA BASE DEL TABLERO]", "imagen": "[IMAGEN DE UNA CASILLA DEL SUELO]" },
 
   "fondos": [
     { "id": "[ID DEL FONDO 1]", "nombre": "[NOMBRE DEL FONDO 1]", "imagen": "[IMAGEN DEL FONDO 1]" }
@@ -187,7 +193,8 @@
     "golpe": "[SONIDO AL GOLPEAR A UN ENEMIGO]",
     "enemigoMuere": "[SONIDO AL ELIMINAR A UN ENEMIGO]",
     "victoria": "[SONIDO DE VICTORIA]",
-    "cuentaAtras": "[SONIDO DE LA SALIDA DE LA PRESENTACIÓN]"
+    "cuentaAtras": "[SONIDO DE LA SALIDA DE LA PRESENTACIÓN]",
+    "oleada": "[SONIDO DE LA OLEADA DEL JEFE]"
   },
 
   "niveles": ["niveles/[CARPETA DEL PAQUETE DE NIVELES 1]"],

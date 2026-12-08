@@ -4,6 +4,10 @@
     "ruta": "paquetes/frikimalismo"
   },
   {
+    "id": "aquila",
+    "ruta": "paquetes/aquila"
+  },
+  {
     "id": "base",
     "ruta": "paquetes/base"
   }

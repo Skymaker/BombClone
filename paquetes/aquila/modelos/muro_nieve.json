@@ -1,0 +1,39 @@
+{
+ "formato": "modelo-codigo",
+ "version": 1,
+ "nombre": "muro_nieve",
+ "materiales": {
+  "muro": {
+   "color": "#f2f7ff",
+   "rugosidad": 0.95,
+   "textura": {
+    "dibujo": "lunares",
+    "colores": [
+     "#ffffff",
+     "#e4ecf7",
+     "#edf2fa"
+    ],
+    "repetir": 2
+   }
+  }
+ },
+ "piezas": [
+  {
+   "nombre": "muro_nieve",
+   "forma": "cajaRedondeada",
+   "medidas": {
+    "ancho": 0.96,
+    "alto": 0.96,
+    "fondo": 0.96,
+    "segmentos": 3,
+    "radio": 0.14
+   },
+   "material": "muro",
+   "pos": [
+    0,
+    0.48,
+    0
+   ]
+  }
+ ]
+}

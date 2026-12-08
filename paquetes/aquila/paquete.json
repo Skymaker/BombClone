@@ -1,0 +1,225 @@
+{
+  "formato": "paquete-juego",
+  "version": 1,
+  "id": "aquila",
+  "nombre": "X-mas Crackers",
+  "autor": "AMPA Colegio Aquila · Parla",
+  "descripcion": "Edición de Navidad del AMPA del Colegio Aquila (Parla): elfos traviesos, Papá Noel, regalos, petardos navideños y nieve.",
+  "motorMinimo": "1.0",
+  "hereda": "base",
+  "identidad": {
+    "nombreJuego": "X-mas Crackers",
+    "nombreCorto": "X-mas Crackers",
+    "titulo": "X-MAS CRACKERS",
+    "lema": "AMPA Colegio Aquila · Parla",
+    "logo": "logo.png",
+    "iconoApp": "icono.png",
+    "idioma": "es"
+  },
+  "tema": {
+    "css": "tema.css",
+    "fuentes": [
+      "https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Lilita+One&display=swap"
+    ],
+    "fondo": {
+      "inicial": "noche",
+      "colorDegradado": "#002855"
+    }
+  },
+  "textos": {
+    "es": "textos/es.json"
+  },
+  "reglas": {
+    "timeLimit": 240,
+    "lives": 4,
+    "startSpeed": 3.6,
+    "shieldTime": 12
+  },
+  "jugador": {
+    "color": "#f1c27d",
+    "estiloCara": "cutout",
+    "cara": "caras/jugador.png",
+    "traje": "basic",
+    "trajes": [
+      {
+        "id": "basic",
+        "nombre": "Vaqueros y cuadros",
+        "icono": "person",
+        "pieza": "casual"
+      },
+      {
+        "id": "hero",
+        "quitar": true
+      },
+      {
+        "id": "radio",
+        "quitar": true
+      },
+      {
+        "id": "jersey",
+        "nombre": "Jersey navideño",
+        "icono": "star",
+        "pieza": "jersey"
+      },
+      {
+        "id": "abrigo",
+        "nombre": "Abrigo y bufanda",
+        "icono": "noel",
+        "pieza": "abrigo"
+      }
+    ]
+  },
+  "enemigos": {
+    "wander": {
+      "nombre": "Jingle",
+      "desc": "Elfo despistado: va de un lado a otro haciendo sonar su cascabel",
+      "icono": "cascabel",
+      "color": "#2e9e4f",
+      "estiloCara": "cutout",
+      "cara": "caras/elfo-cascabel.png",
+      "accesorio": "cascabel",
+      "velocidad": 1.7
+    },
+    "chaser": {
+      "nombre": "Tinsel",
+      "desc": "Elfo pícaro: te persigue con su bastón de caramelo (y esquiva las bombas)",
+      "icono": "baston",
+      "color": "#d62839",
+      "estiloCara": "cutout",
+      "cara": "caras/elfo-caramelo.png",
+      "accesorio": "caramelo",
+      "velocidad": 2.1
+    },
+    "bomber": {
+      "nombre": "Pepito",
+      "desc": "Elfo petardero: lanza petardos de su saco cuando te tiene a tiro",
+      "icono": "saco",
+      "color": "#2f6fd6",
+      "estiloCara": "cutout",
+      "cara": "caras/elfo-saco.png",
+      "accesorio": "saco",
+      "velocidad": 1.9
+    },
+    "boss": {
+      "nombre": "Papá Noel",
+      "desc": "Jefe final: ocupa 2×2, aguanta 14 petardazos y, cada vez que toca su campana, lanza una oleada de petardos",
+      "icono": "noel",
+      "color": "#c8102e",
+      "estiloCara": "cutout",
+      "cara": "caras/papa-noel.png",
+      "accesorio": "jefe",
+      "velocidad": 1.6,
+      "vida": 14,
+      "ajustes": {
+        "esperaEntreOleadas": 11,
+        "bombasPorOleada": 4,
+        "probabilidadFogueo": 0.4
+      }
+    }
+  },
+  "objetos": {
+    "coin": {
+      "nombre": "Turrón",
+      "desc": "Puntos (¡y qué rico!)",
+      "aviso": "Turrón"
+    },
+    "bomb": {
+      "nombre": "+1 petardo",
+      "desc": "Un petardo más a la vez",
+      "color": "#d62839"
+    },
+    "fire": {
+      "nombre": "+1 confeti",
+      "desc": "Explosiones de confeti más largas",
+      "color": "#f2c14e"
+    },
+    "speed": {
+      "nombre": "Botas de nieve",
+      "desc": "Corres más",
+      "color": "#2e9e4f"
+    },
+    "kick": {
+      "nombre": "Patada de reno",
+      "desc": "Empuja los petardos al andar contra ellos"
+    },
+    "pass": {
+      "nombre": "Polvo de estrellas",
+      "desc": "Atraviesas los regalos"
+    },
+    "shield": {
+      "nombre": "Bufanda mágica",
+      "desc": "Te protege un rato del confeti y de los elfos"
+    },
+    "life": {
+      "nombre": "Chocolate caliente",
+      "desc": "Una vida más"
+    },
+    "key": {
+      "nombre": "Llave dorada",
+      "desc": "Abre la chimenea para salir"
+    },
+    "hourglass": {
+      "nombre": "Calendario de Adviento",
+      "desc": "60 segundos más. Solo lo suelta Papá Noel cuando quedan 30 s o menos"
+    }
+  },
+  "modelos": {
+    "personaje": "modelos/personaje.json",
+    "bomba": "modelos/bomba.json",
+    "llama": "modelos/llama.json",
+    "bloque": "modelos/bloque.json",
+    "objeto": "modelos/objeto.json",
+    "llave": "modelos/llave.json",
+    "salida": "modelos/salida.json"
+  },
+  "muros": [
+    {
+      "id": "nieve",
+      "nombre": "Nieve",
+      "codigo": "modelos/muro_nieve.json"
+    },
+    {
+      "id": "jengibre",
+      "nombre": "Pan de jengibre",
+      "codigo": "modelos/muro_jengibre.json"
+    }
+  ],
+  "muroPorDefecto": "nieve",
+  "suelo": {
+    "colores": ["#eef4fb", "#dce7f4"],
+    "base": "#2b3f6b"
+  },
+  "fondos": [
+    {
+      "id": "noche",
+      "nombre": "Noche nevada",
+      "imagen": "fondos/noche.webp"
+    }
+  ],
+  "iconos": {
+    "crate": "iconos/crate.svg",
+    "bomb": "iconos/bomb.svg",
+    "cash": "iconos/cash.svg",
+    "cascabel": "iconos/cascabel.svg",
+    "baston": "iconos/baston.svg",
+    "saco": "iconos/saco.svg",
+    "noel": "iconos/noel.svg"
+  },
+  "sonidos": {
+    "bomba": "sonidos/bomba.wav",
+    "explosion": "sonidos/explosion.wav",
+    "muerte": "sonidos/muerte.wav",
+    "moneda": "sonidos/moneda.wav",
+    "mejora": "sonidos/mejora.wav",
+    "aparece": "sonidos/aparece.wav",
+    "patada": "sonidos/patada.wav",
+    "golpe": "sonidos/golpe.wav",
+    "enemigoMuere": "sonidos/enemigoMuere.wav",
+    "victoria": "sonidos/victoria.wav",
+    "cuentaAtras": "sonidos/cuentaAtras.wav",
+    "oleada": "sonidos/oleada.wav"
+  },
+  "niveles": [
+    "niveles/navidad"
+  ]
+}

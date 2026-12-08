@@ -11,7 +11,7 @@ El plan de trabajo está en [PLAN.md](PLAN.md).
 - `paked.html` — **PakEd**, el editor de paquetes de personalización (ver más abajo).
 - `js/core/` — capa de datos común, sin DOM ni Three.js: paquetes, catálogos, textos, formato de nivel, IndexedDB, `.zip`, dificultad e iconos.
 - `js/web/` — piezas comunes del navegador: el paquete activo (`paquete.js`), descargas, iconos como imagen y dibujo de las caras.
-- `paquetes/` — **paquetes de personalización** (ver más abajo): `base` (neutro), `frikimalismo` (Frikibomber) y `vacio` (plantilla con todo lo personalizable entre corchetes). `paquetes/index.json` dice cuáles se sirven.
+- `paquetes/` — **paquetes de personalización** (ver más abajo): `base` (neutro), `frikimalismo` (Frikibomber), `aquila` (X-mas Crackers, edición de Navidad del AMPA del Colegio Aquila de Parla) y `vacio` (plantilla con todo lo personalizable entre corchetes). `paquetes/index.json` dice cuáles se sirven.
 - `tests/` — pruebas automáticas; ver [docs/PRUEBAS.md](docs/PRUEBAS.md).
 - `docs/` — formato de paquete ([paquete.schema.json](docs/paquete.schema.json)), modelos 3D ([MODELOS.md](docs/MODELOS.md)) y pruebas.
 
@@ -46,6 +46,12 @@ nada de código.
   para guardarlo en el juego hay que cambiarle el id.
 - `base` es el juego neutro: sin marca, con los modelos hechos con código (`paquetes/base/modelos/*.json`, ver
   [MODELOS.md](docs/MODELOS.md)) y un nivel de práctica.
+- `aquila` (**X-mas Crackers**, `juego.html?paquete=aquila`) es la edición de Navidad del AMPA del Colegio Aquila (Parla):
+  jugador con vaqueros y camisa de cuadros (y trajes de jersey navideño y de abrigo con bufanda), tres elfos (Jingle,
+  Tinsel y Pepito) y Papá Noel de jefe final con su campana, regalos de colores al azar, petardos, explosiones de confeti,
+  muros de nieve y de pan de jengibre, chimenea de salida, sonidos propios y 5 niveles. Todo se genera con los scripts de
+  `herramientas/paquete-aquila/` (modelos, imágenes, sonidos y niveles; el logo del AMPA se pasa como argumento a
+  `imagenes.py`).
 - Claves técnicas del motor que no son de la marca y no cambian (para no perder datos guardados): la base de datos
   `frikibomber`, las claves `fb…` de `localStorage`, la extensión `.frikibomber.zip`, los mensajes `frikibomber-preview`
   del visor y los ids de tipo `wander`, `coin`… de los niveles.

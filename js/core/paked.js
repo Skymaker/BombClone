@@ -25,7 +25,7 @@ export function ponerEn(o, camino, valor) {
       x = e;
     } else if (ultimo) x[k] = valor;
     else {
-      if (x[k] === undefined || typeof x[k] !== 'object') x[k] = esObj(sig) ? [] : {};
+      if (x[k] === undefined || typeof x[k] !== 'object') x[k] = esObj(sig) || typeof sig === 'number' ? [] : {};
       x = x[k];
     }
   });

@@ -1,0 +1,3319 @@
+{
+ "formato": "modelo-codigo",
+ "version": 1,
+ "nombre": "personaje",
+ "materiales": {
+  "piel": {
+   "color": "#ffffff",
+   "rugosidad": 0.6,
+   "plano": true
+  },
+  "oscuro": {
+   "color": "#2b2d42",
+   "rugosidad": 0.7,
+   "plano": true
+  },
+  "camisa": {
+   "color": "#ffffff",
+   "rugosidad": 0.85,
+   "textura": {
+    "dibujo": "cuadros",
+    "colores": [
+     "#c8102e",
+     "#1a1a1a",
+     "#0d0d0d"
+    ],
+    "repetir": 2
+   }
+  },
+  "boton": {
+   "color": "#f2f2f2",
+   "rugosidad": 0.4
+  },
+  "vaquero": {
+   "color": "#3d5f96",
+   "rugosidad": 0.9,
+   "plano": true
+  },
+  "zapatilla": {
+   "color": "#f4f4f4",
+   "rugosidad": 0.6,
+   "plano": true
+  },
+  "jersey": {
+   "color": "#ffffff",
+   "rugosidad": 0.95,
+   "textura": {
+    "dibujo": "copos",
+    "colores": [
+     "#b3121f",
+     "#ffffff",
+     "#ffd23f"
+    ],
+    "repetir": 2
+   }
+  },
+  "punto_verde": {
+   "color": "#1f7a3a",
+   "rugosidad": 0.95,
+   "plano": true
+  },
+  "abrigo": {
+   "color": "#24345e",
+   "rugosidad": 0.85,
+   "plano": true
+  },
+  "bufanda": {
+   "color": "#ffffff",
+   "rugosidad": 0.95,
+   "textura": {
+    "dibujo": "rayas",
+    "colores": [
+     "#c8102e",
+     "#ffffff",
+     "#1f7a3a",
+     "#ffffff"
+    ],
+    "repetir": 2,
+    "diagonal": true
+   }
+  },
+  "gorro_lana": {
+   "color": "#ffffff",
+   "rugosidad": 0.95,
+   "textura": {
+    "dibujo": "rayas",
+    "colores": [
+     "#c8102e",
+     "#ffffff"
+    ],
+    "repetir": [
+     1,
+     3
+    ]
+   }
+  },
+  "lana_blanca": {
+   "color": "#fbfbf7",
+   "rugosidad": 1,
+   "plano": true
+  },
+  "bota_marron": {
+   "color": "#6b4226",
+   "rugosidad": 0.7,
+   "plano": true
+  },
+  "oro": {
+   "color": "#f2c14e",
+   "rugosidad": 0.3,
+   "metal": 0.6
+  },
+  "mano": {
+   "color": "#f1c27d",
+   "rugosidad": 0.7
+  },
+  "cuello_elfo": {
+   "color": "#f2c14e",
+   "rugosidad": 0.6,
+   "plano": true
+  },
+  "banda_elfo": {
+   "color": "#fbfbf7",
+   "rugosidad": 0.9,
+   "plano": true
+  },
+  "cinturon": {
+   "color": "#1f1a17",
+   "rugosidad": 0.5,
+   "plano": true
+  },
+  "malla": {
+   "color": "#ffffff",
+   "rugosidad": 0.9,
+   "textura": {
+    "dibujo": "rayas",
+    "colores": [
+     "#ffffff",
+     "#c8102e"
+    ],
+    "repetir": [
+     1,
+     3
+    ]
+   }
+  },
+  "zapato_elfo": {
+   "color": "#6b3d1e",
+   "rugosidad": 0.6,
+   "plano": true
+  },
+  "caramelo": {
+   "color": "#ffffff",
+   "rugosidad": 0.3,
+   "textura": {
+    "dibujo": "rayas",
+    "colores": [
+     "#ffffff",
+     "#d62839"
+    ],
+    "repetir": 3,
+    "diagonal": true
+   }
+  },
+  "saco": {
+   "color": "#9a6a3a",
+   "rugosidad": 1,
+   "plano": true
+  },
+  "cuerda": {
+   "color": "#d9b77e",
+   "rugosidad": 1,
+   "plano": true
+  },
+  "petardo": {
+   "color": "#d62839",
+   "rugosidad": 0.5,
+   "plano": true
+  },
+  "pelo_blanco": {
+   "color": "#fbfbf7",
+   "rugosidad": 1
+  },
+  "bota": {
+   "color": "#16130f",
+   "rugosidad": 0.4,
+   "plano": true
+  },
+  "guante": {
+   "color": "#fbfbf7",
+   "rugosidad": 0.8
+  },
+  "madera": {
+   "color": "#7a4a24",
+   "rugosidad": 0.8,
+   "plano": true
+  },
+  "campana": {
+   "color": "#ffcc33",
+   "rugosidad": 0.25,
+   "metal": 0.8,
+   "dobleCara": true,
+   "plano": true
+  }
+ },
+ "piezas": [
+  {
+   "nombre": "cuerpo",
+   "forma": "capsula",
+   "medidas": {
+    "radio": 0.2,
+    "largo": 0.22,
+    "segmentosTapa": 3,
+    "lados": 8
+   },
+   "material": "piel",
+   "pos": [
+    0,
+    0.5,
+    0
+   ],
+   "hijos": [
+    {
+     "nombre": "traje_casual",
+     "hijos": [
+      {
+       "nombre": "camisa",
+       "forma": "capsula",
+       "medidas": {
+        "radio": 0.213,
+        "largo": 0.22,
+        "segmentosTapa": 4,
+        "lados": 14
+       },
+       "material": "camisa",
+       "pos": [
+        0,
+        -0.0,
+        0
+       ]
+      },
+      {
+       "nombre": "camisa_cuello",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.105,
+        "tubo": 0.03,
+        "lados": 6,
+        "segmentos": 16
+       },
+       "material": "camisa",
+       "pos": [
+        0,
+        0.27,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "boton_a",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.014,
+        "lados": 8,
+        "franjas": 6
+       },
+       "material": "boton",
+       "pos": [
+        0,
+        0.12,
+        0.206
+       ]
+      },
+      {
+       "nombre": "boton_b",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.014,
+        "lados": 8,
+        "franjas": 6
+       },
+       "material": "boton",
+       "pos": [
+        0,
+        0.03,
+        0.2105
+       ]
+      },
+      {
+       "nombre": "boton_c",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.014,
+        "lados": 8,
+        "franjas": 6
+       },
+       "material": "boton",
+       "pos": [
+        0,
+        -0.06,
+        0.209
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "traje_jersey",
+     "hijos": [
+      {
+       "nombre": "jersey",
+       "forma": "capsula",
+       "medidas": {
+        "radio": 0.215,
+        "largo": 0.22,
+        "segmentosTapa": 4,
+        "lados": 14
+       },
+       "material": "jersey",
+       "pos": [
+        0,
+        -0.0,
+        0
+       ]
+      },
+      {
+       "nombre": "jersey_bajo",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.2,
+        "tubo": 0.03,
+        "lados": 6,
+        "segmentos": 20
+       },
+       "material": "punto_verde",
+       "pos": [
+        0,
+        -0.25,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "jersey_cuello",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.1,
+        "tubo": 0.035,
+        "lados": 6,
+        "segmentos": 16
+       },
+       "material": "punto_verde",
+       "pos": [
+        0,
+        0.275,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "traje_abrigo",
+     "hijos": [
+      {
+       "nombre": "abrigo",
+       "forma": "capsula",
+       "medidas": {
+        "radio": 0.222,
+        "largo": 0.27,
+        "segmentosTapa": 4,
+        "lados": 14
+       },
+       "material": "abrigo",
+       "pos": [
+        0,
+        -0.03,
+        0
+       ]
+      },
+      {
+       "nombre": "abrigo_boton_0",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.018,
+        "lados": 8,
+        "franjas": 6
+       },
+       "material": "oro",
+       "pos": [
+        0.05,
+        0.1,
+        0.214
+       ]
+      },
+      {
+       "nombre": "abrigo_boton_1",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.018,
+        "lados": 8,
+        "franjas": 6
+       },
+       "material": "oro",
+       "pos": [
+        -0.05,
+        0.1,
+        0.214
+       ]
+      },
+      {
+       "nombre": "abrigo_boton_2",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.018,
+        "lados": 8,
+        "franjas": 6
+       },
+       "material": "oro",
+       "pos": [
+        0.05,
+        -0.02,
+        0.214
+       ]
+      },
+      {
+       "nombre": "abrigo_boton_3",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.018,
+        "lados": 8,
+        "franjas": 6
+       },
+       "material": "oro",
+       "pos": [
+        -0.05,
+        -0.02,
+        0.214
+       ]
+      },
+      {
+       "nombre": "abrigo_boton_4",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.018,
+        "lados": 8,
+        "franjas": 6
+       },
+       "material": "oro",
+       "pos": [
+        0.05,
+        -0.14,
+        0.214
+       ]
+      },
+      {
+       "nombre": "abrigo_boton_5",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.018,
+        "lados": 8,
+        "franjas": 6
+       },
+       "material": "oro",
+       "pos": [
+        -0.05,
+        -0.14,
+        0.214
+       ]
+      },
+      {
+       "nombre": "bufanda",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.135,
+        "tubo": 0.05,
+        "lados": 8,
+        "segmentos": 18
+       },
+       "material": "bufanda",
+       "pos": [
+        0,
+        0.25,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "bufanda_punta",
+       "forma": "cajaRedondeada",
+       "medidas": {
+        "ancho": 0.08,
+        "alto": 0.22,
+        "fondo": 0.035,
+        "radio": 0.012,
+        "segmentos": 1
+       },
+       "material": "bufanda",
+       "pos": [
+        0.09,
+        0.12,
+        0.215
+       ],
+       "rot": [
+        -8,
+        0,
+        -10
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_cascabel",
+     "hijos": [
+      {
+       "nombre": "acc_cascabel_pico_a",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_cascabel_pico_a_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_cascabel_pico_b",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        45,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_cascabel_pico_b_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_cascabel_pico_c",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        90,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_cascabel_pico_c_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_cascabel_pico_d",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        135,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_cascabel_pico_d_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_cascabel_pico_e",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        180,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_cascabel_pico_e_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_cascabel_pico_f",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        225,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_cascabel_pico_f_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_cascabel_pico_g",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        270,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_cascabel_pico_g_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_cascabel_pico_h",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        315,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_cascabel_pico_h_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_cascabel_cinturon",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.205,
+        "tubo": 0.03,
+        "lados": 6,
+        "segmentos": 22
+       },
+       "material": "cinturon",
+       "pos": [
+        0,
+        -0.06,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "acc_cascabel_hebilla",
+       "forma": "caja",
+       "medidas": {
+        "ancho": 0.075,
+        "alto": 0.065,
+        "fondo": 0.02
+       },
+       "material": "oro",
+       "pos": [
+        0,
+        -0.06,
+        0.232
+       ]
+      },
+      {
+       "nombre": "cascabel_bola",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.06,
+        "lados": 12,
+        "franjas": 10
+       },
+       "material": "oro",
+       "pos": [
+        0,
+        0.17,
+        0.215
+       ]
+      },
+      {
+       "nombre": "cascabel_ranura",
+       "forma": "caja",
+       "medidas": {
+        "ancho": 0.07,
+        "alto": 0.012,
+        "fondo": 0.02
+       },
+       "material": "cinturon",
+       "pos": [
+        0,
+        0.155,
+        0.27
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_caramelo",
+     "hijos": [
+      {
+       "nombre": "acc_caramelo_pico_a",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_caramelo_pico_a_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_caramelo_pico_b",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        45,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_caramelo_pico_b_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_caramelo_pico_c",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        90,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_caramelo_pico_c_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_caramelo_pico_d",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        135,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_caramelo_pico_d_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_caramelo_pico_e",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        180,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_caramelo_pico_e_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_caramelo_pico_f",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        225,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_caramelo_pico_f_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_caramelo_pico_g",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        270,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_caramelo_pico_g_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_caramelo_pico_h",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        315,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_caramelo_pico_h_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_caramelo_cinturon",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.205,
+        "tubo": 0.03,
+        "lados": 6,
+        "segmentos": 22
+       },
+       "material": "cinturon",
+       "pos": [
+        0,
+        -0.06,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "acc_caramelo_hebilla",
+       "forma": "caja",
+       "medidas": {
+        "ancho": 0.075,
+        "alto": 0.065,
+        "fondo": 0.02
+       },
+       "material": "oro",
+       "pos": [
+        0,
+        -0.06,
+        0.232
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_saco",
+     "hijos": [
+      {
+       "nombre": "acc_saco_pico_a",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_saco_pico_a_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_saco_pico_b",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        45,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_saco_pico_b_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_saco_pico_c",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        90,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_saco_pico_c_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_saco_pico_d",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        135,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_saco_pico_d_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_saco_pico_e",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        180,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_saco_pico_e_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_saco_pico_f",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        225,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_saco_pico_f_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_saco_pico_g",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        270,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_saco_pico_g_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_saco_pico_h",
+       "pos": [
+        0,
+        0.24,
+        0
+       ],
+       "rot": [
+        0,
+        315,
+        0
+       ],
+       "hijos": [
+        {
+         "nombre": "acc_saco_pico_h_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.05,
+          "alto": 0.11,
+          "lados": 4
+         },
+         "material": "cuello_elfo",
+         "pos": [
+          0,
+          0,
+          0.17
+         ],
+         "rot": [
+          115,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "nombre": "acc_saco_cinturon",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.205,
+        "tubo": 0.03,
+        "lados": 6,
+        "segmentos": 22
+       },
+       "material": "cinturon",
+       "pos": [
+        0,
+        -0.06,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "acc_saco_hebilla",
+       "forma": "caja",
+       "medidas": {
+        "ancho": 0.075,
+        "alto": 0.065,
+        "fondo": 0.02
+       },
+       "material": "oro",
+       "pos": [
+        0,
+        -0.06,
+        0.232
+       ]
+      },
+      {
+       "nombre": "saco_bulto",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.18,
+        "lados": 12,
+        "franjas": 10
+       },
+       "material": "saco",
+       "pos": [
+        0,
+        0.02,
+        -0.27
+       ],
+       "escala": [
+        1,
+        1.15,
+        0.8
+       ]
+      },
+      {
+       "nombre": "saco_atadura",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.05,
+        "tubo": 0.02,
+        "lados": 6,
+        "segmentos": 12
+       },
+       "material": "cuerda",
+       "pos": [
+        0,
+        0.22,
+        -0.27
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "saco_petardo",
+       "forma": "cilindro",
+       "medidas": {
+        "radioArriba": 0.035,
+        "radioAbajo": 0.035,
+        "alto": 0.16,
+        "lados": 8
+       },
+       "material": "petardo",
+       "pos": [
+        0.03,
+        0.29,
+        -0.27
+       ],
+       "rot": [
+        0,
+        0,
+        -20
+       ]
+      },
+      {
+       "nombre": "saco_correa",
+       "forma": "caja",
+       "medidas": {
+        "ancho": 0.035,
+        "alto": 0.45,
+        "fondo": 0.03
+       },
+       "material": "cuerda",
+       "pos": [
+        0.07,
+        0.05,
+        0.2
+       ],
+       "rot": [
+        0,
+        0,
+        25
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_jefe_traje",
+     "hijos": [
+      {
+       "nombre": "noel_barriga",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.235,
+        "lados": 18,
+        "franjas": 12
+       },
+       "material": "piel",
+       "pos": [
+        0,
+        -0.05,
+        0.05
+       ],
+       "escala": [
+        1,
+        0.95,
+        1
+       ]
+      },
+      {
+       "nombre": "noel_ribete",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.21,
+        "tubo": 0.045,
+        "lados": 8,
+        "segmentos": 22
+       },
+       "material": "pelo_blanco",
+       "pos": [
+        0,
+        -0.26,
+        0.01
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "noel_cuello",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.12,
+        "tubo": 0.045,
+        "lados": 8,
+        "segmentos": 18
+       },
+       "material": "pelo_blanco",
+       "pos": [
+        0,
+        0.27,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "noel_franja",
+       "forma": "caja",
+       "medidas": {
+        "ancho": 0.07,
+        "alto": 0.18,
+        "fondo": 0.03
+       },
+       "material": "pelo_blanco",
+       "pos": [
+        0,
+        0.13,
+        0.215
+       ],
+       "rot": [
+        -12,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "noel_cinturon",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.245,
+        "tubo": 0.035,
+        "lados": 6,
+        "segmentos": 24
+       },
+       "material": "cinturon",
+       "pos": [
+        0,
+        -0.07,
+        0.035
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "nombre": "noel_hebilla",
+       "forma": "caja",
+       "medidas": {
+        "ancho": 0.11,
+        "alto": 0.085,
+        "fondo": 0.025
+       },
+       "material": "oro",
+       "pos": [
+        0,
+        -0.07,
+        0.29
+       ],
+       "hijos": [
+        {
+         "nombre": "noel_hebilla_hueco",
+         "forma": "caja",
+         "medidas": {
+          "ancho": 0.06,
+          "alto": 0.04,
+          "fondo": 0.03
+         },
+         "material": "cinturon"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "piernaI",
+   "forma": "caja",
+   "medidas": {
+    "ancho": 0.11,
+    "alto": 0.24,
+    "fondo": 0.13
+   },
+   "material": "oscuro",
+   "moverForma": [
+    0,
+    -0.12,
+    0
+   ],
+   "pos": [
+    -0.09,
+    0.28,
+    0
+   ],
+   "hijos": [
+    {
+     "nombre": "traje_casual_vaqueroI",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.125,
+      "alto": 0.22,
+      "fondo": 0.145
+     },
+     "material": "vaquero",
+     "moverForma": [
+      0,
+      -0.11,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "traje_casual_vaqueroI_zapato",
+       "forma": "cajaRedondeada",
+       "medidas": {
+        "ancho": 0.135,
+        "alto": 0.065,
+        "fondo": 0.19,
+        "radio": 0.025,
+        "segmentos": 2
+       },
+       "material": "zapatilla",
+       "pos": [
+        0,
+        -0.21,
+        0.025
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "traje_jersey_vaqueroI",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.125,
+      "alto": 0.22,
+      "fondo": 0.145
+     },
+     "material": "vaquero",
+     "moverForma": [
+      0,
+      -0.11,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "traje_jersey_vaqueroI_zapato",
+       "forma": "cajaRedondeada",
+       "medidas": {
+        "ancho": 0.135,
+        "alto": 0.065,
+        "fondo": 0.19,
+        "radio": 0.025,
+        "segmentos": 2
+       },
+       "material": "zapatilla",
+       "pos": [
+        0,
+        -0.21,
+        0.025
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "traje_abrigo_vaqueroI",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.125,
+      "alto": 0.22,
+      "fondo": 0.145
+     },
+     "material": "vaquero",
+     "moverForma": [
+      0,
+      -0.11,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "traje_abrigo_vaqueroI_zapato",
+       "forma": "cajaRedondeada",
+       "medidas": {
+        "ancho": 0.135,
+        "alto": 0.065,
+        "fondo": 0.19,
+        "radio": 0.025,
+        "segmentos": 2
+       },
+       "material": "bota_marron",
+       "pos": [
+        0,
+        -0.21,
+        0.025
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_cascabel_mallaI",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.12,
+      "alto": 0.23,
+      "fondo": 0.14
+     },
+     "material": "malla",
+     "moverForma": [
+      0,
+      -0.115,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "acc_cascabel_zapatoI",
+       "forma": "cono",
+       "medidas": {
+        "radio": 0.06,
+        "alto": 0.2,
+        "lados": 8
+       },
+       "material": "zapato_elfo",
+       "pos": [
+        0,
+        -0.21,
+        0.05
+       ],
+       "rot": [
+        80,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        1,
+        0.6
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_caramelo_mallaI",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.12,
+      "alto": 0.23,
+      "fondo": 0.14
+     },
+     "material": "malla",
+     "moverForma": [
+      0,
+      -0.115,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "acc_caramelo_zapatoI",
+       "forma": "cono",
+       "medidas": {
+        "radio": 0.06,
+        "alto": 0.2,
+        "lados": 8
+       },
+       "material": "zapato_elfo",
+       "pos": [
+        0,
+        -0.21,
+        0.05
+       ],
+       "rot": [
+        80,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        1,
+        0.6
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_saco_mallaI",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.12,
+      "alto": 0.23,
+      "fondo": 0.14
+     },
+     "material": "malla",
+     "moverForma": [
+      0,
+      -0.115,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "acc_saco_zapatoI",
+       "forma": "cono",
+       "medidas": {
+        "radio": 0.06,
+        "alto": 0.2,
+        "lados": 8
+       },
+       "material": "zapato_elfo",
+       "pos": [
+        0,
+        -0.21,
+        0.05
+       ],
+       "rot": [
+        80,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        1,
+        0.6
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_jefe_pantalonI",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.13,
+      "alto": 0.15,
+      "fondo": 0.15
+     },
+     "material": "piel",
+     "moverForma": [
+      0,
+      -0.075,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "acc_jefe_botaI",
+       "forma": "cajaRedondeada",
+       "medidas": {
+        "ancho": 0.14,
+        "alto": 0.1,
+        "fondo": 0.19,
+        "radio": 0.03,
+        "segmentos": 2
+       },
+       "material": "bota",
+       "pos": [
+        0,
+        -0.19,
+        0.02
+       ]
+      },
+      {
+       "nombre": "acc_jefe_vueltaI",
+       "forma": "caja",
+       "medidas": {
+        "ancho": 0.145,
+        "alto": 0.03,
+        "fondo": 0.155
+       },
+       "material": "pelo_blanco",
+       "pos": [
+        0,
+        -0.14,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "piernaD",
+   "forma": "caja",
+   "medidas": {
+    "ancho": 0.11,
+    "alto": 0.24,
+    "fondo": 0.13
+   },
+   "material": "oscuro",
+   "moverForma": [
+    0,
+    -0.12,
+    0
+   ],
+   "pos": [
+    0.09,
+    0.28,
+    0
+   ],
+   "hijos": [
+    {
+     "nombre": "traje_casual_vaqueroD",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.125,
+      "alto": 0.22,
+      "fondo": 0.145
+     },
+     "material": "vaquero",
+     "moverForma": [
+      0,
+      -0.11,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "traje_casual_vaqueroD_zapato",
+       "forma": "cajaRedondeada",
+       "medidas": {
+        "ancho": 0.135,
+        "alto": 0.065,
+        "fondo": 0.19,
+        "radio": 0.025,
+        "segmentos": 2
+       },
+       "material": "zapatilla",
+       "pos": [
+        0,
+        -0.21,
+        0.025
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "traje_jersey_vaqueroD",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.125,
+      "alto": 0.22,
+      "fondo": 0.145
+     },
+     "material": "vaquero",
+     "moverForma": [
+      0,
+      -0.11,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "traje_jersey_vaqueroD_zapato",
+       "forma": "cajaRedondeada",
+       "medidas": {
+        "ancho": 0.135,
+        "alto": 0.065,
+        "fondo": 0.19,
+        "radio": 0.025,
+        "segmentos": 2
+       },
+       "material": "zapatilla",
+       "pos": [
+        0,
+        -0.21,
+        0.025
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "traje_abrigo_vaqueroD",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.125,
+      "alto": 0.22,
+      "fondo": 0.145
+     },
+     "material": "vaquero",
+     "moverForma": [
+      0,
+      -0.11,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "traje_abrigo_vaqueroD_zapato",
+       "forma": "cajaRedondeada",
+       "medidas": {
+        "ancho": 0.135,
+        "alto": 0.065,
+        "fondo": 0.19,
+        "radio": 0.025,
+        "segmentos": 2
+       },
+       "material": "bota_marron",
+       "pos": [
+        0,
+        -0.21,
+        0.025
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_cascabel_mallaD",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.12,
+      "alto": 0.23,
+      "fondo": 0.14
+     },
+     "material": "malla",
+     "moverForma": [
+      0,
+      -0.115,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "acc_cascabel_zapatoD",
+       "forma": "cono",
+       "medidas": {
+        "radio": 0.06,
+        "alto": 0.2,
+        "lados": 8
+       },
+       "material": "zapato_elfo",
+       "pos": [
+        0,
+        -0.21,
+        0.05
+       ],
+       "rot": [
+        80,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        1,
+        0.6
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_caramelo_mallaD",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.12,
+      "alto": 0.23,
+      "fondo": 0.14
+     },
+     "material": "malla",
+     "moverForma": [
+      0,
+      -0.115,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "acc_caramelo_zapatoD",
+       "forma": "cono",
+       "medidas": {
+        "radio": 0.06,
+        "alto": 0.2,
+        "lados": 8
+       },
+       "material": "zapato_elfo",
+       "pos": [
+        0,
+        -0.21,
+        0.05
+       ],
+       "rot": [
+        80,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        1,
+        0.6
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_saco_mallaD",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.12,
+      "alto": 0.23,
+      "fondo": 0.14
+     },
+     "material": "malla",
+     "moverForma": [
+      0,
+      -0.115,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "acc_saco_zapatoD",
+       "forma": "cono",
+       "medidas": {
+        "radio": 0.06,
+        "alto": 0.2,
+        "lados": 8
+       },
+       "material": "zapato_elfo",
+       "pos": [
+        0,
+        -0.21,
+        0.05
+       ],
+       "rot": [
+        80,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        1,
+        0.6
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_jefe_pantalonD",
+     "forma": "caja",
+     "medidas": {
+      "ancho": 0.13,
+      "alto": 0.15,
+      "fondo": 0.15
+     },
+     "material": "piel",
+     "moverForma": [
+      0,
+      -0.075,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "acc_jefe_botaD",
+       "forma": "cajaRedondeada",
+       "medidas": {
+        "ancho": 0.14,
+        "alto": 0.1,
+        "fondo": 0.19,
+        "radio": 0.03,
+        "segmentos": 2
+       },
+       "material": "bota",
+       "pos": [
+        0,
+        -0.19,
+        0.02
+       ]
+      },
+      {
+       "nombre": "acc_jefe_vueltaD",
+       "forma": "caja",
+       "medidas": {
+        "ancho": 0.145,
+        "alto": 0.03,
+        "fondo": 0.155
+       },
+       "material": "pelo_blanco",
+       "pos": [
+        0,
+        -0.14,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "brazoI",
+   "forma": "capsula",
+   "medidas": {
+    "radio": 0.055,
+    "largo": 0.16,
+    "segmentosTapa": 2,
+    "lados": 6
+   },
+   "material": "piel",
+   "moverForma": [
+    0,
+    -0.1,
+    0
+   ],
+   "pos": [
+    -0.26,
+    0.64,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    -14.324
+   ],
+   "hijos": [
+    {
+     "nombre": "traje_casual_mangaI",
+     "forma": "capsula",
+     "medidas": {
+      "radio": 0.064,
+      "largo": 0.11,
+      "segmentosTapa": 3,
+      "lados": 10
+     },
+     "material": "camisa",
+     "moverForma": [
+      0,
+      -0.065,
+      0
+     ]
+    },
+    {
+     "nombre": "traje_jersey_mangaI",
+     "forma": "capsula",
+     "medidas": {
+      "radio": 0.064,
+      "largo": 0.11,
+      "segmentosTapa": 3,
+      "lados": 10
+     },
+     "material": "jersey",
+     "moverForma": [
+      0,
+      -0.065,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "traje_jersey_mangaI_puno",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.059000000000000004,
+        "tubo": 0.018,
+        "lados": 6,
+        "segmentos": 14
+       },
+       "material": "punto_verde",
+       "pos": [
+        0,
+        -0.175,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "traje_abrigo_mangaI",
+     "forma": "capsula",
+     "medidas": {
+      "radio": 0.068,
+      "largo": 0.11,
+      "segmentosTapa": 3,
+      "lados": 10
+     },
+     "material": "abrigo",
+     "moverForma": [
+      0,
+      -0.065,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "traje_abrigo_mangaI_puno",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.063,
+        "tubo": 0.018,
+        "lados": 6,
+        "segmentos": 14
+       },
+       "material": "abrigo",
+       "pos": [
+        0,
+        -0.175,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_cascabel_manoI",
+     "forma": "esfera",
+     "medidas": {
+      "radio": 0.058,
+      "lados": 10,
+      "franjas": 8
+     },
+     "material": "mano",
+     "pos": [
+      0,
+      -0.225,
+      0
+     ]
+    },
+    {
+     "nombre": "acc_caramelo_manoI",
+     "forma": "esfera",
+     "medidas": {
+      "radio": 0.058,
+      "lados": 10,
+      "franjas": 8
+     },
+     "material": "mano",
+     "pos": [
+      0,
+      -0.225,
+      0
+     ]
+    },
+    {
+     "nombre": "acc_saco_manoI",
+     "forma": "esfera",
+     "medidas": {
+      "radio": 0.058,
+      "lados": 10,
+      "franjas": 8
+     },
+     "material": "mano",
+     "pos": [
+      0,
+      -0.225,
+      0
+     ]
+    },
+    {
+     "nombre": "acc_jefe_guanteI",
+     "forma": "esfera",
+     "medidas": {
+      "radio": 0.062,
+      "lados": 10,
+      "franjas": 8
+     },
+     "material": "guante",
+     "pos": [
+      0,
+      -0.225,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "brazoD",
+   "forma": "capsula",
+   "medidas": {
+    "radio": 0.055,
+    "largo": 0.16,
+    "segmentosTapa": 2,
+    "lados": 6
+   },
+   "material": "piel",
+   "moverForma": [
+    0,
+    -0.1,
+    0
+   ],
+   "pos": [
+    0.26,
+    0.64,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    14.324
+   ],
+   "hijos": [
+    {
+     "nombre": "traje_casual_mangaD",
+     "forma": "capsula",
+     "medidas": {
+      "radio": 0.064,
+      "largo": 0.11,
+      "segmentosTapa": 3,
+      "lados": 10
+     },
+     "material": "camisa",
+     "moverForma": [
+      0,
+      -0.065,
+      0
+     ]
+    },
+    {
+     "nombre": "traje_jersey_mangaD",
+     "forma": "capsula",
+     "medidas": {
+      "radio": 0.064,
+      "largo": 0.11,
+      "segmentosTapa": 3,
+      "lados": 10
+     },
+     "material": "jersey",
+     "moverForma": [
+      0,
+      -0.065,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "traje_jersey_mangaD_puno",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.059000000000000004,
+        "tubo": 0.018,
+        "lados": 6,
+        "segmentos": 14
+       },
+       "material": "punto_verde",
+       "pos": [
+        0,
+        -0.175,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "traje_abrigo_mangaD",
+     "forma": "capsula",
+     "medidas": {
+      "radio": 0.068,
+      "largo": 0.11,
+      "segmentosTapa": 3,
+      "lados": 10
+     },
+     "material": "abrigo",
+     "moverForma": [
+      0,
+      -0.065,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "traje_abrigo_mangaD_puno",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.063,
+        "tubo": 0.018,
+        "lados": 6,
+        "segmentos": 14
+       },
+       "material": "abrigo",
+       "pos": [
+        0,
+        -0.175,
+        0
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_cascabel_manoD",
+     "forma": "esfera",
+     "medidas": {
+      "radio": 0.058,
+      "lados": 10,
+      "franjas": 8
+     },
+     "material": "mano",
+     "pos": [
+      0,
+      -0.225,
+      0
+     ]
+    },
+    {
+     "nombre": "acc_caramelo_manoD",
+     "forma": "esfera",
+     "medidas": {
+      "radio": 0.058,
+      "lados": 10,
+      "franjas": 8
+     },
+     "material": "mano",
+     "pos": [
+      0,
+      -0.225,
+      0
+     ]
+    },
+    {
+     "nombre": "acc_caramelo_baston",
+     "pos": [
+      0,
+      -0.225,
+      0.05
+     ],
+     "hijos": [
+      {
+       "nombre": "baston_cana",
+       "forma": "cilindro",
+       "medidas": {
+        "radioArriba": 0.022,
+        "radioAbajo": 0.022,
+        "alto": 0.42,
+        "lados": 8
+       },
+       "material": "caramelo",
+       "pos": [
+        0,
+        0.02,
+        0
+       ]
+      },
+      {
+       "nombre": "baston_curva",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.06,
+        "tubo": 0.022,
+        "lados": 8,
+        "segmentos": 12,
+        "arco": 180
+       },
+       "material": "caramelo",
+       "pos": [
+        0.06,
+        0.23,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "acc_saco_manoD",
+     "forma": "esfera",
+     "medidas": {
+      "radio": 0.058,
+      "lados": 10,
+      "franjas": 8
+     },
+     "material": "mano",
+     "pos": [
+      0,
+      -0.225,
+      0
+     ]
+    },
+    {
+     "nombre": "acc_jefe_guanteD",
+     "forma": "esfera",
+     "medidas": {
+      "radio": 0.062,
+      "lados": 10,
+      "franjas": 8
+     },
+     "material": "guante",
+     "pos": [
+      0,
+      -0.225,
+      0
+     ]
+    },
+    {
+     "nombre": "acc_jefe",
+     "pos": [
+      0,
+      -0.245,
+      0.01
+     ],
+     "hijos": [
+      {
+       "nombre": "campana_mango",
+       "forma": "cilindro",
+       "medidas": {
+        "radioArriba": 0.022,
+        "radioAbajo": 0.026,
+        "alto": 0.12,
+        "lados": 8
+       },
+       "material": "madera",
+       "pos": [
+        0,
+        0.02,
+        0
+       ]
+      },
+      {
+       "nombre": "campana_cuerpo",
+       "forma": "torno",
+       "medidas": {
+        "perfil": [
+         [
+          0.0,
+          -0.035
+         ],
+         [
+          0.03,
+          -0.035
+         ],
+         [
+          0.042,
+          -0.06
+         ],
+         [
+          0.048,
+          -0.1
+         ],
+         [
+          0.06,
+          -0.14
+         ],
+         [
+          0.082,
+          -0.17
+         ],
+         [
+          0.086,
+          -0.185
+         ],
+         [
+          0.08,
+          -0.185
+         ]
+        ],
+        "lados": 16
+       },
+       "material": "campana"
+      },
+      {
+       "nombre": "campana_badajo",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.022,
+        "lados": 8,
+        "franjas": 6
+       },
+       "material": "cinturon",
+       "pos": [
+        0,
+        -0.18,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "traje_abrigo_cara",
+   "hijos": [
+    {
+     "nombre": "abrigo_cara_ajuste",
+     "pos": [
+      0,
+      -0.15,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "gorro_copa",
+       "forma": "esfera",
+       "medidas": {
+        "radio": 0.23,
+        "lados": 18,
+        "franjas": 8,
+        "thetaArco": 90
+       },
+       "material": "gorro_lana",
+       "escala": [
+        1,
+        0.95,
+        0.75
+       ]
+      },
+      {
+       "nombre": "gorro_vuelta",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.225,
+        "tubo": 0.05,
+        "lados": 8,
+        "segmentos": 22
+       },
+       "material": "lana_blanca",
+       "rot": [
+        90,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        0.75,
+        1
+       ]
+      },
+      {
+       "nombre": "gorro_pompon",
+       "forma": "icosaedro",
+       "medidas": {
+        "radio": 0.075,
+        "detalle": 1
+       },
+       "material": "lana_blanca",
+       "pos": [
+        0,
+        0.23,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "acc_cascabel_cara",
+   "hijos": [
+    {
+     "nombre": "cascabel_cara_ajuste",
+     "pos": [
+      0,
+      -0.15,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "elfo_banda",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.2,
+        "tubo": 0.04,
+        "lados": 8,
+        "segmentos": 22
+       },
+       "material": "banda_elfo",
+       "rot": [
+        90,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        0.7,
+        1
+       ]
+      },
+      {
+       "nombre": "elfo_copa",
+       "forma": "cilindro",
+       "medidas": {
+        "radioAbajo": 0.2,
+        "radioArriba": 0.11,
+        "alto": 0.2,
+        "lados": 14
+       },
+       "material": "piel",
+       "pos": [
+        0,
+        0.1,
+        0
+       ],
+       "escala": [
+        1,
+        1,
+        0.7
+       ]
+      },
+      {
+       "nombre": "elfo_punta",
+       "pos": [
+        0,
+        0.19,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        -38
+       ],
+       "hijos": [
+        {
+         "nombre": "elfo_punta_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.11,
+          "alto": 0.3,
+          "lados": 14
+         },
+         "material": "piel",
+         "pos": [
+          0,
+          0.15,
+          0
+         ],
+         "escala": [
+          1,
+          1,
+          0.7
+         ]
+        },
+        {
+         "nombre": "elfo_cascabel",
+         "forma": "esfera",
+         "medidas": {
+          "radio": 0.045,
+          "lados": 10,
+          "franjas": 8
+         },
+         "material": "oro",
+         "pos": [
+          0,
+          0.3,
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "acc_caramelo_cara",
+   "hijos": [
+    {
+     "nombre": "caramelo_cara_ajuste",
+     "pos": [
+      0,
+      -0.15,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "elfo_banda",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.2,
+        "tubo": 0.04,
+        "lados": 8,
+        "segmentos": 22
+       },
+       "material": "banda_elfo",
+       "rot": [
+        90,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        0.7,
+        1
+       ]
+      },
+      {
+       "nombre": "elfo_copa",
+       "forma": "cilindro",
+       "medidas": {
+        "radioAbajo": 0.2,
+        "radioArriba": 0.11,
+        "alto": 0.2,
+        "lados": 14
+       },
+       "material": "piel",
+       "pos": [
+        0,
+        0.1,
+        0
+       ],
+       "escala": [
+        1,
+        1,
+        0.7
+       ]
+      },
+      {
+       "nombre": "elfo_punta",
+       "pos": [
+        0,
+        0.19,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        -38
+       ],
+       "hijos": [
+        {
+         "nombre": "elfo_punta_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.11,
+          "alto": 0.3,
+          "lados": 14
+         },
+         "material": "piel",
+         "pos": [
+          0,
+          0.15,
+          0
+         ],
+         "escala": [
+          1,
+          1,
+          0.7
+         ]
+        },
+        {
+         "nombre": "elfo_cascabel",
+         "forma": "esfera",
+         "medidas": {
+          "radio": 0.045,
+          "lados": 10,
+          "franjas": 8
+         },
+         "material": "oro",
+         "pos": [
+          0,
+          0.3,
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "acc_saco_cara",
+   "hijos": [
+    {
+     "nombre": "saco_cara_ajuste",
+     "pos": [
+      0,
+      -0.15,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "elfo_banda",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.2,
+        "tubo": 0.04,
+        "lados": 8,
+        "segmentos": 22
+       },
+       "material": "banda_elfo",
+       "rot": [
+        90,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        0.7,
+        1
+       ]
+      },
+      {
+       "nombre": "elfo_copa",
+       "forma": "cilindro",
+       "medidas": {
+        "radioAbajo": 0.2,
+        "radioArriba": 0.11,
+        "alto": 0.2,
+        "lados": 14
+       },
+       "material": "piel",
+       "pos": [
+        0,
+        0.1,
+        0
+       ],
+       "escala": [
+        1,
+        1,
+        0.7
+       ]
+      },
+      {
+       "nombre": "elfo_punta",
+       "pos": [
+        0,
+        0.19,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        -38
+       ],
+       "hijos": [
+        {
+         "nombre": "elfo_punta_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.11,
+          "alto": 0.3,
+          "lados": 14
+         },
+         "material": "piel",
+         "pos": [
+          0,
+          0.15,
+          0
+         ],
+         "escala": [
+          1,
+          1,
+          0.7
+         ]
+        },
+        {
+         "nombre": "elfo_cascabel",
+         "forma": "esfera",
+         "medidas": {
+          "radio": 0.045,
+          "lados": 10,
+          "franjas": 8
+         },
+         "material": "oro",
+         "pos": [
+          0,
+          0.3,
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "acc_jefe_cara",
+   "hijos": [
+    {
+     "nombre": "jefe_cara_ajuste",
+     "pos": [
+      0,
+      -0.12,
+      0
+     ],
+     "hijos": [
+      {
+       "nombre": "noel_gorro_banda",
+       "forma": "toro",
+       "medidas": {
+        "radio": 0.16,
+        "tubo": 0.05,
+        "lados": 8,
+        "segmentos": 22
+       },
+       "material": "pelo_blanco",
+       "rot": [
+        90,
+        0,
+        0
+       ],
+       "escala": [
+        1,
+        0.75,
+        1
+       ]
+      },
+      {
+       "nombre": "noel_gorro_copa",
+       "forma": "cilindro",
+       "medidas": {
+        "radioAbajo": 0.155,
+        "radioArriba": 0.085,
+        "alto": 0.16,
+        "lados": 14
+       },
+       "material": "piel",
+       "pos": [
+        0,
+        0.08,
+        0
+       ],
+       "escala": [
+        1,
+        1,
+        0.7
+       ]
+      },
+      {
+       "nombre": "noel_gorro_punta",
+       "pos": [
+        0,
+        0.15,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        -55
+       ],
+       "hijos": [
+        {
+         "nombre": "noel_gorro_cono",
+         "forma": "cono",
+         "medidas": {
+          "radio": 0.085,
+          "alto": 0.24,
+          "lados": 14
+         },
+         "material": "piel",
+         "pos": [
+          0,
+          0.12,
+          0
+         ],
+         "escala": [
+          1,
+          1,
+          0.7
+         ]
+        },
+        {
+         "nombre": "noel_gorro_pompon",
+         "forma": "icosaedro",
+         "medidas": {
+          "radio": 0.055,
+          "detalle": 1
+         },
+         "material": "pelo_blanco",
+         "pos": [
+          0,
+          0.25,
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
