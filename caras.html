@@ -41,6 +41,7 @@
   .row button{border:0;border-radius:10px;width:40px;height:40px;background:#4a5596;color:#fff;cursor:pointer;flex:none}
   .row button.on{background:var(--accent);color:#1d1d1d}
   .row button:disabled{opacity:.35;cursor:default}
+  .row button.del:not(:disabled):hover{background:#c0392b}
   .row .faces{display:flex;flex:none}
   .row .faces span{width:28px;height:28px;border-radius:8px;background:#20264a center/cover no-repeat;margin-left:-8px;border:2px solid var(--row)}
   .badge{display:inline-block;background:var(--accent);color:#1d1d1d;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:1px}
@@ -388,7 +389,14 @@ function renderPacks() {
     use.innerHTML = ic(p.id === FS.P.active ? 'check' : 'play'); use.className = p.id === FS.P.active ? 'on' : '';
     use.title = p.id === FS.P.active ? 'Es el que usa el juego' : 'Usar en el juego';
     use.onclick = ev => { ev.stopPropagation(); setActive(p.id); };
-    row.append(thumbs, name, use);
+    // Borrar desde la lista; con un solo paquete no se puede (siempre tiene que quedar uno)
+    const del = document.createElement('button');
+    del.innerHTML = ic('trash'); del.className = 'del';
+    del.disabled = FS.P.packs.length < 2;
+    del.title = del.disabled ? 'No se puede borrar: es el único paquete' : `Borrar «${p.name}»`;
+    del.setAttribute('aria-label', del.title);
+    del.onclick = ev => { ev.stopPropagation(); deletePack(p); };
+    row.append(thumbs, name, use, del);
     box.appendChild(row);
   }
 }
@@ -433,16 +441,20 @@ $('#btnPackCopy').onclick = async () => {
   selectPack(p.id);
   toast('Paquete duplicado: las caras son las mismas, el reparto se puede cambiar por separado');
 };
-$('#btnPackDel').onclick = async () => {
-  const p = pack();
-  if (FS.P.packs.length < 2) return;
-  if (!confirm(`¿Borrar el paquete «${p.name}»?\nLas caras no se borran: siguen en «Otras caras».`)) return;
+$('#btnPackDel').onclick = () => deletePack(pack());
+// Borra un paquete (no sus caras). Siempre queda al menos uno; si era el que usa el juego, pasa a usarse el primero
+async function deletePack(p) {
+  if (FS.P.packs.length < 2) return toast('No se puede borrar el único paquete');
+  const enUso = FS.P.active === p.id;
+  if (!confirm(`¿Borrar el paquete «${p.name}»?\nLas caras no se borran: siguen en «Otras caras».`
+    + (enUso ? '\nEs el que usa el juego: pasará a usarse otro.' : ''))) return;
   FS.P.packs = FS.P.packs.filter(x => x !== p);
-  if (FS.P.active === p.id) FS.P.active = FS.P.packs[0].id;
-  FS.sel = FS.P.active;
+  if (enUso) FS.P.active = FS.P.packs[0].id;
+  if (FS.sel === p.id) FS.sel = FS.P.active;
   await save(); renderAll();
-  toast('Paquete borrado');
-};
+  const activo = FS.P.packs.find(x => x.id === FS.P.active);
+  toast(enUso ? `Paquete borrado. El juego usa ahora «${esc(activo.name)}»` : 'Paquete borrado', enUso);
+}
 
 /* --- Reparto --- */
 function renderTabs() {

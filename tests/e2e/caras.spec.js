@@ -44,3 +44,22 @@ test('un .zip sin imágenes da un aviso', async ({ page }) => {
   await page.locator('#packIn').setInputFiles({ name: 'vacio.zip', mimeType: 'application/zip', buffer: await zip.generateAsync({ type: 'nodebuffer' }) });
   await expect(page.locator('#toast')).toContainText('no tiene imágenes');
 });
+
+test('borrar paquetes desde la lista; el único no se puede borrar', async ({ page }) => {
+  page.on('dialog', d => d.accept());
+  const filas = page.locator('#packList .row'), papelera = i => filas.nth(i).locator('button.del');
+  await expect(filas).toHaveCount(1);
+  await expect(papelera(0)).toBeDisabled();
+  await expect(page.locator('#btnPackDel')).toBeDisabled();
+  await page.locator('#btnPackNew').click();
+  await expect(filas).toHaveCount(2);
+  await expect(papelera(0)).toBeEnabled();
+  // Borrar el que usa el juego: pasa a usarse el que queda
+  await filas.nth(1).locator('button').first().click();
+  await expect(filas.nth(1).locator('.badge')).toHaveText('en uso');
+  await papelera(1).click();
+  await expect(filas).toHaveCount(1);
+  await expect(page.locator('#toast')).toContainText('El juego usa ahora');
+  await expect(filas.nth(0).locator('.badge')).toHaveText('en uso');
+  await expect(papelera(0)).toBeDisabled();
+});
