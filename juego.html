@@ -170,6 +170,9 @@
   .card h1.logo{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 2px}
   .logoBomb{width:96px;height:96px;margin-top:10px;flex:none;overflow:visible;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
   .logoBomb .spark{transform-origin:center;transform-box:fill-box;animation:spark .35s infinite alternate}
+  .logoImagen{width:min(290px,78vw);height:auto;margin-top:8px;flex:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45));animation:balanceo 3s ease-in-out infinite alternate}
+  @keyframes balanceo{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  @media (prefers-reduced-motion:reduce){.logoImagen{animation:none}}
   @keyframes spark{from{transform:scale(.75) rotate(0)}to{transform:scale(1.15) rotate(25deg)}}
   /* Título: capa de atrás (contorno blanco + extrusión magenta oscuro) y cara de delante a rayas */
   .logoTitle{position:relative;display:inline-block;font-family:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;
@@ -263,6 +266,8 @@
         <path d="M88 10 C 96 -2, 106 2, 104 -8" fill="none" stroke="#7a5a2e" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 4"/>
         <g class="spark"><path d="M104 -20 l3 8 8 -3 -5 7 7 5 -9 0 -1 9 -4 -8 -7 4 3 -8 -8 -4 9 -2z" fill="#ffd166"/><circle cx="104" cy="-8" r="3.5" fill="#fff"/></g>
       </svg>
+      <!-- O la imagen completa del paquete (identidad.logoMenu) en lugar de la bomba -->
+      <img class="logoImagen hidden" id="logoMenu" alt="">
       <span class="logoTitle" id="logoTitle" aria-hidden="true"><span></span></span>
     </h1>
     <p id="lema"><i></i></p>
@@ -460,6 +465,7 @@ const getAnyLevel = async id => builtinLevel(id) || await Store.getLevel(id);
   $('#logoTitle').dataset.text = I.titulo || I.nombreJuego;
   $('#logoTitle span').textContent = I.titulo || I.nombreJuego;
   if (I.logo) $('#logoImg').setAttribute('href', I.logo); else $('#logoImg').remove();
+  if (I.logoMenu) { $('#logoMenu').src = I.logoMenu; $('#logoMenu').classList.remove('hidden'); document.querySelector('.logoBomb').remove(); }
   $('#lema i').textContent = I.lema ? `«${I.lema}»` : '';
   $('#lema').classList.toggle('hidden', !I.lema);
   $('#helpRules').innerHTML = (Pack.textosCargados.ayuda?.reglas || []).map(r => `<li>${conMarcas(r, ic)}</li>`).join('');

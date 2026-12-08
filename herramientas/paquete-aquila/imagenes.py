@@ -341,16 +341,18 @@ def _cordon(im, cx, cy, alto, grosor):
     im.alpha_composite(capa_c)
 
 
-def icono_cracker(logo_ruta, tam=512):
+def icono_cracker(logo_ruta, tam=512, fondo=True):
+    """El cracker con el logo. Con fondo: el icono de la aplicación; sin él (fondo=False), recortado y con fondo
+    transparente, para la cabecera del menú (logo-menu.png)."""
     W = 2048
     im = Image.new('RGBA', (W, W), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     # Fondo: cuadrado redondeado azul marino del colegio con un ribete naranja
-    d.rounded_rectangle([0, 0, W - 1, W - 1], radius=int(W * 0.22), fill=(0, 40, 85, 255))
-    d.rounded_rectangle([40, 40, W - 41, W - 41], radius=int(W * 0.2), outline=(229, 114, 10, 255), width=36)
+    if fondo: d.rounded_rectangle([0, 0, W - 1, W - 1], radius=int(W * 0.22), fill=(0, 40, 85, 255))
+    if fondo: d.rounded_rectangle([40, 40, W - 41, W - 41], radius=int(W * 0.2), outline=(229, 114, 10, 255), width=36)
     # Copos al fondo
     rnd = random.Random(7)
-    for _ in range(45):
+    for _ in range(45 if fondo else 0):
         x, y, r = rnd.uniform(120, W - 120), rnd.uniform(120, W - 120), rnd.uniform(4, 13)
         d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rnd.randint(60, 150)))
     VERDE = (22, 120, 62)
@@ -400,6 +402,9 @@ def icono_cracker(logo_ruta, tam=512):
     logo = logo.crop(logo.getbbox())
     logo.thumbnail((int(R * 1.86), int(R * 1.86)), Image.LANCZOS)
     im.alpha_composite(logo, (W // 2 - logo.width // 2, cy - logo.height // 2))
+    if not fondo:
+        im = im.crop(im.getbbox())
+        return im.resize((tam, round(tam * im.height / im.width)), Image.LANCZOS)
     return im.resize((tam, tam), Image.LANCZOS)
 
 
@@ -415,3 +420,5 @@ if __name__ == '__main__':
         logo(sys.argv[1])
     icono_cracker(os.path.join(PAQ, 'logo.png')).save(os.path.join(PAQ, 'icono.png'), optimize=True)
     print('icono.png')
+    icono_cracker(os.path.join(PAQ, 'logo.png'), tam=640, fondo=False).save(os.path.join(PAQ, 'logo-menu.png'), optimize=True)
+    print('logo-menu.png')

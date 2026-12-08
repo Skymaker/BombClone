@@ -592,6 +592,7 @@ function pintarIdentidad(p) {
       alCambiar: async v => { if (!v || /^[a-z]{2}(-[A-Z]{2})?$/.test(v)) await cargarTextos(); } }),
   ), rejilla(
     campoArchivo({ camino: ['identidad', 'logo'], etiqueta: 'Logo del menú', tipo: 'imagen', nombre: 'logo', ayuda: '.svg o .png cuadrado', sinArchivo: 'Sin logo: se ve la bomba del juego' }),
+    campoArchivo({ camino: ['identidad', 'logoMenu'], etiqueta: 'Imagen del menú en lugar de la bomba', tipo: 'imagen', nombre: 'logo-menu', ayuda: '.png o .svg con fondo transparente (opcional)', sinArchivo: 'La bomba con el logo' }),
     campoArchivo({ camino: ['identidad', 'iconoApp'], etiqueta: 'Icono de la aplicación', tipo: 'imagen', nombre: 'icono-app', ayuda: '.png de 512 × 512' }),
     campoArchivo({ camino: ['identidad', 'manifiesto'], etiqueta: 'Manifiesto para instalarla', tipo: 'json', nombre: 'manifest', ayuda: '.webmanifest (nombre, colores e icono al instalar el juego)' }),
   ));

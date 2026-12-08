@@ -60,6 +60,11 @@
           "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
           "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
         },
+        "logoMenu": {
+          "type": "string",
+          "description": "Imagen completa de la cabecera del menú (.png o .svg, con fondo transparente): sustituye a la bomba con el logo. Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",
+          "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+        },
         "iconoApp": {
           "type": "string",
           "description": "Ruta relativa a la carpeta del paquete, sin «..» ni barras iniciales; nunca código (.js, .html).",

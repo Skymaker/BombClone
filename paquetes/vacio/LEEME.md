@@ -55,7 +55,8 @@ que siguen su propio formato). No se admite JavaScript en un paquete: solo datos
 - **Ficha**: `id` (también el nombre de la carpeta), `nombre`, `autor`, `descripcion` y `motorMinimo`
   (versión del juego que hace falta, p. ej. `"1.0"`).
 - **identidad**: nombre del juego (pestaña del navegador y al instalarlo), nombre corto (bajo el icono), título del
-  menú, lema bajo el título, logo (`.svg` o `.png` cuadrado) e icono de la aplicación (`.png` de 512 × 512).
+  menú, lema bajo el título, logo (`.svg` o `.png` cuadrado, dentro de la bomba del menú), `logoMenu` (opcional: una
+  imagen con fondo transparente que sustituye a la bomba entera) e icono de la aplicación (`.png` de 512 × 512).
 - **tema**: el CSS, las fuentes (URL de Google Fonts o archivos `.woff2` del paquete) y el fondo con el que empieza
   (`inicial`: el `id` de uno de `fondos`, o `"degradado"` para el degradado de color).
 - **textos**: un archivo por idioma. La clave es el código del idioma (`"es"`).

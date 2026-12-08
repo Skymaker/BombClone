@@ -53,6 +53,7 @@ function recorrerRutas(P, fn) {
   const campo = (o, k, nombre, tipo) => { if (o && typeof o[k] === 'string') fn(o[k], v => { o[k] = v; }, nombre, tipo); };
   const id = P.identidad, t = P.tema;
   campo(id, 'logo', 'identidad.logo', 'imagen');
+  campo(id, 'logoMenu', 'identidad.logoMenu', 'imagen');
   campo(id, 'iconoApp', 'identidad.iconoApp', 'imagen');
   campo(id, 'manifiesto', 'identidad.manifiesto', 'json');
   campo(t, 'css', 'tema.css', 'css');

@@ -13,6 +13,7 @@
     "titulo": "[TÍTULO DEL MENÚ PRINCIPAL]",
     "lema": "[LEMA DEL JUEGO]",
     "logo": "[ARCHIVO DEL LOGO]",
+    "logoMenu": "[IMAGEN DE LA CABECERA DEL MENÚ EN LUGAR DE LA BOMBA]",
     "iconoApp": "[ARCHIVO DEL ICONO DE LA APLICACIÓN]",
     "manifiesto": "manifest.webmanifest",
     "idioma": "[IDIOMA POR DEFECTO]"
