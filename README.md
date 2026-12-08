@@ -1,60 +1,39 @@
-Un jueguecillo para pasar el rato...
+# BombClone
 
-# Frikibomber
+Motor de juego web tipo Bomberman en 3D, jugable en el navegador (también en el móvil y en realidad aumentada), con caras
+de personajes hechas a partir de fotos. **El motor no tiene marca**: el nombre, el aspecto, los personajes, los textos,
+los modelos, los sonidos y los niveles salen de un **paquete de personalización**. Con el proyecto vienen tres:
 
-Juego tipo Bomberman en 3D, jugable en AR, con caras personalizables a partir de fotos.
-Cada página HTML lleva su CSS y su JS propio; lo común está en módulos de `js/` (sin compilar). Three.js se carga desde CDN.
+| Paquete | Juego | Para quién | Dirección |
+|---|---|---|---|
+| `frikimalismo` | **Frikibomber** | Frikimalismo FM | `juego.html?paquete=frikimalismo` |
+| `aquila` | **X-mas Crackers** | AMPA del Colegio Aquila (Parla), edición de Navidad | `juego.html?paquete=aquila` |
+| `base` | **Bombas 3D** | El juego neutro, sin marca, del que heredan los demás | `juego.html?paquete=base` |
+
+Publicado en <https://skymaker.github.io/BombClone/juego.html?paquete=frikimalismo> (o `?paquete=aquila`).
 El plan de trabajo está en [PLAN.md](PLAN.md).
 
+## Contenido
+
+Páginas HTML autónomas, cada una con su CSS y su JS; lo común está en módulos de `js/`. Sin paso de compilación:
+se publica tal cual. Three.js se carga desde CDN.
+
 - `juego.html` — el juego.
-- `caras.html` — caras y paquetes de personajes: creador de caras (cámara o foto), repartos por temática, exportar/importar.
-- `paked.html` — **PakEd**, el editor de paquetes de personalización (ver más abajo).
-- `js/core/` — capa de datos común, sin DOM ni Three.js: paquetes, catálogos, textos, formato de nivel, IndexedDB, `.zip`, dificultad e iconos.
-- `js/web/` — piezas comunes del navegador: el paquete activo (`paquete.js`), descargas, iconos como imagen y dibujo de las caras.
-- `paquetes/` — **paquetes de personalización** (ver más abajo): `base` (neutro), `frikimalismo` (Frikibomber), `aquila` (X-mas Crackers, edición de Navidad del AMPA del Colegio Aquila de Parla) y `vacio` (plantilla con todo lo personalizable entre corchetes). `paquetes/index.json` dice cuáles se sirven.
-- `tests/` — pruebas automáticas; ver [docs/PRUEBAS.md](docs/PRUEBAS.md).
-- `docs/` — formato de paquete ([paquete.schema.json](docs/paquete.schema.json)), modelos 3D ([MODELOS.md](docs/MODELOS.md)) y pruebas.
-
-## Paquetes de personalización
-
-Todo lo que da personalidad al juego sale de un **paquete**: nombre, título, lema y logo; tema (CSS y fuentes); textos;
-reglas por defecto; enemigos, objetos y trajes (nombre, icono, color, valores) con el comportamiento o el efecto que tienen
-en el motor; modelos 3D, muros, fondos, iconos, sonidos y niveles incluidos. Un paquete es una carpeta con un
-`paquete.json` (formato en [docs/paquete.schema.json](docs/paquete.schema.json), plantilla comentada en
-[paquetes/vacio/](paquetes/vacio/LEEME.md)) que **hereda** del paquete `base` lo que no trae. Solo datos, CSS e imágenes:
-nada de código.
-
-- El paquete va **siempre en la dirección**: `juego.html?paquete=<id>` (y `caras.html?paquete=<id>`). No hay paquete
-  por defecto: sin `?paquete=`, o con uno que no existe o no carga, la página no arranca y muestra
-  **«Falta Paquete de Personalización»** con enlaces a los que hay. Los enlaces entre páginas conservan el paquete.
-- En **Configuración → Paquete** se cambia a otro (se recarga la página con su `?paquete=`), se **importan** paquetes
-  `.paquete.zip` (quedan guardados en el dispositivo), se exportan y se borran los importados (no el que está en uso).
-- Un nivel guarda con qué paquete se hizo y qué es cada tipo; si se juega con otro paquete, cada enemigo u objeto que
-  no exista se cambia por el que hace lo mismo (o se quita) y se avisa.
-- Cada publicación con marca propia lleva su `manifest.webmanifest` (nombre e icono al instalarla): es estático. Su
-  `start_url` dice con qué paquete abre la aplicación instalada (aquí `juego.html?paquete=frikimalismo`).
-- **PakEd** (`paked.html`, o Configuración → Paquete → *Crear o editar paquetes*) edita un paquete sin tocar el JSON:
-  ficha, identidad y logo, colores y letra (variables del tema y CSS), todos los textos, reglas y mejoras, jugador y
-  trajes (también quitarlos, menos el básico, o que no se puedan elegir), enemigos y objetos (también nuevos, o dejarlos
-  fuera del paquete), modelos (una pestaña por pieza: el hecho con código, que se copia y se cambia, y el `.glb`, que se
-  activa o no, con vista 3D), muros, fondos (que se usan o no), iconos, sonidos y grupos de niveles (de un
-  `.niveles.zip` o de los niveles propios del juego), y un apartado *Avanzado* con el `paquete.json` tal cual. Cada
-  campo vacío toma el valor del paquete del que hereda, que se ve como sugerencia. Comprueba el paquete mientras se
-  edita (también completo, con lo heredado), lo **exporta** como `.paquete.zip`, lo **guarda en el juego** del
-  navegador y lo **prueba** en una vista previa. Abre paquetes del juego (`paked.html?abrir=<id>`) y `.paquete.zip`;
-  lo que se está editando se guarda solo en el navegador. Un paquete incluido con el juego se puede exportar, pero
-  para guardarlo en el juego hay que cambiarle el id.
-- `base` es el juego neutro: sin marca, con los modelos hechos con código (`paquetes/base/modelos/*.json`, ver
-  [MODELOS.md](docs/MODELOS.md)) y un nivel de práctica.
-- `aquila` (**X-mas Crackers**, `juego.html?paquete=aquila`) es la edición de Navidad del AMPA del Colegio Aquila (Parla):
-  jugador con vaqueros y camisa de cuadros (y trajes de jersey navideño y de abrigo con bufanda), tres elfos (Jingle,
-  Tinsel y Pepito) y Papá Noel de jefe final con su campana, regalos de colores al azar, petardos, explosiones de confeti,
-  muros de nieve y de pan de jengibre, chimenea de salida, sonidos propios y 5 niveles. Todo se genera con los scripts de
-  `herramientas/paquete-aquila/` (modelos, imágenes, sonidos y niveles; el logo del AMPA se pasa como argumento a
-  `imagenes.py`).
-- Claves técnicas del motor que no son de la marca y no cambian (para no perder datos guardados): la base de datos
-  `frikibomber`, las claves `fb…` de `localStorage`, la extensión `.frikibomber.zip`, los mensajes `frikibomber-preview`
-  del visor y los ids de tipo `wander`, `coin`… de los niveles.
+- `caras.html` — caras y repartos de personajes: creador de caras (cámara o foto), repartos por temática, exportar e importar.
+- `paked.html` — **PakEd**, el editor de paquetes de personalización.
+- `js/core/` — capa de datos común, sin DOM ni Three.js: paquetes, catálogos, textos, formato de nivel, IndexedDB,
+  `.zip`, dificultad, iconos y validación de modelos hechos con código.
+- `js/web/` — piezas comunes del navegador: el paquete activo, fuentes, descargas, iconos como imagen, dibujo de las
+  caras y construcción de los modelos hechos con código.
+- `paquetes/` — los paquetes (`frikimalismo`, `aquila`, `base`) y `vacio`, una plantilla con todo lo personalizable
+  entre corchetes. `paquetes/index.json` dice cuáles se sirven.
+- `herramientas/paquete-aquila/` — scripts de Python que generan los recursos del paquete `aquila`.
+- `ejemplos/` — pruebas de diseño sueltas (cuerpos, jefe, llamas, muros, logo, interfaz).
+- `docs/` — formatos de paquete ([paquete.schema.json](docs/paquete.schema.json)), nivel
+  ([nivel.schema.json](docs/nivel.schema.json)) y grupo de niveles ([grupo-niveles.schema.json](docs/grupo-niveles.schema.json)),
+  modelos 3D ([MODELOS.md](docs/MODELOS.md)), pruebas ([PRUEBAS.md](docs/PRUEBAS.md)) y especificación del editor de
+  niveles externo ([ESPEC-EDITOR.md](docs/ESPEC-EDITOR.md)).
+- `tests/` — pruebas unitarias y de navegador.
 
 ## Probar en local
 
@@ -62,41 +41,177 @@ nada de código.
 python -m http.server 8765
 ```
 
-(o `npm run serve`, sin Python). Pruebas: `npm test` y `npm run test:e2e` (ver [docs/PRUEBAS.md](docs/PRUEBAS.md)).
+(o `npm run serve`, sin Python). Abre <http://localhost:8765/juego.html?paquete=aquila>, `?paquete=frikimalismo` o
+`?paquete=base` (lo mismo con `caras.html`). PakEd está en <http://localhost:8765/paked.html>.
+Para jugar en el móvil (y para la AR en Android) hace falta servirlo por HTTPS.
 
-Abre <http://localhost:8765/juego.html?paquete=frikimalismo> o `?paquete=base` (lo mismo con `caras.html`).
-También está publicado en <https://skymaker.github.io/BombClone/juego.html?paquete=frikimalismo>. Para jugar en el móvil (y para la AR en Android) hace falta servirlo por HTTPS.
+Pruebas (ver [docs/PRUEBAS.md](docs/PRUEBAS.md)):
 
-El juego se pone a pantalla completa con el primer toque (se puede desactivar en el menú o en la pausa) y no deja ampliar con dos dedos.
-En iPhone el navegador no permite la pantalla completa: hay que usar «Compartir → Añadir a pantalla de inicio» (`manifest.webmanifest`).
+```
+npm install
+npx playwright install chromium
+npm test
+npm run test:e2e
+```
 
-Controles: joystick táctil + botón de bomba, o WASD/flechas + espacio en PC (Esc pausa). En el menú está «Cómo jugar».
+`npm test` son las pruebas unitarias de `js/core/` (segundos); `npm run test:e2e`, las de navegador con Playwright
+(unos minutos). Comprueban también que los paquetes servidos son válidos y cargan.
 
-## Menú
+## Cómo se juega
 
-- **Estilo Cómic** en toda la interfaz del juego: paneles amarillos con tramado de puntos, contornos negros gruesos,
-  sombras duras y letra de viñeta (Bangers). El marcador y los avisos son bocadillos blancos (las vidas, en rojo), el
-  botón de bomba es un estallido amarillo y el título FRIKIBOMBER va en rojo inclinado. La bomba del logo de
-  Frikimalismo FM es la de siempre. Todo está en el tema del paquete, `paquetes/frikimalismo/tema.css` (también las
-  reglas de la página de caras, `caras.html`); con el paquete `base` el juego tiene su estilo sobrio.
-- El menú principal solo tiene **Jugar**, **Cómo jugar**, **Configuración** y el **carrusel de niveles**: el nivel elegido
-  en el centro (vista previa del mapa y nombre) y sus vecinos cortados a los lados, desvaneciéndose hacia fuera. Se cambia
-  deslizando, con las flechas (también del teclado) o tocando uno de los lados; tocar el del centro o Intro lo juega.
-  Orden: paquete incluido, los de los grupos activos y los sueltos (del más reciente al más antiguo).
-  Se recuerda el último. Al ganar, **Siguiente nivel** pasa al siguiente del carrusel.
-- **Configuración**: mejoras aleatorias, sonido, pantalla completa, fondo, paquete de personajes y caras, la lista de niveles
-  (exportar, borrar, con su dificultad), importar y los paquetes de niveles.
-- **Fondo** (en Configuración): el degradado de siempre, con un selector para cambiarle el color (el centro es el color
-  elegido; el medio y el borde salen oscureciéndolo), los del paquete (**Cómic**, `paquetes/frikimalismo/fondos/comic.webp`, 1920×1080) o imágenes
-  propias con **Subir imagen**. Las subidas se reducen a 1920 px por el lado más largo, se recomprimen (WebP, o JPEG si el
-  navegador no sabe hacer WebP) y se guardan en el dispositivo (IndexedDB, meta `background`); se pueden borrar.
-  La imagen cubre toda la pantalla (recortada al centro si la proporción no coincide). En realidad aumentada no hay fondo.
-- La pausa solo tiene continuar, reiniciar, editar el nivel, pantalla completa y volver al menú.
+- Controles: joystick táctil y botón de bomba en el móvil; WASD o flechas y espacio en el ordenador (Esc pausa).
+  Se considera ordenador el dispositivo cuyo puntero principal es un ratón o un panel táctil
+  (`(hover: hover) and (pointer: fine)`): ahí no salen el joystick ni el botón, y la ayuda solo explica sus controles.
+- El juego se pone a pantalla completa con el primer toque (se puede desactivar en el menú o en la pausa) y no deja
+  ampliar con dos dedos. En iPhone no hay pantalla completa: «Compartir → Añadir a pantalla de inicio».
+- Según el nivel, se gana eliminando a los enemigos, llegando además a la salida o consiguiendo antes la llave.
+- El menú principal tiene **Jugar**, **Cómo jugar**, **Configuración** y el **carrusel de niveles**: el nivel elegido en el
+  centro (vista previa del mapa y nombre) y sus vecinos cortados a los lados. Se cambia deslizando, con las flechas o
+  tocando un lado; tocar el del centro o Intro lo juega. Orden: niveles del paquete, los de los grupos activos y los
+  sueltos (del más reciente al más antiguo). Se recuerda el último. Al ganar, **Siguiente nivel** pasa al siguiente.
+- **Configuración**: mejoras aleatorias, sonido, pantalla completa, fondo, paquete de personalización, reparto de caras,
+  la lista de niveles (exportar, borrar, con su dificultad), importar y los grupos de niveles.
+- **Fondo**: el degradado (con selector de color), los fondos del paquete o imágenes propias con **Subir imagen** (se
+  reducen a 1920 px, se recomprimen en WebP o JPEG y se guardan en el dispositivo). En realidad aumentada no hay fondo.
+- La pausa tiene continuar, reiniciar, pantalla completa y volver al menú.
 
-## Paquete incluido: «Temporada 1»
+### Mejoras
 
-Once niveles integrados (`paquetes/frikimalismo/niveles/temporada-1/`, ids `builtin-fb01` … `builtin-fb11`): diez de dificultad creciente
-y uno extra con el jefe final. El tiempo necesario estimado va apretando cada vez más el límite (del 37 % al 80 %):
+- Al morir se pierden todas las mejoras (bombas, alcance, velocidad, patada y atravesar). Cada nivel puede desactivarlo en sus reglas.
+- Al pasar al siguiente nivel por la salida se conservan las mejoras, sin pasar de los topes del nuevo nivel. El escudo y
+  las vidas no: cada nivel empieza con las suyas. Reintentar o empezar desde el menú es sin mejoras.
+- «Mejoras: aleatorias en cada partida» (menú y pausa) reparte las mismas mejoras del nivel en bloques al azar cada vez.
+
+### Enemigos
+
+El motor tiene cuatro comportamientos; cada paquete les da nombre, color, cara, accesorio y valores:
+
+| Id | Comportamiento | Frikibomber | X-mas Crackers |
+|---|---|---|---|
+| `wander` | Vagabundo: va a su aire | Opinólogo | Jingle |
+| `chaser` | Perseguidor: va a por el jugador | Spoiler | Tinsel |
+| `bomber` | Bombardero: pone bombas | Troll | Pepito |
+| `boss` | Jefe final | Maximus Influencer | Papá Noel |
+
+- No saben dónde están las bombas: solo se apartan de las que ven (campo de visión de 120°, menos de 10 casillas, sin
+  muros ni bloques en medio), las suyas y aquellas con las que se topan; las recuerdan hasta que explotan. Las llamas
+  las evitan siempre. Con 1/6 de probabilidad le hacen caso omiso a una bomba (el jefe no).
+- Tocar a un enemigo es morir, pero solo cuenta su cuerpo: centros a menos de 0,45 casillas.
+
+**Jefe final** (valores del paquete `base`; cada paquete puede cambiarlos):
+
+- Ocupa **2×2 casillas** (en el nivel, `x`/`y` es la de arriba a la izquierda) y solo se mueve por huecos de 2×2 libres.
+  Es el cuerpo de los demás al doble, con lo que lleve en la mano (por defecto, un micrófono en un bastón) y la cara al 150 %.
+- Aguanta **20 bombazos** (Papá Noel, 14), con 1,2 s de parpadeo entre golpe y golpe; la vida sale en el marcador.
+  Tocarle es morir, pero solo cuenta un círculo de 0,8 casillas de radio en su centro.
+- Va a la mitad de la velocidad inicial del jugador, salvo que el nivel fije otra.
+- Si tiene al jugador a 8 casillas o menos, **lanza hasta 4 bombas** a casillas libres a 2 pasos de las suyas. Mientras
+  vuelan y hasta 2 s después de la última, no se mueve; luego espera **10 s** (Papá Noel, 11) para la siguiente oleada.
+- **Bombas de fogueo**: en un 35 % de las oleadas una no explota y suelta una mejora.
+- **Reloj de arena**: con 30 s o menos, en cada oleada una bomba es un reloj que da 60 s más (y lanza antes, aunque el
+  jugador esté lejos). Es un objeto especial: no se pone en los niveles.
+- Conoce todas las bombas y se aparta de sus explosiones con sus 4 casillas.
+
+### Personajes y caras
+
+- Jugador y enemigos comparten un cuerpo (modelo `personaje` del paquete); la ropa se pinta del color de cada personaje
+  y cada uno muestra solo sus piezas (accesorio del enemigo o traje del jugador).
+- La cara va en **tarjeta** (sobre los hombros) o **recortada** (sin marco, con borde de pegatina). Los paquetes pueden
+  traer caras propias para el jugador y cada enemigo.
+- **`caras.html`**: un reparto es una temática completa (cara, color y estilo del jugador y de cada enemigo, y el traje).
+  El juego usa el reparto en uso (botón «Personajes: …» del menú). **Nueva cara**: cámara o foto, se quita el fondo con
+  MediaPipe y se encuadra. Los repartos se exportan como `<nombre>.caras.zip` (`paquete.json` y `caras/*.png`, cada PNG
+  con su marca de nombre e id para no duplicarse al importar) y se importan; un `.zip` de imágenes también vale.
+- Cada nivel puede fijar sus propias caras y reglas (`skins` y `rules`).
+
+### Realidad aumentada
+
+Solo en móviles Android compatibles (Chrome con ARCore), con WebXR: el tablero se coloca sobre el suelo o una mesa.
+En el resto de dispositivos (iPhone incluido) el botón de AR no aparece y se juega en 3D normal.
+
+## Paquetes de personalización
+
+Todo lo que da personalidad al juego sale de un paquete: nombre, título, lema, logo e icono; tema (CSS y fuentes);
+textos; reglas por defecto; jugador y trajes, enemigos y objetos (nombre, icono, color, cara, valores) con el
+comportamiento o efecto que tienen en el motor; modelos 3D, muros, suelo del tablero, fondos, iconos, sonidos y niveles.
+
+Un paquete es una carpeta con un `paquete.json` (formato en [docs/paquete.schema.json](docs/paquete.schema.json),
+plantilla comentada en [paquetes/vacio/](paquetes/vacio/LEEME.md)) que **hereda** de otro paquete lo que no trae.
+Solo datos, CSS, imágenes y sonidos: nada de código.
+
+- El paquete va **siempre en la dirección** (`juego.html?paquete=<id>`). Sin él, o con uno que no carga, la página
+  muestra «Falta Paquete de Personalización» con enlaces a los que hay. Los enlaces entre páginas lo conservan.
+- En **Configuración → Paquete** se cambia de paquete, se **importan** `.paquete.zip` (quedan en el dispositivo), se
+  exportan y se borran los importados.
+- Un nivel guarda con qué paquete se hizo; si se juega con otro, cada enemigo u objeto que no exista se cambia por el
+  que hace lo mismo (o se quita) y se avisa.
+- **Modelos 3D**: cada pieza (personaje, bomba, llama, bloque, objeto, llave, salida y muros) puede ser un `.glb` o un
+  **modelo hecho con código** (JSON de piezas sencillas, con texturas dibujadas —cuadros, rayas, lunares, copos,
+  ladrillos— y variantes de color al azar). Ver [docs/MODELOS.md](docs/MODELOS.md).
+- **Sonidos**: el motor los sintetiza; un paquete puede sustituir cualquiera por un archivo (bomba, explosión, moneda,
+  mejora, muerte, victoria, oleada del jefe…).
+- Cada publicación con marca propia lleva su `manifest.webmanifest` (nombre, icono y paquete con el que abre la
+  aplicación instalada; aquí, `frikimalismo`).
+- Claves técnicas que no cambian, para no perder datos guardados: la base de datos `frikibomber`, las claves `fb…` de
+  `localStorage`, la extensión `.frikibomber.zip`, los mensajes `frikibomber-preview` y los ids de tipo `wander`, `coin`…
+
+### PakEd
+
+`paked.html` (o Configuración → Paquete → *Crear o editar paquetes*) edita un paquete sin tocar el JSON: ficha,
+identidad y logo, colores y letra, textos, reglas y mejoras, jugador y trajes, enemigos y objetos (también nuevos, o
+fuera del paquete), caras, modelos (el hecho con código, que se copia y se cambia, y el `.glb`, con vista 3D), muros,
+suelo, fondos, iconos, sonidos y grupos de niveles, y un apartado *Avanzado* con el `paquete.json` tal cual. Cada campo
+vacío toma el valor heredado, que se ve como sugerencia. Comprueba el paquete mientras se edita, lo **exporta** como
+`.paquete.zip`, lo **guarda en el juego** del navegador y lo **prueba** en una vista previa. Abre los paquetes del juego
+(`paked.html?abrir=<id>`) y archivos `.paquete.zip`; lo que se edita se guarda solo en el navegador.
+
+### `base` — Bombas 3D
+
+El juego neutro: sin marca, estilo sobrio, con todos los modelos hechos con código (`paquetes/base/modelos/*.json`),
+muros de basalto y mármol, enemigos Vagabundo, Perseguidor, Bombardero y Jefe, y un nivel de práctica.
+
+### `aquila` — X-mas Crackers
+
+Edición de Navidad para el AMPA del Colegio Aquila (Parla), pensada para toda la primaria.
+
+- **Aspecto**: colores del colegio (naranja `#E5720A`, azul marino `#002855` y blanco) con toques navideños: tarjetas
+  con franja de bastón de caramelo, título con letra *Mountains of Christmas*, logo del AMPA en una bola de Navidad y
+  fondo de noche nevando con luces de colores.
+- **Personajes**: el jugador lleva vaqueros y camisa de cuadros rojos y negros, con trajes de jersey navideño y de abrigo
+  con bufanda. Tres elfos con gorro, que se distinguen por el color del traje: Jingle (cascabel), Tinsel (bastón de
+  caramelo) y Pepito (saco). El jefe es Papá Noel, con barriga y campana. Todos con caras recortadas propias.
+- **Tablero**: regalos con lazo en colores al azar (también los del colegio), petardos con lazo, explosiones de confeti y
+  purpurina, muros de nieve y de pan de jengibre, suelo nevado, llave dorada y chimenea de salida.
+- **Objetos** con nombres navideños: Turrón, +1 petardo, +1 confeti, Botas de nieve, Patada de reno, Polvo de estrellas,
+  Bufanda mágica, Chocolate caliente, Llave dorada y Calendario de Adviento.
+- **Sonidos** propios (campanitas, cascabeles…) y **5 niveles** de dificultad creciente («Navidad en el Aquila»): Primera
+  nevada, El taller de los elfos, Lluvia de petardos, La fábrica de turrón y ¡Papá Noel!
+- Todo se genera con los scripts de `herramientas/paquete-aquila/` (Python con Pillow y NumPy):
+
+  ```
+  python herramientas/paquete-aquila/modelos.py
+  python herramientas/paquete-aquila/imagenes.py <logo-del-ampa>
+  python herramientas/paquete-aquila/sonidos.py
+  python herramientas/paquete-aquila/niveles.py
+  ```
+
+  `imagenes.py` hace las caras y el fondo; con la imagen del logo como argumento, también `logo.png` e `icono.png`.
+
+### `frikimalismo` — Frikibomber
+
+El juego con los guiños a Frikimalismo FM.
+
+- **Estilo Cómic**: paneles amarillos con tramado de puntos, contornos negros gruesos, sombras duras y letra de viñeta
+  (Bangers); marcador y avisos en bocadillos, botón de bomba en estallido y título FRIKIBOMBER en rojo inclinado.
+  Todo en `paquetes/frikimalismo/tema.css`. Fondo **Cómic** (`fondos/comic.webp`).
+- **Personajes**: cuerpo de campesino low-poly con capucha (`modelos/personaje.glb`), trajes básico, superhéroe y
+  locutor. Enemigos Opinólogo (antena), Spoiler (cuernos) y Troll (mochila bomba); jefe Maximus Influencer, con su
+  micrófono de podcast. Las monedas son MX Dollars (al cogerlas sale un aviso en grande).
+- **Modelos propios**: la salida es un anillo tipo Stargate que gira y, al abrirse, suelta un remolino de olas azules; la
+  llave es un ZPM con colores de vidriera que flota, gira y brilla; las llamas son lenguas de fuego que se expanden
+  desde el centro de la explosión.
+- **«Temporada 1»**: once niveles (`niveles/temporada-1/`, ids `builtin-fb01` … `builtin-fb11`), diez de dificultad
+  creciente y uno extra con el jefe:
 
 | Nº | Nivel | Tamaño | Enemigos | Vidas | Tiempo necesario / límite | Dificultad |
 |---|---|---|---|---|---|---|
@@ -112,170 +227,44 @@ y uno extra con el jefe final. El tiempo necesario estimado va apretando cada ve
 | 10 | Final de temporada | 21×15 | 4 Spoilers y 2 Trolls, aún más rápidos | 3 | 4:09 / 5:10 | 70 |
 | 11 | Maximus Influencer (extra) | 25×17 | el jefe, 1 Opinólogo, 2 Spoilers, 2 Trolls | 3 | 5:05 / 6:20 | 74 |
 
-El nivel extra es más grande: una arena central abierta, con cuatro columnas para cubrirse, donde el jefe se mueve a
-gusto, y una franja estrecha en el borde (pilares cada dos casillas y muchos bloques) por la que casi no cabe. Ahí están
-los esbirros, las mejoras, la llave y la salida.
+  Los dos primeros se ganan eliminando a los enemigos y llegando a la salida; desde el tercero hace falta también la
+  llave. El extra tiene una arena central abierta para el jefe y una franja estrecha en el borde con los esbirros, las
+  mejoras, la llave y la salida.
 
-Los dos primeros se ganan eliminando a los enemigos y llegando a la salida; desde el tercero hace falta también la llave.
-Cada vez hay menos mejoras escondidas.
+## Niveles
+
+- Los niveles de un paquete no se editan ni se borran; se pueden desactivar y exportar como `.niveles.zip` (al
+  importarlo, pasan a ser propios).
+- Los niveles propios se meten importando un `.zip`, un `.json` o un `.niveles.zip`.
+- **Grupos de niveles** (Configuración → Paquetes de niveles): crear, renombrar, borrar (no borra sus niveles), elegir
+  sus niveles y activarlos o desactivarlos; un nivel puede estar en varios. Exportar un grupo genera
+  `<nombre>.niveles.zip` (`grupo.json` y cada nivel en `niveles/NN-nombre/`, formato en
+  [grupo-niveles.schema.json](docs/grupo-niveles.schema.json)).
 
 ### Dificultad (1-100)
 
 `levelDifficulty(L)` (`js/core/dificultad.js`) suma ocho factores ponderados, cada uno entre 0 y 1:
 
 - **Tiempo 25**: tiempo necesario estimado / tiempo límite. Hasta un 25 % no aprieta; desde el 90 %, al máximo.
-- **Enemigos 30**: Opinólogo 1, Spoiler 2,2, Troll 3, por su velocidad y vida respecto a las normales (/22).
+- **Enemigos 30**: vagabundo 1, perseguidor 2,2, bombardero 3 y jefe 12, por su velocidad y vida respecto a las normales (/22).
 - **Mejoras 12**: cuantas menos mejoras en el mapa (y menos bombas, alcance y velocidad iniciales), más difícil.
 - **Vidas 10**, **densidad 8** (enemigos por 100 casillas transitables), **cercanía 7** (pasos hasta el enemigo
   más cercano), **objetivo 4** (solo enemigos, con salida o con llave) y **tamaño 4**.
 
-**Tiempo necesario** (`estimateLevelTime(L)`), en segundos:
+**Tiempo necesario** (`estimateLevelTime(L)`): el camino más barato inicio → llave → salida (cada casilla a la
+velocidad efectiva y cada bloque con su mecha, llama y 1 s), más lo que cuesta llegar a cada enemigo y eliminarlo, más
+10 s de margen. Configuración muestra la dificultad de cada nivel.
 
-- Recorrido: el camino más barato inicio → llave → salida. Cada casilla cuesta 1/velocidad efectiva (70 % de la
-  inicial) y cada bloque, además, mecha + llama + 1 s. Si la llave o la salida están bajo un bloque, ese tramo ×1,6.
-- Enemigos: por cada uno, la mitad del camino hasta su sitio, más los intentos × (mecha + 1,5 s): Opinólogo 1,5,
-  Spoiler 1,2 y Troll 1,5 por cada vida.
-- Margen de 10 s.
+### Editor de niveles
 
-Configuración muestra la dificultad de cada nivel. El editor externo debe mostrarla en vivo, con el detalle de cada
-factor, y avisar si el tiempo no alcanza o va muy justo (más del 90 % del límite).
-
-El paquete incluido no se edita ni se borra; se puede desactivar y exportar como `.niveles.zip` (al importarlo, sus
-niveles pasan a ser propios y editables).
-
-## Grupos de niveles
-
-- En Configuración → Paquetes de niveles: el incluido y los grupos propios. Cada uno tiene un interruptor para
-  activarlo o desactivarlo: los niveles de un paquete desactivado no salen en el carrusel (salvo que estén también en uno activo).
-- Grupos propios: crear, renombrar, borrar (no borra sus niveles) y elegir sus niveles con casillas.
-  Un nivel puede estar en varios grupos.
-- **Exportar** un grupo genera `<nombre>.niveles.zip`: `grupo.json` (`{tipo:'paquete-niveles', version:1, nombre, niveles:[{carpeta, nombre}]}`)
-  y cada nivel en `niveles/NN-nombre/` con su `level.json`, `assets.json` y `assets/` (como el .zip de un nivel suelto).
-- **Importar** (en Configuración) reconoce el paquete y lo añade como grupo nuevo con todos sus niveles.
-- Se guardan en IndexedDB (`meta 'levelGroups'` = `{groups:[{id, name, levels, created, off}], builtinOff}`).
-
-## Estado
-
-Todas las fases están hechas:
-
-
-1. Datos: formato de nivel, IndexedDB, exportar/importar `.zip`
-2. Motor 3D: tablero, bombas, explosiones en cadena, movimiento, controles
-3. Items y power-ups, llave y puerta de salida (skins por imagen o `.glb`)
-4. Enemigos configurables (vagabundo, perseguidor, bombardero)
-5. Caras desde foto o cámara (quitar fondo con MediaPipe + encuadre)
-6. AR: WebXR sobre superficies (solo Android compatible)
-7. Editor de niveles (retirado del juego: pasa a ser una aplicación aparte)
-8. Nivel de prueba diseñado a mano y pulido: presentación con el objetivo, récords por nivel, resumen al acabar, sonido sí/no y pantalla «Cómo jugar» (el nivel de prueba se retiró después: lo sustituye el paquete «Temporada 1»)
-
-## Mejoras
-
-- Al morir se pierden todas las mejoras (bombas, alcance, velocidad, patada y atravesar). Cada nivel puede desactivarlo en Reglas.
-- Al pasar al siguiente nivel por la salida («Siguiente nivel») se conservan las mejoras conseguidas: bombas, alcance,
-  velocidad, patada y atravesar bloques, sin pasar de los topes del nuevo nivel. El escudo y las vidas no: cada nivel empieza
-  con las suyas. Reintentar un nivel o empezarlo desde el menú lo empieza sin mejoras.
-- Opción «Mejoras: aleatorias en cada partida» en el menú y en la pausa: reparte las mismas mejoras del nivel en bloques al azar cada vez que se juega.
-
-## Realidad aumentada
-
-Solo en móviles Android compatibles (Chrome con ARCore), con WebXR: el tablero se coloca sobre el suelo o una mesa.
-En el resto de dispositivos (iPhone incluido) el botón de AR no aparece y se juega en 3D normal.
-
-## Salida
-
-La salida es un anillo tipo Stargate (`paquetes/frikimalismo/modelos/salida.glb`, modelo propio de 19 KB). Gira despacio sobre sí misma; si está
-entre dos muros arriba y abajo empieza girada 45°. Cerrada, el anillo está vacío y las luces apagadas; al abrirse, sale del
-centro un remolino de olas azules. Con una imagen propia del nivel, la imagen gira dentro del anillo; un `.glb` propio
-sustituye al anillo.
-
-## Llave
-
-La llave es un ZPM propio (`paquetes/frikimalismo/modelos/llave.glb`, 20 KB, sin texturas) con los colores de una vidriera: ámbar, verde y
-rojo con líneas de plomo y la tapa en flor. Flota, gira y brilla con un halo ámbar que late, para que destaque entre los
-bloques. Bloqueada (mientras quedan enemigos) se ve semitransparente y sin brillo.
-
-Las llamas son **lenguas de fuego** (`paquetes/frikimalismo/modelos/llama.glb`, una sola lengua amarilla en la base y roja en la punta):
-7 en la casilla de la bomba y 5 en cada casilla de los brazos, cada una con su altura y su baile. La explosión **se
-expande** desde el centro: llega a cada casilla 0,05 s después que a la anterior (0,2 s en total como mucho, por largo
-que sea el alcance) y cada tramo sale estirándose hacia fuera con un pequeño rebote. Es solo el dibujo: la llama quema
-desde el primer momento en todo su alcance.
-
-## Enemigos
-
-Los enemigos no saben dónde están las bombas: solo se apartan de las que ven. Ven una bomba si está en su campo de visión
-(120°, hacia donde miran), a menos de 10 casillas y sin muros ni bloques en medio; también las suyas y aquellas con las que
-se topan. Una vez vista, la recuerdan hasta que explota. Las llamas sí las evitan siempre.
-Al enterarse de una bomba (verla, toparse con ella o ponerla), con **1/6** de probabilidad le hacen caso omiso: no se
-apartan de su explosión, aunque siguen sin poder atravesarla. Maximus Influencer no: siempre las evita.
-
-Tocar a un enemigo es morir, pero solo cuenta su cuerpo: sus centros tienen que estar a menos de 0,45 casillas
-(se puede pasar rozándole).
-
-### Jefe final: Maximus Influencer (`boss`)
-
-- Ocupa **2×2 casillas** (en el nivel, `x`/`y` es la de arriba a la izquierda) y solo se mueve por huecos de 2×2 libres.
-  Es el mismo cuerpo que los demás al doble, con un micrófono de podcast montado en un bastón que agarra con la mano
-  derecha (en reposo, apoyado en el suelo). Su cara va al 150 % de la de un enemigo normal: se dibuja a 512 px y la imagen se amplía con
-  interpolación de calidad y un leve desenfoque para que no se vea pixelada; la recortada va algo más alta.
-- Aguanta **20 bombazos**: le quita un punto cualquier llama en cualquiera de sus casillas, con 1,2 s de parpadeo
-  entre golpe y golpe. La vida que le queda sale en el marcador. Tocarle es morir, pero solo cuenta su cuerpo: un
-  círculo de 0,8 casillas de radio en el centro de sus 4 casillas (se puede pasar rozando sus esquinas).
-- Va a la **mitad de la velocidad inicial del jugador** (1,7 con las reglas por defecto), salvo que el nivel le fije otra.
-- Si tiene al jugador a 8 casillas o menos, levanta el bastón y **lanza hasta 4 bombas** (del tamaño normal, llama de
-  1 casilla) a casillas libres que están a 2 pasos de las suyas, las más cercanas al jugador: su explosión no le alcanza.
-  Mientras vuelan y hasta **2 s** después de que estalle la última, no se mueve. Cuando han estallado todas, espera
-  **10 s** para la siguiente oleada.
-- **Bombas de fogueo**: en un 35 % de las oleadas, una de sus bombas no explota y suelta una mejora (+1 bomba,
-  +1 alcance, velocidad, escudo, patada o vida extra).
-- **Reloj de arena**: si quedan **30 s o menos**, en cada oleada una de sus bombas se convierte en un reloj de arena
-  que da **60 s más**. Al bajar de 30 s acorta la espera y lanza aunque el jugador esté lejos, para que dé tiempo a
-  cogerlo. Es un objeto especial (`SPECIAL_ITEMS`): solo aparece así, no se pone en los niveles y estos no lo admiten.
-  Las bombas de fogueo y la del reloj no explotan nunca, ni aunque les llegue una llama.
-- Conoce todas las bombas (las suyas, también las que van por el aire, y las del jugador) y se aparta de sus
-  explosiones con sus 4 casillas: sus propias bombas sí le harían daño, pero no se mete en ellas.
-
-## Personajes
-
-- Cuerpo propio (`paquetes/frikimalismo/modelos/personaje.glb`, 61 KB): campesino low-poly sin cabeza con capucha, cinturón y botas, textura de
-  paleta propia; la camisa se pinta del color de cada personaje. Los codos se doblan al andar.
-- Cara en **tarjeta** (sobre los hombros) o **recortada** (sin marco, con borde de pegatina, grande y delante del cuerpo).
-- Trajes del jugador: básico, superhéroe (capa y emblema) y locutor (micrófono y chapa FM).
-- Enemigos y objetos con guiños a Frikimalismo FM: Opinólogo (antena encima de la cara), Spoiler (cuernos encima de la cara) y Troll (mochila bomba); MX Dollars (al cogerlos sale un aviso fugaz «MX Dollars» en grande).
-- Cada nivel puede fijar los suyos (`skins` y `rules` del nivel); lo que no fije sale del paquete de caras en uso.
-
-## Caras y paquetes (`caras.html`)
-
-- Un **paquete** es un reparto completo por temática (p. ej. «Frikimalismo FM», «Familia»): cara, color y estilo de cara
-  del jugador, Opinólogo, Spoiler y Troll (y el traje del jugador), más las caras sueltas del tema.
-- El juego usa el paquete **en uso** y cambia a todos los personajes a la vez. Se elige en `caras.html` o, si hay varios,
-  con el botón «Personajes: …» del menú del juego, que pasa al siguiente.
-- **Nueva cara**: cámara o foto, quitar el fondo con MediaPipe y encuadrar; se añade al paquete y al personaje elegido.
-- **Caras del paquete**: tocar una se la pone al personaje elegido; con el lápiz se renombra, se descarga como PNG o se
-  quita del paquete. En «Otras caras» están las de los demás paquetes y las sueltas: tocar una la añade.
-  Una cara puede estar en varios paquetes; borrar un paquete no borra sus caras.
-- **Exportar** un paquete genera `<nombre>.caras.zip` con `paquete.json` (reparto) y `caras/*.png`. **Importar** lo
-  recupera entero como un paquete nuevo; un .zip cualquiera de imágenes también vale (paquete con el nombre del .zip).
-  - Cada PNG exportado lleva dentro una marca (bloque tEXt «Frikibomber» con nombre e id): al importar en otro navegador
-    conserva el nombre y no se duplica la que ya estaba (mismo id, o mismo nombre y tamaño).
-  - Imágenes `.png` (también `.jpg` o `.webp`), en la raíz o en carpetas; se ignoran `__MACOSX` y ocultos. Lo ideal:
-    cuadradas, unos 432 × 432 px y con fondo transparente. Más de 1024 px se reducen. Hasta 200 por .zip.
-- Se guarda en IndexedDB (`meta 'facePacks'`). La primera vez, el reparto anterior y todas las caras pasan a «Mi paquete».
-
-## Ordenador y móvil
-
-- Se considera ordenador el dispositivo cuyo puntero principal es un ratón o un panel táctil
-  (`(hover: hover) and (pointer: fine)`). En ordenador el juego no muestra el joystick ni el botón de bomba (se juega con
-  el teclado) y la ayuda solo explica los controles de cada versión.
-
-## Editor de niveles
-
-El juego ya no trae editor: será una aplicación aparte (fase 5 de [PLAN.md](PLAN.md); especificación en
-`docs/ESPEC-EDITOR.md`). Los niveles propios se meten importando un `.zip`, un `.json` o un `.niveles.zip`.
-El editor que había está en el historial de git (`editor.html`, commit `560a2da`). Para el editor externo el juego ofrece
-un visor 3D: `juego.html?preview=1` en un iframe, que monta los niveles que recibe por `postMessage`.
+El juego no trae editor: será una aplicación aparte (especificación en [docs/ESPEC-EDITOR.md](docs/ESPEC-EDITOR.md)).
+El que había está en el historial de git (`editor.html`, commit `560a2da`). Para el editor externo el juego ofrece un
+visor 3D: `juego.html?preview=1` en un iframe, que monta los niveles que recibe por `postMessage`.
 
 ## Código
 
-- Los iconos son SVG propios (sin emojis), en `js/core/iconos.js`.
-- La capa de datos (formato de nivel, IndexedDB, `.zip`, paquetes de caras) está en `js/core/` y la usan `juego.html` y
-  `caras.html`.
+- Sin compilar ni dependencias en tiempo de ejecución salvo Three.js (CDN); las de `package.json` son solo para las pruebas.
+- Los iconos son SVG propios (sin emojis), en `js/core/iconos.js`; los paquetes pueden añadir los suyos.
+- Los datos del usuario (niveles, caras, fondos, paquetes importados) se guardan en IndexedDB.
+
+Licencia: ver [LICENSE](LICENSE).
