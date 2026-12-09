@@ -877,7 +877,12 @@ async function startLevel(raw, opts = {}) {
     const crateMat = new THREE.MeshStandardMaterial({ map: imageTexture(crateImg), roughness: .8 });
     crateTpl = crateTpl.clone(true); swapMaterial(crateTpl, 'bloque', crateMat);
     G.disposables.push(crateMat, crateMat.map);
+    // Si el modelo trae una UV entera por cara (uv1, como los muros), la imagen va completa en cada cara
+    let uv1 = false;
+    crateTpl.traverse(o => { if (o.isMesh && o.geometry.attributes.uv1) uv1 = true; });
+    if (uv1) crateMat.map.channel = 1;
   }
+  const crateYawMax = crateMaxTurn(crateTpl);
   // Variantes de color del modelo (p. ej. regalos): una al azar por bloque; los materiales de cada una se crean una vez
   const crateVariants = !crateImg && Array.isArray(crateTpl.userData.variantes) ? crateTpl.userData.variantes.map(v => {
     const mats = new Map();
@@ -896,7 +901,7 @@ async function startLevel(raw, opts = {}) {
       m.traverse(o => { if (o.isMesh && mats.has(o.material)) o.material = mats.get(o.material); });
     }
     m.position.set(x, 0, y);
-    m.rotation.y = (((x * 7 + y * 13) % 5) - 2) * 0.03;
+    m.rotation.y = crateTurn(x, y) * crateYawMax;
     board.add(m);
     G.crates.set(idx(x, y), m);
   }
@@ -1383,6 +1388,25 @@ function wallOrientations(levelId, cells) {
     pick.set(x + ',' + y, best); out.set(x + ',' + y, WALL_ROTS[best]);
   }
   return out;
+}
+
+/* Giro de los bloques que se rompen alrededor del eje vertical: cuanto más pequeño es el bloque, más sitio le queda en
+   su casilla y más se puede girar. crateMaxTurn(modelo) da el mayor giro (como mucho 15°) con el que su planta sigue
+   dentro de la casilla (con un margen); crateTurn(x, y), un valor de −1 a 1, al azar pero fijo para cada casilla */
+const CRATE_TURN_CAP = Math.PI / 12, CRATE_HALF_ROOM = 0.48;
+function crateMaxTurn(model) {
+  const b = new THREE.Box3().setFromObject(model);
+  if (b.isEmpty()) return 0;
+  const hx = Math.max(-b.min.x, b.max.x), hz = Math.max(-b.min.z, b.max.z);
+  const fits = a => hx * Math.cos(a) + hz * Math.sin(a) <= CRATE_HALF_ROOM && hz * Math.cos(a) + hx * Math.sin(a) <= CRATE_HALF_ROOM;
+  let a = 0;
+  while (a < CRATE_TURN_CAP && fits(a + 0.005)) a += 0.005;
+  return a;
+}
+function crateTurn(x, y) {
+  let h = Math.imul(x * 73856093 ^ y * 19349663, 0x5bd1e995);
+  h ^= h >>> 13; h = Math.imul(h, 0x27d4eb2d); h ^= h >>> 15;
+  return (h >>> 0) / 0xffffffff * 2 - 1;
 }
 
 // Muros hechos con código (basalto, mármol…): los usa el juego si el paquete no trae su .glb o lo desactiva (usarGlb: false).

@@ -8,6 +8,10 @@
     "ruta": "paquetes/aquila"
   },
   {
+    "id": "starwars",
+    "ruta": "paquetes/starwars"
+  },
+  {
     "id": "base",
     "ruta": "paquetes/base"
   }

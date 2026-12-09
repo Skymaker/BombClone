@@ -18,6 +18,7 @@ Paquetes de personalización incluidos:
 |---|---|---|---|
 | `frikimalismo` | **Frikibomber** | Frikimalismo FM | `juego.html?paquete=frikimalismo` |
 | `aquila` | **X-mas Crackers** | AMPA del Colegio Aquila (Parla), edición de Navidad | `juego.html?paquete=aquila` |
+| `starwars` | **Frikibomber** | Frikimalismo con muros de laberinto y cajas de carga de ciencia ficción | `juego.html?paquete=starwars` |
 | `base` | **Bombas 3D** | El juego neutro, sin marca, del que heredan los demás | `juego.html?paquete=base` |
 
 Publicado en <https://skymaker.github.io/BombClone/juego.html?paquete=frikimalismo> (o `?paquete=aquila`).
@@ -35,9 +36,10 @@ se publica tal cual. Three.js se carga desde CDN.
   `.zip`, dificultad, iconos y validación de modelos hechos con código.
 - `js/web/` — piezas comunes del navegador: el paquete activo, fuentes, descargas, iconos como imagen, dibujo de las
   caras y construcción de los modelos hechos con código.
-- `paquetes/` — los paquetes (`frikimalismo`, `aquila`, `base`) y `vacio`, una plantilla con todo lo personalizable
+- `paquetes/` — los paquetes (`frikimalismo`, `aquila`, `starwars`, `base`) y `vacio`, una plantilla con todo lo personalizable
   entre corchetes. `paquetes/index.json` dice cuáles se sirven.
 - `herramientas/paquete-aquila/` — scripts de Python que generan los recursos del paquete `aquila`.
+- `herramientas/paquete-starwars/` — el script que monta los modelos del paquete `starwars` a partir de sus láminas.
 - `ejemplos/` — pruebas de diseño sueltas (cuerpos, jefe, llamas, muros, logo, interfaz).
 - `docs/` — formatos de paquete ([paquete.schema.json](docs/paquete.schema.json)), nivel
   ([nivel.schema.json](docs/nivel.schema.json)) y paquete de niveles ([grupo-niveles.schema.json](docs/grupo-niveles.schema.json)),
@@ -215,6 +217,21 @@ Edición de Navidad para el AMPA del Colegio Aquila (Parla), pensada para toda l
   ```
 
   `imagenes.py` hace las caras y el fondo; con la imagen del logo como argumento, también `logo.png` e `icono.png`.
+
+### `starwars` — Frikibomber con laberinto de ciencia ficción
+
+Hereda todo de `frikimalismo` y cambia el tablero:
+
+- **Muros de laberinto** (`modelos/muro_laberinto.glb`): cubo metálico con rejillas, tuberías y franjas de peligro, una
+  cara distinta en cada lado. Es su muro por defecto; basalto y mármol siguen disponibles para los niveles.
+- **Cajas de carga** (`modelos/bloque.glb`): contenedor blanco roto con esquinas naranjas. Son más pequeñas que una
+  casilla (0,72), así que el juego las gira un poco a cada una al ponerlas (hasta 15°).
+- Los dos modelos salen de `herramientas/paquete-starwars/modelos.py`, que recorta las caras de las láminas de
+  `herramientas/paquete-starwars/fuentes/`:
+
+  ```
+  python herramientas/paquete-starwars/modelos.py
+  ```
 
 ### `frikimalismo` — Frikibomber
 

@@ -57,7 +57,7 @@ for (const [caso, url, motivo] of [
   expect(await page.evaluate(() => window.FB)).toBeUndefined();
   expect(errores.join('\n')).toContain('Falta Paquete de Personalización');
   // Los enlaces abren la misma página con cada paquete
-  await expect(aviso.getByRole('link')).toHaveText(['Frikimalismo', 'X-mas Crackers', 'Base']);
+  await expect(aviso.getByRole('link')).toHaveText(['Frikimalismo', 'X-mas Crackers', 'Star Wars', 'Base']);
   await aviso.getByRole('link', { name: 'Base' }).click();
   await expect(page).toHaveURL(/[?&]paquete=base/);
   await expect(page.locator('#faltaPaquete')).toHaveCount(0);
@@ -165,6 +165,31 @@ test('?paquete=aquila: regalos de colores, caras del paquete, muros hechos con c
   expect(r.caraRecortada).toBe(false);
   expect(r.jefe).toEqual(expect.arrayContaining(['acc_jefe', 'acc_jefe_cara', 'acc_jefe_traje']));
   expect(r.elfo && r.traje).toBe(true);
+  await avanzar(page, 2);
+  expect(errores).toEqual([]);
+});
+
+test('?paquete=starwars: hereda de frikimalismo, muros de laberinto y cajas de carga pequeñas giradas un poco', async ({ page }) => {
+  const errores = vigilarErrores(page);
+  await abrirJuego(page, 'paquete=starwars');
+  expect(await page.evaluate(() => FB.Pack.capas)).toEqual(['base', 'frikimalismo', 'starwars']);
+  const nivel = await page.evaluate(() => FB.BUILTIN_PACK.levels[0]);
+  await jugar(page, nivel);
+  const r = await page.evaluate(() => {
+    const G = FB.G, nombres = new Set(), giros = [];
+    FB.MODELS.muro.traverse(o => { if (o.isMesh) nombres.add(o.name); });
+    let lado = 0;
+    for (const m of G.crates.values()) {
+      giros.push(m.rotation.y);
+      m.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); lado = o.geometry.boundingBox.max.x - o.geometry.boundingBox.min.x; } });
+    }
+    return { muro: [...nombres], lado, giros };
+  });
+  expect(r.muro).toEqual(['muro_laberinto']);
+  expect(r.lado).toBeCloseTo(0.72, 2);
+  // Caben en su casilla al girar (como mucho 15°) y no van todas igual
+  expect(Math.max(...r.giros.map(Math.abs))).toBeLessThanOrEqual(Math.PI / 12 + 1e-6);
+  expect(new Set(r.giros.map(g => g.toFixed(3))).size).toBeGreaterThan(5);
   await avanzar(page, 2);
   expect(errores).toEqual([]);
 });

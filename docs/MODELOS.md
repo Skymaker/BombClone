@@ -91,6 +91,10 @@ El juego los carga al arrancar.
 - El juego apoya cada muro sobre una de sus seis caras y lo gira 0/90/180/270° al azar (siempre igual para la
   misma casilla del mismo nivel), girándolo alrededor del centro del modelo: conviene que siga siendo un cubo.
   Dos muros vecinos no enseñan la misma cara hacia el mismo lado (arriba ni en los costados).
+- `bloque.glb`, con la base a ras de suelo y centrado en su casilla. El juego gira cada bloque un poco alrededor del eje
+  vertical, al azar pero siempre igual para la misma casilla: tanto como le deje su planta sin salirse de la casilla
+  (con un margen) y como mucho 15°. Cuanto más pequeño, más se gira. Si trae `TEXCOORD_1` (una UV entera por cara, como
+  los muros), la imagen propia de un nivel va completa en cada cara.
 
 ### objeto.glb
 - Ficha centrada en el origen (el juego la levanta y la hace girar).
