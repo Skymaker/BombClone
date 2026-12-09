@@ -2,8 +2,8 @@
 
 Uso:  python herramientas/paquete-starwars/modelos.py
 Lee las dos láminas de fuentes/ (el cubo desplegado en cruz: arriba, izquierda, centro, derecha, atrás y abajo),
-recorta las seis caras, las junta en un atlas de 3 × 2 (256 px por cara) y saca de su luminosidad un mapa de relieve
-suave (mapa de normales). Escribe paquetes/starwars/modelos/muro_laberinto.glb y bloque.glb.
+recorta las seis caras, las junta en un atlas de 3 × 2 (256 px por cara) y saca de su dibujo un mapa de normales
+(placas que salen, ranuras y rejillas hundidas, tornillos y aristas en bisel) para que la luz del juego dé relieve. Escribe paquetes/starwars/modelos/muro_laberinto.glb y bloque.glb.
 Necesita Pillow y NumPy.
 
 Los dos son cubos de 12 triángulos, como muro.glb (ver docs/MODELOS.md): TEXCOORD_0 es la UV del atlas y
@@ -48,22 +48,40 @@ def atlas(lamina, x0, x1, y0, y1):
     return a
 
 
-def relieve(color, fuerza):
-    """Mapa de normales a partir de la luminosidad: lo oscuro (ranuras, rejillas) queda hundido."""
-    alto = np.asarray(color.convert('L').filter(ImageFilter.GaussianBlur(1.2)), dtype=np.float32) / 255
-    a = np.empty_like(alto)
-    for k in range(6):   # cada cara por separado, para que no se mezclen en los bordes de las celdas
+def suavizar(alto, radio):
+    im = Image.fromarray((np.clip(alto, 0, 1) * 255).astype(np.uint8))
+    return np.asarray(im.filter(ImageFilter.GaussianBlur(radio)), dtype=np.float32) / 255
+
+
+def altura(cara, bisel):
+    """Altura de una cara (0 hundido, 1 saliente) sacada de su dibujo: las placas claras salen y las ranuras, rejillas
+    y huecos oscuros se hunden. Dos escalas: la forma de las placas (suave) y el detalle (tornillos, ranuras finas).
+    El borde de la cara baja en bisel, así las aristas del cubo se ven achaflanadas."""
+    L = np.asarray(cara.convert('L'), dtype=np.float32) / 255
+    lo, hi = np.percentile(L, 3), np.percentile(L, 97)
+    L = np.clip((L - lo) / max(hi - lo, 1e-3), 0, 1)
+    h = 0.6 * suavizar(L, 3.0) + 0.4 * suavizar(L, 1.0)
+    y, x = np.mgrid[0:CELDA, 0:CELDA]
+    d = np.minimum.reduce([x, y, CELDA - 1 - x, CELDA - 1 - y]).astype(np.float32)
+    t = np.clip(d / bisel, 0, 1)
+    return h + 0.9 * t * t * (3 - 2 * t)
+
+
+def relieve(color, fuerza, bisel=9):
+    """Mapa de normales (convención de glTF: verde hacia arriba de la imagen), cara por cara para que no se mezclen."""
+    out = np.zeros((2 * CELDA, 3 * CELDA, 3), dtype=np.float32)
+    for k in range(6):
         x, y = (k % 3) * CELDA, (k // 3) * CELDA
-        a[y:y + CELDA, x:x + CELDA] = alto[y:y + CELDA, x:x + CELDA]
-    gy, gx = np.gradient(a)
-    n = np.dstack([-gx * fuerza, gy * fuerza, np.ones_like(a)])
-    n /= np.linalg.norm(n, axis=2, keepdims=True)
-    return Image.fromarray(((n * 0.5 + 0.5) * 255).astype(np.uint8))
+        h = altura(color.crop((x, y, x + CELDA, y + CELDA)), bisel)
+        gy, gx = np.gradient(h)
+        n = np.dstack([-gx * fuerza, gy * fuerza, np.ones_like(h)])
+        out[y:y + CELDA, x:x + CELDA] = n / np.linalg.norm(n, axis=2, keepdims=True)
+    return Image.fromarray(((out * 0.5 + 0.5) * 255).round().astype(np.uint8))
 
 
-def jpeg(im):
+def jpeg(im, calidad=88):
     b = io.BytesIO()
-    im.save(b, 'JPEG', quality=88)
+    im.save(b, 'JPEG', quality=calidad)
     return b.getvalue()
 
 
@@ -110,7 +128,7 @@ def glb(ruta, nombre, pieza, material, lado, color, normales, metal, rugosidad, 
     }
     indices = accesor(idx, 'SCALAR', 5123, 34963)
     imagenes = [{'bufferView': vista(jpeg(color)), 'mimeType': 'image/jpeg'},
-                {'bufferView': vista(jpeg(normales)), 'mimeType': 'image/jpeg'}]
+                {'bufferView': vista(jpeg(normales, 95)), 'mimeType': 'image/jpeg'}]
     while len(datos) % 4: datos.append(0)
     doc = {
         'asset': {'version': '2.0', 'generator': 'herramientas/paquete-starwars/modelos.py'},
@@ -140,11 +158,11 @@ def main():
     # Muro: el cubo de laberinto, del mismo tamaño que los demás muros (0,96)
     a = atlas(os.path.join(fuentes, 'cubo-laberinto.jpg'), 105, 831, 140, 683)
     glb(os.path.join(SALIDA, 'muro_laberinto.glb'), 'muro', 'muro_laberinto', 'muro', 0.96,
-        a, relieve(a, 6), 0.1, 0.7, 1.0)
+        a, relieve(a, 12), 0.1, 0.7, 1.0)
     # Caja que se rompe: el contenedor de carga, más pequeño que una casilla (el juego la gira un poco al ponerla)
     a = atlas(os.path.join(fuentes, 'contenedor-carga.jpg'), 103, 831, 139, 685)
     glb(os.path.join(SALIDA, 'bloque.glb'), 'bloque', 'bloque_caja', 'bloque', 0.72,
-        a, relieve(a, 5), 0.0, 0.7, 0.8)
+        a, relieve(a, 12), 0.0, 0.7, 1.0)
 
 
 if __name__ == '__main__':
