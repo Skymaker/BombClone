@@ -3,6 +3,8 @@
 Uso:  python herramientas/paquete-aquila/sonidos.py
 Escribe paquetes/aquila/sonidos/*.wav (mono, 22 050 Hz, 16 bits). Todo es síntesis propia: no usa grabaciones ni
 melodías de nadie (la de victoria es original). Necesita numpy.
+Menos explosion.wav: es una grabación de petardo que se pone a mano (recortada para que el estallido caiga en el
+instante 0, cuando explota la bomba); este programa ya no la escribe para no pisarla.
 """
 import os
 import wave
@@ -91,10 +93,7 @@ def nota(n):
 if __name__ == '__main__':
     # Poner un petardo: «tin» corto de campanita
     guardar('bomba', mezcla(0.35, (0, campana(1760, 0.35, 12, 0.6), 1), (0, cascabel(0.08), 0.25)), 0.55)
-    # Explosión: estallido del petardo + lluvia de purpurina (cascabeles y campanitas agudas)
-    boom = mezcla(0.5, (0, ruido(0.5, 9, grave=12), 0.9), (0, tono(140, 45, 0.45, caida=7), 0.9))
-    brillos = [(0.05 + 0.035 * i, campana(nota(84 + (i * 5) % 12), 0.4, 9), 0.18) for i in range(9)]
-    guardar('explosion', mezcla(0.9, (0, boom, 1), *brillos, *[(0.04 + 0.05 * i, cascabel(), 0.3) for i in range(6)]), 0.9)
+    # Explosión: no se sintetiza, es una grabación de petardo (ver arriba)
     # Muerte: campanas que bajan, tristes
     guardar('muerte', mezcla(1.4, *[(0.18 * i, campana(nota(n), 0.9, 3.5, 0.5), 0.6) for i, n in enumerate((76, 72, 69, 64))]), 0.7)
     # Turrón (moneda): dos campanitas
