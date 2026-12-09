@@ -51,7 +51,10 @@ export const Store = (() => {
 /* ---------- Paquetes de caras (se gestionan en caras.html), en IndexedDB → meta 'facePacks' ----------
   { active: idDelPaqueteEnUso,
     packs: [{ id, name, created, faces: [assetId…],
-              cast: { player: {face, color, faceStyle, costume}, enemies: { wander: {face, color, faceStyle}, chaser, bomber } } }] }
+              cast: { player: {face, color, faceStyle, costume, faceOffset, topOffset}, enemies: { wander: {face, color, faceStyle, faceOffset, topOffset}, chaser, bomber } } }] }
+  faceOffset y topOffset ({x, y}, opcionales): cara movida respecto al cuerpo y lo de encima de la cara respecto a ella.
+  positions: { idDeLaCara: { player|tipoDeEnemigo: {faceOffset, topOffset} } } — la posición de cada cara en cada
+  personaje (clave '-': sin cara), para recuperarla al volver a ponerle esa cara. El reparto lleva la de la cara puesta.
   Las caras son assets con tag 'face'; una misma cara puede estar en varios paquetes. La primera vez, el reparto
   antiguo (meta 'characters') y todas las caras pasan a «Mi paquete». */
 export const emptyCast = () => ({ player: {}, enemies: {} });
@@ -59,7 +62,7 @@ export async function loadPacks() {
   let P = await Store.getMeta('facePacks').catch(() => null);
   if (P?.packs?.length) {
     for (const p of P.packs) {
-      p.cast ??= emptyCast(); p.cast.player ??= {}; p.cast.enemies ??= {}; p.faces ??= []; p.name ??= 'Paquete';
+      p.cast ??= emptyCast(); p.cast.player ??= {}; p.cast.enemies ??= {}; p.faces ??= []; p.name ??= 'Paquete'; p.positions ??= {};
     }
     if (!P.packs.some(p => p.id === P.active)) P.active = P.packs[0].id;
     return P;
@@ -67,7 +70,7 @@ export async function loadPacks() {
   const old = await Store.getMeta('characters').catch(() => null);
   const faces = (await Store.listAssets().catch(() => [])).filter(a => a.tag === 'face')
     .sort((a, b) => (b.created || 0) - (a.created || 0)).map(a => a.id);
-  const pack = { id: uid('pack'), name: 'Mi paquete', created: Date.now(), faces,
+  const pack = { id: uid('pack'), name: 'Mi paquete', created: Date.now(), faces, positions: {},
                  cast: { player: old?.player || {}, enemies: old?.enemies || {} } };
   P = { active: pack.id, packs: [pack] };
   await Store.setMeta('facePacks', P).catch(() => {});

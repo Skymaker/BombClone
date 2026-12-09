@@ -64,6 +64,11 @@
   .seg button{flex:1;border:0;border-radius:10px;padding:7px 6px;background:#3a4478;color:#fff;font-weight:700;cursor:pointer;font-size:13px;white-space:nowrap}
   .seg button.on{background:var(--accent);color:#1d1d1d}
   #styleHint{display:block;font-size:12px;opacity:.7;margin:-2px 0 4px}
+  .posBox{height:280px;border-radius:16px;overflow:hidden;background:var(--row);margin:6px 0 8px}
+  .posBox iframe{width:100%;height:100%;border:0;display:block}
+  .posGrid{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 12px;align-items:center;font-size:14px;margin-bottom:8px}
+  .posGrid label{display:flex;flex-direction:column;gap:2px;font-size:12px;opacity:.85}
+  .posGrid input{width:100%}
   .opts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:14px;margin:8px 0}
   .opts input{transform:scale(1.2);margin-right:4px}
   .stageBox{position:relative;width:100%;max-width:300px;aspect-ratio:1;margin:8px auto 4px;border-radius:18px;overflow:hidden;
@@ -139,6 +144,19 @@
   <small id="styleHint"></small>
   <div class="styleRow" id="costumeRow"><span>Traje</span><div class="seg" id="costumeSeg"></div></div>
 
+  <h2>Posición de la cara</h2>
+  <p class="hint">Mueve la cara respecto al cuerpo y, si lleva algo encima (gorro, antena, cuernos…), también eso. Así se ve en el juego: arrastra para girar la vista y haz doble clic para volver a ponerla de frente.</p>
+  <div class="posBox"><iframe id="posView" title="El personaje con su cara, como en el juego"></iframe></div>
+  <div class="posGrid">
+    <b>Cara</b>
+    <label>De lado <input type="range" id="posFaceX" min="-0.4" max="0.4" step="0.01"></label>
+    <label>Altura <input type="range" id="posFaceY" min="-0.4" max="0.4" step="0.01"></label>
+    <b>Encima</b>
+    <label>De lado <input type="range" id="posTopX" min="-0.4" max="0.4" step="0.01"></label>
+    <label>Altura <input type="range" id="posTopY" min="-0.4" max="0.4" step="0.01"></label>
+  </div>
+  <button class="btn sec small" id="btnPosReset">Volver a su sitio</button>
+
   <h2>Nueva cara</h2>
   <div class="row2">
     <button class="btn" id="btnFaceCam"><i data-ic="camera"></i> Cámara</button>
@@ -190,7 +208,7 @@
 <script type="module">
 import { Pack } from './js/web/paquete.js';   // el primero: carga el paquete activo
 import { uid, esc, slug } from './js/core/util.js';
-import { ENEMY_TYPES, PLAYER_COLOR, PLAYER_FACE_STYLE, FACE_STYLES, COSTUMES, FACE_STYLE_ICON, COSTUME_ICON, DEFAULT_COSTUME } from './js/core/catalogo.js';
+import { ENEMY_TYPES, PLAYER_COLOR, PLAYER_FACE_STYLE, FACE_STYLES, COSTUMES, FACE_STYLE_ICON, COSTUME_ICON, DEFAULT_COSTUME, isBoss } from './js/core/catalogo.js';
 import { ic } from './js/core/iconos.js';
 import { Store, emptyCast, loadPacks, savePacks, activePack } from './js/core/almacen.js';
 import { loadJSZip } from './js/core/zip.js';
@@ -347,6 +365,38 @@ const faceSlot = (t = FS.target, create = false) => {
   if (create) c.enemies[t] ??= {};
   return c.enemies[t] || {};
 };
+/* Posición de cada cara en cada personaje: el paquete la guarda en positions[idDeLaCara][personaje] = { faceOffset, topOffset }
+   (sin cara, con la clave '-'). El reparto lleva la de la cara que tiene puesta; al cambiarla, se guarda la de la que
+   se quita y se recupera la de la que se pone */
+const POS_NONE = '-';
+const slotOf = (p, t, create = false) => t === 'player' ? p.cast.player : create ? (p.cast.enemies[t] ??= {}) : (p.cast.enemies[t] || {});
+const castTargets = p => ['player', ...Object.keys(p.cast.enemies || {})];
+function storePos(p, t) {
+  const s = slotOf(p, t), k = s.face || POS_NONE, v = {};
+  if (s.faceOffset) v.faceOffset = { ...s.faceOffset };
+  if (s.topOffset) v.topOffset = { ...s.topOffset };
+  p.positions ??= {};
+  if (Object.keys(v).length) (p.positions[k] ??= {})[t] = v;
+  else if (p.positions[k]) { delete p.positions[k][t]; if (!Object.keys(p.positions[k]).length) delete p.positions[k]; }
+}
+function loadPos(p, t) {
+  const s = slotOf(p, t, true), v = p.positions?.[s.face || POS_NONE]?.[t] || {};
+  delete s.faceOffset; delete s.topOffset;
+  if (v.faceOffset) s.faceOffset = { ...v.faceOffset };
+  if (v.topOffset) s.topOffset = { ...v.topOffset };
+}
+function setSlotFace(p, t, id) {
+  storePos(p, t);
+  const s = slotOf(p, t, true);
+  if (id) s.face = id; else delete s.face;
+  loadPos(p, t);
+}
+// Quita una cara de un paquete: sale de los personajes que la llevan (con la posición de «sin cara») y se olvidan sus posiciones
+function dropFace(p, id) {
+  p.faces = p.faces.filter(x => x !== id);
+  for (const t of castTargets(p)) if (slotOf(p, t).face === id) setSlotFace(p, t, null);
+  if (p.positions) delete p.positions[id];
+}
 const slotColor = (t = FS.target) => faceSlot(t).color || FACE_TARGETS[t].color;
 // Estilo de la cara: el elegido o, si no hay, el que pone el paquete del juego (jugador.estiloCara, enemigos.*.estiloCara)
 const slotStyle = (t = FS.target) => faceSlot(t).faceStyle || FACE_TARGETS[t].faceStyle || 'card';
@@ -478,6 +528,7 @@ async function selectTarget(t) {
   $('#whoColor').value = slotColor(t);
   $('#costumeRow').classList.toggle('hidden', t !== 'player');
   await updatePreview();
+  sendPosPreview(true);
   renderGalleries();
 }
 function segButtons(sel, options, current, onpick, icons = {}) {
@@ -511,11 +562,63 @@ async function updatePreview() {
           : 'Elige o crea una cara: sin imagen se usa la tarjeta.';
   refreshStyleButtons();
   $('#btnFaceReset').disabled = !faceSlot().face;
+  refreshPosInputs(); schedulePosPreview();
   if (FS.cut) renderStage();
 }
+
+/* --- Posición de la cara y de lo que lleva encima (faceOffset y topOffset del reparto, { x, y } en unidades del
+   personaje). Se ve en el visor del juego (juego.html?preview=1) con un nivel hecho para la ocasión, que lleva en
+   sus skins lo de este personaje: así enseña el paquete que se edita aunque el juego use otro --- */
+const posView = $('#posView'), POS = { ready: false, timer: 0 };
+const POS_INPUTS = { posFaceX: ['faceOffset', 'x'], posFaceY: ['faceOffset', 'y'], posTopX: ['topOffset', 'x'], posTopY: ['topOffset', 'y'] };
+function posLevel(t) {
+  const s = Object.fromEntries(Object.entries({ ...faceSlot(t), color: slotColor(t), faceStyle: slotStyle(t) }).filter(([, v]) => v !== undefined && v !== ''));
+  // El personaje en el centro de un tablero liso; si es un enemigo, el jugador queda lejos, fuera de la vista
+  const boss = isBoss(t), W = boss ? 12 : 11, H = boss ? 4 : 3;
+  return { version: 1, id: 'caras-posicion', name: 'Posición de la cara', tiles: Array(H).fill('.'.repeat(W)),
+    player: t === 'player' ? { x: 5, y: 1 } : { x: 0, y: 0 }, enemies: t === 'player' ? [] : [{ type: t, x: 5, y: 1 }],
+    items: [], exit: null, rules: { timeLimit: 120, lives: 3, victory: 'exit' },
+    skins: t === 'player' ? { player: s } : { enemies: { [t]: s } } };
+}
+function sendPosPreview(reframe = false) {
+  if (!POS.ready) return;
+  clearTimeout(POS.timer);
+  const msg = { type: 'frikibomber-preview', level: posLevel(FS.target) };
+  if (reframe) msg.view = isBoss(FS.target) ? { yaw: 0, pitch: 0.45, alto: 1.45, distancia: 4.6 } : { yaw: 0, pitch: 0.45, alto: 0.78, distancia: 2.5 };
+  posView.contentWindow.postMessage(msg, location.origin);
+}
+const schedulePosPreview = () => { clearTimeout(POS.timer); POS.timer = setTimeout(sendPosPreview, 120); };
+function refreshPosInputs() {
+  const slot = faceSlot();
+  for (const [id, [k, a]] of Object.entries(POS_INPUTS)) $('#' + id).value = slot[k]?.[a] || 0;
+  $('#btnPosReset').disabled = !slot.faceOffset && !slot.topOffset;
+}
+for (const [id, [k, a]] of Object.entries(POS_INPUTS)) {
+  $('#' + id).oninput = e => {
+    const slot = faceSlot(FS.target, true);
+    slot[k] = { x: 0, y: 0, ...slot[k], [a]: +(+e.target.value).toFixed(2) };
+    if (!slot[k].x && !slot[k].y) delete slot[k];
+    storePos(pack(), FS.target);
+    $('#btnPosReset').disabled = !slot.faceOffset && !slot.topOffset;
+    schedulePosPreview();
+  };
+  $('#' + id).onchange = () => save();
+}
+$('#btnPosReset').onclick = async () => {
+  const slot = faceSlot(FS.target, true);
+  delete slot.faceOffset; delete slot.topOffset;
+  storePos(pack(), FS.target);
+  await save(); refreshPosInputs(); sendPosPreview();
+};
+addEventListener('message', e => {
+  if (e.source !== posView.contentWindow || e.data?.type !== 'frikibomber-preview-ready') return;
+  POS.ready = true; sendPosPreview(true);
+});
+posView.src = `juego.html?preview=1&paquete=${encodeURIComponent(Pack.id)}`;
 async function assignFace(id) {
-  const slot = faceSlot(FS.target, true), p = pack();
-  if (id) { slot.face = id; if (!p.faces.includes(id)) p.faces.unshift(id); } else delete slot.face;
+  const p = pack();
+  setSlotFace(p, FS.target, id);
+  if (id && !p.faces.includes(id)) p.faces.unshift(id);
   await save();
   renderTabs(); renderPacks();
   await updatePreview();
@@ -595,9 +698,7 @@ $('#fbDownload').onclick = async () => {
 };
 $('#fbRemove').onclick = async () => {
   const id = FS.menuFace, p = pack(); if (!id) return;
-  p.faces = p.faces.filter(x => x !== id);
-  if (p.cast.player.face === id) delete p.cast.player.face;
-  for (const s of Object.values(p.cast.enemies)) if (s?.face === id) delete s.face;
+  dropFace(p, id);
   await save();
   FS.menuFace = null; renderTabs(); renderPacks(); await updatePreview(); renderGalleries();
 };
@@ -612,11 +713,7 @@ async function deleteFace(id) {
   if (levels.length) msg += `\nLa usan los niveles ${levels.join(', ')}: volverán a la cara por defecto.`;
   if (!confirm(msg + '\nNo se puede deshacer.')) return;
   await Store.deleteAsset(id);
-  for (const p of FS.P.packs) {
-    p.faces = p.faces.filter(x => x !== id);
-    if (p.cast.player.face === id) delete p.cast.player.face;
-    for (const s of Object.values(p.cast.enemies)) if (s?.face === id) delete s.face;
-  }
+  for (const p of FS.P.packs) dropFace(p, id);
   await save();
   FS.menuFace = null;
   await reloadFaces();
@@ -678,18 +775,32 @@ async function exportPack(p) {
       zip.file(fname, await facePng(a));
     }
     const slotOut = s => {
-      const o = Object.fromEntries(Object.entries(s || {}).filter(([k, v]) => ['face', 'color', 'faceStyle', 'costume'].includes(k) && v));
+      const o = Object.fromEntries(Object.entries(s || {}).filter(([k, v]) => ['face', 'color', 'faceStyle', 'costume', 'faceOffset', 'topOffset'].includes(k) && v));
       if (o.face) { if (files.has(o.face)) o.face = files.get(o.face); else delete o.face; }
       return o;
     };
     const reparto = { player: slotOut(p.cast.player), enemies: Object.fromEntries(Object.keys(ENEMY_TYPES).map(t => [t, slotOut(p.cast.enemies[t])])) };
-    zip.file('paquete.json', JSON.stringify({ tipo: 'paquete-caras', version: 1, nombre: p.name, reparto, caras: [...files.values()] }, null, 2));
+    for (const t of castTargets(p)) storePos(p, t);
+    // Posición de cada cara en cada personaje, por el nombre de su archivo en el .zip ('-': sin cara)
+    const posiciones = {};
+    for (const [id, v] of Object.entries(p.positions || {})) { const k = id === POS_NONE ? POS_NONE : files.get(id); if (k) posiciones[k] = v; }
+    zip.file('paquete.json', JSON.stringify({ tipo: 'paquete-caras', version: 1, nombre: p.name, reparto, caras: [...files.values()],
+      ...(Object.keys(posiciones).length ? { posiciones } : {}) }, null, 2));
     downloadBlob(await zip.generateAsync({ type: 'blob' }), (slug(p.name) || 'paquete') + '.caras.zip');
     toast(`${ic('check')} Paquete de caras exportado`, true);
   } catch (e) { toast('No se pudo exportar: ' + e.message); }
 }
 $('#btnPackExport').onclick = () => exportPack(pack());
 
+// { faceOffset, topOffset } leídos de un .zip: solo números, sin pasar de ±0,4, y sin los que no mueven nada
+function offsetsIn(s) {
+  const o = {};
+  for (const k of ['faceOffset', 'topOffset']) {
+    const v = s?.[k], n = a => Math.min(0.4, Math.max(-0.4, +v?.[a] || 0));
+    if (v && typeof v === 'object' && (n('x') || n('y'))) o[k] = { x: n('x'), y: n('y') };
+  }
+  return o;
+}
 async function importPack(file) {
   if (file.size > 100e6) return toast('El .zip pesa más de 100 MB');
   toast('Leyendo el .zip…');
@@ -716,6 +827,7 @@ async function importPack(file) {
       if (FACE_STYLES[s.faceStyle]) o.faceStyle = s.faceStyle;
       if (COSTUMES[s.costume]) o.costume = s.costume;
       if (map.has(s.face)) o.face = map.get(s.face);
+      Object.assign(o, offsetsIn(s));
     }
     return o;
   };
@@ -724,9 +836,18 @@ async function importPack(file) {
     cast.player = slotIn(info.reparto.player);
     for (const t of Object.keys(ENEMY_TYPES)) { const s = slotIn(info.reparto.enemies?.[t]); if (Object.keys(s).length) cast.enemies[t] = s; }
   }
+  const positions = {};
+  for (const [k, porPersonaje] of Object.entries(info?.posiciones && typeof info.posiciones === 'object' ? info.posiciones : {})) {
+    const id = k === POS_NONE ? POS_NONE : map.get(k);
+    if (!id) continue;
+    for (const t of Object.keys(FACE_TARGETS)) {
+      const v = offsetsIn(porPersonaje?.[t]);
+      if (Object.keys(v).length) (positions[id] ??= {})[t] = v;
+    }
+  }
   const order = info?.caras?.length ? [...info.caras.map(n => map.get(n)), ...map.values()] : [...map.values()];
   const base = String(info?.nombre || file.name.replace(/\.zip$/i, '').replace(/\.caras$/i, '').replace(/[_]+/g, ' ')).trim() || 'Paquete';
-  const p = { id: uid('pack'), name: uniquePackName(base), created: Date.now(), cast, faces: [...new Set(order.filter(Boolean))] };
+  const p = { id: uid('pack'), name: uniquePackName(base), created: Date.now(), cast, faces: [...new Set(order.filter(Boolean))], positions };
   FS.P.packs.push(p); await save();
   await reloadFaces();
   selectPack(p.id);

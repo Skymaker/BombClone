@@ -102,7 +102,7 @@ fantasma. Mensajes (`postMessage`, objetos planos):
 |---|---|---|
 | juego → editor | `{ type: 'frikibomber-preview-ready' }` | al terminar de arrancar el visor |
 | editor → juego | `{ type: 'frikibomber-preview', level }` | cada vez que cambia el nivel (el editor espera ~350 ms entre envíos) |
-| editor → juego | `{ type: 'frikibomber-preview', view: { yaw, pitch, zoom } }` | para colocar la cámara (`yaw` en radianes, `pitch` 0,25–1,5, `zoom` 0,35–2; por defecto 0, 1,05 y 1) |
+| editor → juego | `{ type: 'frikibomber-preview', view: { yaw, pitch, zoom, alto, distancia } }` | para colocar la cámara (`yaw` en radianes, `pitch` 0,25–1,5, `zoom` 0,35–2; por defecto 0, 1,05 y 1). Opcionales: `alto`, la altura del punto al que mira (por defecto 0, el suelo), y `distancia`, la distancia a él (en vez de la que da `zoom`); los usa caras.html para enseñar un personaje de cerca. Doble clic vuelve a esta vista |
 
 En el visor se gira arrastrando, se acerca con la rueda o pellizcando y doble clic vuelve a la vista por defecto.
 `level` es un nivel en el formato de arriba; las referencias `asset_…` se buscan en la IndexedDB del juego, así que

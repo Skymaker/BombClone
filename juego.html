@@ -517,10 +517,18 @@ function makeFaceTexture(img, color, style = 'player', up = 1) {
 const makeCutoutTexture = img => canvasTex(256, 256, x => drawCutout(x, img));
 // Cara de un personaje según su estilo (sin imagen, la recortada no tiene sentido: se usa la tarjeta).
 // La del jefe se ve al doble de tamaño: se dibuja a 512 px con la imagen ampliada y suavizada
-function makeFace(img, color, kind, style) {
+// slot (opcional): el del reparto, con faceOffset y topOffset (dónde va la cara y lo que lleva encima; ver makeCharacterMesh)
+function makeFace(img, color, kind, style, slot = {}) {
   const cutout = style === 'cutout' && !!img, up = isBoss(kind) ? 2 : 1;
-  return { tex: cutout ? canvasTex(256 * up, 256 * up, x => drawCutout(x, img, 256 * up)) : makeFaceTexture(img, color, ENEMY_TYPES[kind]?.comportamiento || kind, up), cutout };
+  return { tex: cutout ? canvasTex(256 * up, 256 * up, x => drawCutout(x, img, 256 * up)) : makeFaceTexture(img, color, ENEMY_TYPES[kind]?.comportamiento || kind, up), cutout,
+           faceOffset: offset2(slot.faceOffset), topOffset: offset2(slot.topOffset) };
 }
+// Desplazamiento { x, y } guardado en el reparto, en unidades del personaje (sin pasar de FACE_OFFSET_MAX)
+const FACE_OFFSET_MAX = 0.4;
+const offset2 = o => {
+  const v = k => Math.min(FACE_OFFSET_MAX, Math.max(-FACE_OFFSET_MAX, +o?.[k] || 0));
+  return { x: v('x'), y: v('y') };
+};
 
 /* ---------- Aspecto de items y salida ---------- */
 GEO.bubble = new THREE.IcosahedronGeometry(0.5, 2);
@@ -933,7 +941,7 @@ async function startLevel(raw, opts = {}) {
 
   /* Jugador */
   const color = SK.player.color || PLAYER_COLOR;
-  const face = makeFace(faceImg, color, 'player', SK.player.faceStyle || PLAYER_FACE_STYLE);
+  const face = makeFace(faceImg, color, 'player', SK.player.faceStyle || PLAYER_FACE_STYLE, SK.player);
   G.disposables.push(face.tex);
   G.player = makePlayer(L.player.x, L.player.y, color, face, SK.player.costume || DEFAULT_COSTUME);
   board.add(G.player.mesh);
@@ -951,7 +959,7 @@ async function startLevel(raw, opts = {}) {
   const enemyFaces = {};
   enemyTypes.forEach((t, n) => {
     const cfg = enemyConfig(LS, t);
-    enemyFaces[t] = makeFace(enemyImgs[n], cfg.color, t, cfg.faceStyle);
+    enemyFaces[t] = makeFace(enemyImgs[n], cfg.color, t, cfg.faceStyle, cfg);
     G.disposables.push(enemyFaces[t].tex);
   });
   for (const e of L.enemies) {
@@ -1565,16 +1573,19 @@ function makeCharacterMesh(color, faceTex, kind = 'player', opts = {}) {
 
   // Cara: un Sprite siempre mira a la cámara (también en AR).
   // 'card' = tarjeta sobre los hombros · 'cutout' = imagen recortada, más grande y delante del cuerpo
+  // opts.faceOffset { x, y }: la cara se mueve de su sitio (de lado y en alto, en el plano de la cara, que mira a la cámara);
+  // opts.topOffset { x, y }: lo que va encima de la cara se mueve respecto a su borde de arriba. Unidades del personaje
   const cardMat = new THREE.SpriteMaterial({ map: faceTex });
   const card = new THREE.Sprite(cardMat);
   const cutout = !!opts.cutout;
-  card.center.set(0.5, cutout ? 0.5 : 0.04);
   // El jefe está escalado ×2: su cara queda al 150 % de la de un enemigo normal (×0,75 en sus unidades)
   const boss = isBoss(kind), fs = boss ? 0.75 : 1;
   const cs = (cutout ? 0.8 : kind === 'player' ? 0.64 : 0.58) * fs;
   card.scale.set(cs, cs, 1);
+  const fo = opts.faceOffset || {}, to = opts.topOffset || {};
+  card.center.set(0.5 - (+fo.x || 0) / cs, (cutout ? 0.5 : 0.04) - (+fo.y || 0) / cs);
   card.position.y = cutout ? (boss ? 0.9 : 0.88) : (boss ? 0.74 : 0.79);   // la recortada del jefe, algo más alta
-  card.userData = { baseY: card.position.y, cutout };
+  card.userData = { baseY: card.position.y, cutout, top: { x: +to.x || 0, y: +to.y || 0 } };
   g.add(card);
 
   g.userData.parts = { body, legL, legR, armL, armR, foreL, foreR, card, cape, overFace };
@@ -1623,7 +1634,8 @@ function placeCard(mesh, bob = 0) {
   // Lo de encima de la cara mira a la cámara como el Sprite y se apoya en su borde de arriba
   mesh.updateWorldMatrix(true, false);
   faceQ.copy(mesh.getWorldQuaternion(meshQ).invert()).multiply(camera.getWorldQuaternion(meshQ));
-  faceUp.set(0, card.scale.y * (1 - card.center.y), 0).applyQuaternion(faceQ).add(card.position);
+  const top = u.top || { x: 0, y: 0 };
+  faceUp.set(card.scale.x * (0.5 - card.center.x) + top.x, card.scale.y * (1 - card.center.y) + top.y, 0).applyQuaternion(faceQ).add(card.position);
   for (const o of overFace) { o.position.copy(faceUp); o.quaternion.copy(faceQ); }
 }
 function turnTowards(ent, fx, fy, dt) {
@@ -1634,7 +1646,7 @@ function turnTowards(ent, fx, fy, dt) {
 
 function makePlayer(x, y, color, face, costume) {
   const R = G.rules;
-  const g = makeCharacterMesh(color, face.tex, 'player', { cutout: face.cutout, costume });
+  const g = makeCharacterMesh(color, face.tex, 'player', { cutout: face.cutout, costume, faceOffset: face.faceOffset, topOffset: face.topOffset });
   // Burbuja del escudo
   const bubble = new THREE.Mesh(GEO.bubble, MAT.bubble);
   bubble.position.y = 0.6; bubble.scale.set(1, 1.25, 1); bubble.visible = false;
@@ -1881,7 +1893,7 @@ function respawnPlayer() {
 
 /* ---------- Enemigos ---------- */
 function makeEnemy(e, cfg, face) {
-  const mesh = makeCharacterMesh(cfg.color, face.tex, e.type, { cutout: face.cutout });
+  const mesh = makeCharacterMesh(cfg.color, face.tex, e.type, { cutout: face.cutout, faceOffset: face.faceOffset, topOffset: face.topOffset });
   const off = ((cfg.size || 1) - 1) / 2;
   mesh.position.set(e.x + off, 0, e.y + off);
   if (isBoss(e.type)) return {
@@ -2623,9 +2635,10 @@ function updateCamera(dt) {
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
   if (G.state === 'preview') {
     // Vista previa: órbita alrededor del tablero (arrastrar = girar, rueda = zoom)
-    camTarget.set(0, 0, 0);
+    // alto: altura del punto al que mira; distancia: fija la distancia a ese punto (la usa caras.html, de cerca)
+    camTarget.set(0, +PV.alto || 0, 0);
     const R = Math.max(G.W, G.H) / 2 + 1;
-    dist = R / Math.tan(Math.min(vfov, hfov) / 2) * PV.zoom;
+    dist = +PV.distancia || R / Math.tan(Math.min(vfov, hfov) / 2) * PV.zoom;
     const e = PV.pitch;
     camPos.set(Math.sin(PV.yaw) * Math.cos(e) * dist, Math.sin(e) * dist, Math.cos(PV.yaw) * Math.cos(e) * dist);
   } else if (camMode === 'follow') {
@@ -3662,7 +3675,7 @@ function startPreview() {
   };
   addEventListener('message', e => {
     if (e.origin !== location.origin || e.data?.type !== 'frikibomber-preview') return;
-    if (e.data.view) { Object.assign(PV, e.data.view); snapCamera = true; }
+    if (e.data.view) { Object.assign(PV, e.data.view); PV.inicial = { ...e.data.view }; snapCamera = true; }
     if (e.data.level) { pending = e.data.level; build(); }
   });
   // Girar arrastrando y acercar con la rueda o pellizcando
@@ -3687,7 +3700,7 @@ function startPreview() {
   const up = e => { ptrs.delete(e.pointerId); pinch = 0; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => { e.preventDefault(); PV.zoom = Math.min(2, Math.max(0.35, PV.zoom * Math.exp(e.deltaY * 0.001))); snapCamera = true; }, { passive: false });
-  cv.addEventListener('dblclick', () => { Object.assign(PV, { yaw: 0, pitch: 1.05, zoom: 1 }); snapCamera = true; });
+  cv.addEventListener('dblclick', () => { Object.assign(PV, { yaw: 0, pitch: 1.05, zoom: 1, ...PV.inicial }); snapCamera = true; });
   parent?.postMessage({ type: 'frikibomber-preview-ready' }, location.origin);
 }
 

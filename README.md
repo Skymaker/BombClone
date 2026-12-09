@@ -136,6 +136,11 @@ El motor tiene cuatro comportamientos; cada paquete les da nombre, color, cara, 
   **Nueva cara**: cámara o foto, se quita el fondo con MediaPipe y se encuadra. Los paquetes de caras se exportan como
   `<nombre>.caras.zip` (`paquete.json` y `caras/*.png`, cada PNG con su marca de nombre e id para no duplicarse al
   importar) y se importan; un `.zip` de imágenes también vale. Se pueden borrar todos menos el último.
+  **Posición de la cara**: para cada personaje del reparto se puede mover la cara respecto al cuerpo (de lado y en
+  altura) y, aparte, lo que lleva encima (gorro, antena, cuernos…). Se ve al momento en el visor del juego
+  (`juego.html?preview=1`, dentro de la página), con el personaje tal cual sale en la partida. El paquete de caras
+  guarda la posición de cada cara en cada personaje (y la lleva en su `.caras.zip`, en `posiciones`): al volver a
+  ponerle a un personaje una cara, vuelve con la posición que tenía en él.
 - Cada nivel puede fijar sus propias caras y reglas (`skins` y `rules`).
 
 ### Realidad aumentada

@@ -11,8 +11,9 @@ import { LEVEL_VERSION, DEFAULT_RULES, VICTORY_MODES, ENEMY_TYPES, ITEM_TYPES, i
     exit:    {x, y} | null,       //                                          (fase 3)
     rules:   {timeLimit, lives, bombTimer, flameTime, startBombs, startRange, startSpeed, victory},
     skins: {                      // referencias a assets: cadenas "asset_xxx"
-      player:  {face, color, faceStyle, costume},
-      enemies: {wander:{face,color,faceStyle,speed,hp}, ...},
+      player:  {face, color, faceStyle, costume, faceOffset, topOffset},
+      enemies: {wander:{face,color,faceStyle,faceOffset,topOffset,speed,hp}, ...},
+      // faceOffset / topOffset: {x, y} (±0,4) — dónde va la cara respecto al cuerpo y lo que lleva encima respecto a ella
       items:   {bomb:asset, ...},
       blocks:  {wall, wallStyle, crate, floor}   // wallStyle: textura de muro (id de «muros» del paquete)
     },

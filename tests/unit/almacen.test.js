@@ -46,7 +46,7 @@ test('paquetes de caras: completa campos que falten y corrige el activo', async 
   await savePacks({ active: 'no-existe', packs: [{ id: 'p1' }] });
   const P = await loadPacks();
   assert.equal(P.active, 'p1');
-  assert.deepEqual(activePack(P), { id: 'p1', cast: { player: {}, enemies: {} }, faces: [], name: 'Paquete' });
+  assert.deepEqual(activePack(P), { id: 'p1', cast: { player: {}, enemies: {} }, faces: [], name: 'Paquete', positions: {} });
 });
 
 test('grupos de niveles: valores por defecto y nombres únicos', async () => {
