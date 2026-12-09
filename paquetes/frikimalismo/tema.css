@@ -108,7 +108,7 @@ html.pag-caras{color:var(--ink)}
 .pag-caras .busy{background:rgba(255,225,77,.92);color:var(--ink)}
 .pag-caras .gallery .face{background-color:#fff;border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink)}
 .pag-caras .gallery .face.on{outline:3px solid var(--tema-2);outline-offset:1px;border-color:var(--ink)}
-.pag-caras .gallery .face.who::after{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.pag-caras .gallery .face.asignada::after{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
 .pag-caras .gallery .face button{background:var(--tema-3);color:var(--ink);border:2px solid var(--ink)}
 .pag-caras .gallery .face button.del{background:var(--tema-2);color:#fff}
 .pag-caras .faceBar .thumb{border:2px solid var(--ink);border-radius:6px}
