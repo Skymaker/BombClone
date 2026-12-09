@@ -307,7 +307,7 @@ mensaje) y `juego.html?nivel=<url>` para probar sin importar.
 Entregable: `docs/ESPEC-EDITOR.md` (+ esquemas JSON). Contenido:
 
 - **Alcance**: aplicación independiente (otro repo o carpeta), solo escritorio, que produce niveles y paquetes de
-  niveles para cualquier paquete de juego.
+  niveles para cualquier paquete de personalización.
 - **Entradas**: el `paquete.json` de destino (para conocer enemigos, objetos, muros, modelos y reglas disponibles).
 - **Salidas**: `level.json` / `.zip` de nivel y `.niveles.zip` (formato actual, documentado con esquema), y la
   posibilidad de editar la carpeta `niveles/` de un paquete.

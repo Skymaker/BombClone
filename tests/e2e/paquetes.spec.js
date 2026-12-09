@@ -1,9 +1,6 @@
 // Paquetes de personalización: el juego con el paquete neutro (base) y con el de por defecto (frikimalismo)
 import { test, expect } from './base.js';
 import { abrirJuego, vigilarErrores, jugar, estado, avanzar } from './ayuda.js';
-import { readFileSync } from 'node:fs';
-// Paquetes que se sirven con el juego (paquetes/index.json): las filas de Configuración
-const SERVIDOS = JSON.parse(readFileSync(new URL('../../paquetes/index.json', import.meta.url), 'utf8')).length;
 
 test('?paquete=frikimalismo: su título, logo, reparto y la Temporada 1', async ({ page }) => {
   const errores = vigilarErrores(page);
@@ -82,7 +79,7 @@ test('caras.html adopta el paquete y los enlaces entre páginas lo conservan', a
   expect(errores).toEqual([]);
 });
 
-/* ---------- Gestión desde Configuración: importar, elegir, exportar y borrar un .paquete.zip ---------- */
+/* ---------- El paquete de personalización solo se elige en la dirección ---------- */
 import JSZip from 'jszip';
 const SVG = color => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="${color}"/></svg>`;
 async function paqueteDePrueba(cambios = {}) {
@@ -100,21 +97,38 @@ async function paqueteDePrueba(cambios = {}) {
   z.file('malo.js', 'alert(1)');
   return { name: 'prueba.paquete.zip', mimeType: 'application/zip', buffer: await z.generateAsync({ type: 'nodebuffer' }) };
 }
-const abrirConfig = async (page, filas = SERVIDOS) => { await page.locator('#btnConfig').click(); await expect(page.locator('#gamePackList .row')).toHaveCount(filas); };
 
-test('importar un .paquete.zip, usarlo, exportarlo y borrarlo', async ({ page }) => {
+test('Configuración no tiene apartado de paquete de personalización: ni elegir, ni descargar, ni cargar otro', async ({ page }) => {
   const errores = vigilarErrores(page);
   await abrirJuego(page);
-  await abrirConfig(page);
-  await page.locator('#gamePackIn').setInputFiles(await paqueteDePrueba());
-  await expect(page.locator('#toast')).toContainText('Paquete importado: «Paquete de prueba»');
-  const fila = page.locator('#gamePackList .row[data-pack="prueba-e2e"]');
-  await expect(fila).toContainText('importado');
+  await page.locator('#btnConfig').click();
+  await expect(page.locator('#config')).toBeVisible();
+  await expect(page.locator('#gamePackList, #gamePackIn, #btnGamePackImport, #lnkPaked')).toHaveCount(0);
+  await expect(page.locator('#config a[href*="paked.html"]')).toHaveCount(0);
+  const texto = await page.locator('#config').innerText();
+  expect(texto).not.toMatch(/importar paquete|exportar \.paquete\.zip|usar este paquete|pakEd/i);
+  // Los otros dos tipos sí están, con su nombre
+  await expect(page.locator('#config')).toContainText('Caras y paquetes de caras');
+  await expect(page.locator('#config')).toContainText('Paquetes de niveles');
+  expect(errores).toEqual([]);
+});
 
-  // Usarlo: se recarga la página con el paquete nuevo en la URL
-  await fila.locator('button.play').click();
-  await page.waitForURL(/juego\.html\?.*paquete=prueba-e2e/);
-  await page.waitForFunction(() => window.FB?.listo === true && FB.Pack.id === 'prueba-e2e', null, { timeout: 45_000 });
+test('un paquete guardado en el navegador (como hace PakEd) se abre solo con su id en la dirección', async ({ page }) => {
+  const errores = vigilarErrores(page);
+  await abrirJuego(page);
+  const zip = (await paqueteDePrueba()).buffer.toString('base64');
+  await page.evaluate(async b64 => {
+    const { leerPaqueteZip } = await import('/js/core/paquetes-zip.js');
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const p = await leerPaqueteZip(new File([bytes], 'prueba.paquete.zip', { type: 'application/zip' }));
+    await FB.Store.putPack({ id: p.id, datos: p.datos, archivos: p.archivos });
+  }, zip);
+  // Sigue con el de la dirección: guardarlo no lo pone en uso
+  await page.reload();
+  await page.waitForFunction(() => window.FB?.listo === true, null, { timeout: 45_000 });
+  expect(await page.evaluate(() => FB.Pack.id)).toBe('frikimalismo');
+
+  await abrirJuego(page, 'paquete=prueba-e2e');
   expect(await page.evaluate(() => FB.Pack.capas)).toEqual(['base', 'prueba-e2e']);
   await expect(page.locator('#logoTitle')).toHaveText('PRUEBA E2E');
   await expect(page.locator('#btnPlay')).toContainText('¡Vamos!');
@@ -124,49 +138,7 @@ test('importar un .paquete.zip, usarlo, exportarlo y borrarlo', async ({ page })
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--tema-2').trim())).toBe('#00aa00');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('#menu .card')).backgroundImage)).toMatch(/blob:.*#fondo\.svg/);
   expect(await page.evaluate(() => FB.ENEMY_TYPES.wander.name)).toBe('Zombi');
-
-  // Exportarlo: un .paquete.zip con lo mismo (sin el .js)
-  await abrirConfig(page, SERVIDOS + 1);
-  const descarga = page.waitForEvent('download');
-  await page.locator('#gamePackList .row[data-pack="prueba-e2e"] button[title="Exportar .paquete.zip"]').click();
-  const d = await descarga;
-  expect(d.suggestedFilename()).toBe('prueba-e2e.paquete.zip');
-  const z = await JSZip.loadAsync(await (await import('node:fs/promises')).readFile(await d.path()));
-  expect(Object.keys(z.files).filter(n => !z.files[n].dir).sort()).toEqual(['img/fondo.svg', 'logo.svg', 'paquete.json', 'tema.css', 'textos/es.json']);
-
-  // El que está en uso no se puede borrar: se cambia a otro y se borra desde él
-  await expect(page.locator('#gamePackList .row[data-pack="prueba-e2e"] button[title="Borrar el paquete"]')).toHaveCount(0);
-  await page.locator('#gamePackList .row[data-pack="frikimalismo"] button.play').click();
-  await page.waitForFunction(() => window.FB?.listo === true && FB.Pack.id === 'frikimalismo', null, { timeout: 45_000 });
-  await expect(page).toHaveURL(/[?&]paquete=frikimalismo/);
-  await abrirConfig(page, SERVIDOS + 1);
-  page.once('dialog', dlg => dlg.accept());
-  await page.locator('#gamePackList .row[data-pack="prueba-e2e"] button[title="Borrar el paquete"]').click();
-  await expect(page.locator('#gamePackList .row')).toHaveCount(SERVIDOS);
-  await expect(page.locator('#logoTitle')).toHaveText('FRIKIBOMBER');
   expect(errores).toEqual([]);
-});
-
-test('un paquete no válido no se importa y se dice por qué', async ({ page }) => {
-  await abrirJuego(page);
-  await abrirConfig(page);
-  await page.locator('#gamePackIn').setInputFiles(await paqueteDePrueba({ reglas: { lives: 'muchas' } }));
-  await expect(page.locator('#toast')).toContainText('Paquete no válido');
-  await expect(page.locator('#toast')).toContainText('reglas.lives');
-  await page.locator('#gamePackIn').setInputFiles(await paqueteDePrueba({ id: 'frikimalismo' }));
-  await expect(page.locator('#toast')).toContainText('Ya hay un paquete incluido');
-  await page.locator('#gamePackIn').setInputFiles(await paqueteDePrueba({ hereda: 'no-existe' }));
-  await expect(page.locator('#toast')).toContainText('No hay ningún paquete «no-existe»');
-  await expect(page.locator('#gamePackList .row')).toHaveCount(SERVIDOS);
-});
-
-test('elegir otro paquete en Configuración lo pone en la URL', async ({ page }) => {
-  await abrirJuego(page);
-  await abrirConfig(page);
-  await page.locator('#gamePackList .row[data-pack="base"] button.play').click();
-  await page.waitForFunction(() => window.FB?.listo === true && FB.Pack.id === 'base', null, { timeout: 45_000 });
-  await expect(page).toHaveURL(/[?&]paquete=base/);
-  expect(new URL(page.url()).searchParams.get('semilla')).toBe('1');   // el resto de la URL se conserva
 });
 
 test('?paquete=aquila: regalos de colores, caras del paquete, muros hechos con código y Papá Noel con su campana', async ({ page }) => {

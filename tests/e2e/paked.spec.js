@@ -132,17 +132,6 @@ test('abrir un paquete incluido: se puede exportar, y para guardarlo en el juego
   expect(errores).toEqual([]);
 });
 
-test('desde el juego: Configuración → Paquete → «Editar en PakEd»', async ({ page }) => {
-  await page.goto('/juego.html?paquete=base&semilla=1&prueba');
-  await page.waitForFunction(() => window.FB?.listo === true, null, { timeout: 45_000 });
-  await page.locator('#btnConfig').click();
-  await page.locator('#gamePackList .row[data-pack="base"] button[title="Editar en PakEd"]').click();
-  await page.waitForURL(/paked\.html\?abrir=base/);
-  await listo(page);
-  expect(await page.evaluate(() => PakEd.S.datos.id)).toBe('base');
-  await expect(page.locator('#titPaquete')).toContainText('Base');
-});
-
 test('quitar trajes, dejar fuera enemigos y objetos, y cambiar un modelo hecho con código', async ({ page }) => {
   const errores = vigilarErrores(page);
   await nuevo(page, 'Sin Cosas');

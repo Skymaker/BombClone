@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Caras y paquetes</title>
+<title>Caras y paquetes de caras</title>
 <!-- Las fuentes, el tema y el nombre del juego los pone el paquete activo (js/web/paquete.js) -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
@@ -99,16 +99,16 @@
 </head>
 <body>
 <div class="top">
-  <h1><i data-ic="smile"></i> Caras y paquetes</h1>
+  <h1><i data-ic="smile"></i> Caras y paquetes de caras</h1>
   <a href="juego.html"><i data-ic="play"></i> Volver al juego</a>
 </div>
 
 <section class="card">
-  <h2>Paquetes</h2>
-  <p class="hint">Cada paquete es un reparto completo con sus caras: el jugador, <span id="castNames">y los enemigos</span>. El juego usa el paquete <b>en uso</b> y cambia a todos los personajes a la vez.</p>
+  <h2>Paquetes de caras</h2>
+  <p class="hint">Cada paquete de caras es un reparto completo con sus caras: el jugador, <span id="castNames">y los enemigos</span>. El juego usa el paquete de caras <b>en uso</b> y cambia a todos los personajes a la vez.</p>
   <div id="packList"></div>
   <div class="row2">
-    <button class="btn" id="btnPackNew"><i data-ic="plus"></i> Nuevo paquete</button>
+    <button class="btn" id="btnPackNew"><i data-ic="plus"></i> Nuevo paquete de caras</button>
     <button class="btn sec" id="btnPackImport"><i data-ic="folder"></i> Importar (.zip)</button>
   </div>
   <p class="hint">Al importar un paquete exportado desde aquí se recupera el reparto entero; un .zip cualquiera de imágenes se convierte en un paquete nuevo con esas caras.</p>
@@ -116,7 +116,7 @@
 
 <section class="card" id="packEdit">
   <div class="packHead">
-    <input id="packName" maxlength="40" title="Nombre del paquete">
+    <input id="packName" maxlength="40" title="Nombre del paquete de caras">
     <button class="btn small" id="btnPackUse" style="width:auto;padding:10px 12px"><i data-ic="check"></i> Usar en el juego</button>
   </div>
   <div class="row2">
@@ -395,7 +395,7 @@ function renderPacks() {
     const del = document.createElement('button');
     del.innerHTML = ic('trash'); del.className = 'del';
     del.disabled = FS.P.packs.length < 2;
-    del.title = del.disabled ? 'No se puede borrar: es el único paquete' : `Borrar «${p.name}»`;
+    del.title = del.disabled ? 'No se puede borrar: es el único paquete de caras' : `Borrar «${p.name}»`;
     del.setAttribute('aria-label', del.title);
     del.onclick = ev => { ev.stopPropagation(); deletePack(p); };
     row.append(thumbs, name, use, del);
@@ -441,21 +441,21 @@ $('#btnPackCopy').onclick = async () => {
   const p = { ...structuredClone(src), id: uid('pack'), name: uniquePackName(src.name + ' (copia)'), created: Date.now() };
   FS.P.packs.push(p); await save();
   selectPack(p.id);
-  toast('Paquete duplicado: las caras son las mismas, el reparto se puede cambiar por separado');
+  toast('Paquete de caras duplicado: las caras son las mismas, el reparto se puede cambiar por separado');
 };
 $('#btnPackDel').onclick = () => deletePack(pack());
 // Borra un paquete (no sus caras). Siempre queda al menos uno; si era el que usa el juego, pasa a usarse el primero
 async function deletePack(p) {
-  if (FS.P.packs.length < 2) return toast('No se puede borrar el único paquete');
+  if (FS.P.packs.length < 2) return toast('No se puede borrar el único paquete de caras');
   const enUso = FS.P.active === p.id;
-  if (!confirm(`¿Borrar el paquete «${p.name}»?\nLas caras no se borran: siguen en «Otras caras».`
+  if (!confirm(`¿Borrar el paquete de caras «${p.name}»?\nLas caras no se borran: siguen en «Otras caras».`
     + (enUso ? '\nEs el que usa el juego: pasará a usarse otro.' : ''))) return;
   FS.P.packs = FS.P.packs.filter(x => x !== p);
   if (enUso) FS.P.active = FS.P.packs[0].id;
   if (FS.sel === p.id) FS.sel = FS.P.active;
   await save(); renderAll();
   const activo = FS.P.packs.find(x => x.id === FS.P.active);
-  toast(enUso ? `Paquete borrado. El juego usa ahora «${esc(activo.name)}»` : 'Paquete borrado', enUso);
+  toast(enUso ? `Paquete de caras borrado. El juego usa ahora «${esc(activo.name)}»` : 'Paquete de caras borrado', enUso);
 }
 
 /* --- Reparto --- */
@@ -685,7 +685,7 @@ async function exportPack(p) {
     const reparto = { player: slotOut(p.cast.player), enemies: Object.fromEntries(Object.keys(ENEMY_TYPES).map(t => [t, slotOut(p.cast.enemies[t])])) };
     zip.file('paquete.json', JSON.stringify({ tipo: 'paquete-caras', version: 1, nombre: p.name, reparto, caras: [...files.values()] }, null, 2));
     downloadBlob(await zip.generateAsync({ type: 'blob' }), (slug(p.name) || 'paquete') + '.caras.zip');
-    toast(`${ic('check')} Paquete exportado`, true);
+    toast(`${ic('check')} Paquete de caras exportado`, true);
   } catch (e) { toast('No se pudo exportar: ' + e.message); }
 }
 $('#btnPackExport').onclick = () => exportPack(pack());
@@ -732,7 +732,7 @@ async function importPack(file) {
   selectPack(p.id);
   const extra = [repeated && (repeated === 1 ? '1 cara ya estaba' : `${repeated} caras ya estaban`),
                  bad && (bad === 1 ? '1 imagen no válida' : `${bad} imágenes no válidas`)].filter(Boolean).join(' · ');
-  toast(`Paquete «${p.name}» importado: ${p.faces.length === 1 ? '1 cara' : p.faces.length + ' caras'}` + (extra ? ` (${extra})` : ''));
+  toast(`Paquete de caras «${p.name}» importado: ${p.faces.length === 1 ? '1 cara' : p.faces.length + ' caras'}` + (extra ? ` (${extra})` : ''));
 }
 $('#btnPackImport').onclick = () => $('#packIn').click();
 $('#packIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importPack(f); };

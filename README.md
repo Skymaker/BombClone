@@ -2,7 +2,17 @@
 
 Motor de juego web tipo Bomberman en 3D, jugable en el navegador (también en el móvil y en realidad aumentada), con caras
 de personajes hechas a partir de fotos. **El motor no tiene marca**: el nombre, el aspecto, los personajes, los textos,
-los modelos, los sonidos y los niveles salen de un **paquete de personalización**. Con el proyecto vienen tres:
+los modelos, los sonidos y los niveles salen de un **paquete de personalización**.
+
+Hay tres clases de paquetes:
+
+- **Paquetes de personalización**: cambian el juego completo (nombre, aspecto, personajes, textos, modelos, sonidos y
+  niveles incluidos). Se elige solo en la dirección (`?paquete=<id>`); desde el juego no se cambia, ni se descarga ni
+  se carga otro.
+- **Paquetes de caras**: cambian las caras del jugador y de los enemigos (`caras.html`, archivos `.caras.zip`).
+- **Paquetes de niveles**: añaden niveles al juego (Configuración → Paquetes de niveles, archivos `.niveles.zip`).
+
+Paquetes de personalización incluidos:
 
 | Paquete | Juego | Para quién | Dirección |
 |---|---|---|---|
@@ -30,7 +40,7 @@ se publica tal cual. Three.js se carga desde CDN.
 - `herramientas/paquete-aquila/` — scripts de Python que generan los recursos del paquete `aquila`.
 - `ejemplos/` — pruebas de diseño sueltas (cuerpos, jefe, llamas, muros, logo, interfaz).
 - `docs/` — formatos de paquete ([paquete.schema.json](docs/paquete.schema.json)), nivel
-  ([nivel.schema.json](docs/nivel.schema.json)) y grupo de niveles ([grupo-niveles.schema.json](docs/grupo-niveles.schema.json)),
+  ([nivel.schema.json](docs/nivel.schema.json)) y paquete de niveles ([grupo-niveles.schema.json](docs/grupo-niveles.schema.json)),
   modelos 3D ([MODELOS.md](docs/MODELOS.md)), pruebas ([PRUEBAS.md](docs/PRUEBAS.md)) y especificación del editor de
   niveles externo ([ESPEC-EDITOR.md](docs/ESPEC-EDITOR.md)).
 - `tests/` — pruebas unitarias y de navegador.
@@ -67,10 +77,11 @@ npm run test:e2e
 - Según el nivel, se gana eliminando a los enemigos, llegando además a la salida o consiguiendo antes la llave.
 - El menú principal tiene **Jugar**, **Cómo jugar**, **Configuración** y el **carrusel de niveles**: el nivel elegido en el
   centro (vista previa del mapa y nombre) y sus vecinos cortados a los lados. Se cambia deslizando, con las flechas o
-  tocando un lado; tocar el del centro o Intro lo juega. Orden: niveles del paquete, los de los grupos activos y los
+  tocando un lado; tocar el del centro o Intro lo juega. Orden: niveles del paquete, los de los paquetes de niveles activos y los
   sueltos (del más reciente al más antiguo). Se recuerda el último. Al ganar, **Siguiente nivel** pasa al siguiente.
-- **Configuración**: mejoras aleatorias, sonido, efecto de la explosión (si el paquete ofrece varios), pantalla completa, fondo, paquete de personalización, reparto de caras,
-  la lista de niveles (exportar, borrar, con su dificultad), importar y los grupos de niveles.
+- **Configuración**: mejoras aleatorias, sonido, efecto de la explosión (si el paquete ofrece varios), pantalla completa, fondo, paquetes de caras,
+  la lista de niveles (exportar, borrar, con su dificultad), importar y los paquetes de niveles. El paquete de personalización
+  no aparece: es el de la dirección.
 - **Fondo**: el degradado (con selector de color), los fondos del paquete o imágenes propias con **Subir imagen** (se
   reducen a 1920 px, se recomprimen en WebP o JPEG y se guardan en el dispositivo). En realidad aumentada no hay fondo.
 - La pausa tiene continuar, reiniciar, pantalla completa y volver al menú.
@@ -118,10 +129,11 @@ El motor tiene cuatro comportamientos; cada paquete les da nombre, color, cara, 
   y cada uno muestra solo sus piezas (accesorio del enemigo o traje del jugador).
 - La cara va en **tarjeta** (sobre los hombros) o **recortada** (sin marco, con borde de pegatina). Los paquetes pueden
   traer caras propias para el jugador y cada enemigo.
-- **`caras.html`**: un reparto es una temática completa (cara, color y estilo del jugador y de cada enemigo, y el traje).
-  El juego usa el reparto en uso (botón «Personajes: …» del menú). **Nueva cara**: cámara o foto, se quita el fondo con
-  MediaPipe y se encuadra. Los repartos se exportan como `<nombre>.caras.zip` (`paquete.json` y `caras/*.png`, cada PNG
-  con su marca de nombre e id para no duplicarse al importar) y se importan; un `.zip` de imágenes también vale.
+- **`caras.html`** (Caras y paquetes de caras): un **paquete de caras** es un reparto completo (cara, color y estilo
+  del jugador y de cada enemigo, y el traje). El juego usa el paquete de caras en uso (botón «Personajes: …» del menú).
+  **Nueva cara**: cámara o foto, se quita el fondo con MediaPipe y se encuadra. Los paquetes de caras se exportan como
+  `<nombre>.caras.zip` (`paquete.json` y `caras/*.png`, cada PNG con su marca de nombre e id para no duplicarse al
+  importar) y se importan; un `.zip` de imágenes también vale. Se pueden borrar todos menos el último.
 - Cada nivel puede fijar sus propias caras y reglas (`skins` y `rules`).
 
 ### Realidad aumentada
@@ -139,10 +151,10 @@ Un paquete es una carpeta con un `paquete.json` (formato en [docs/paquete.schema
 plantilla comentada en [paquetes/vacio/](paquetes/vacio/LEEME.md)) que **hereda** de otro paquete lo que no trae.
 Solo datos, CSS, imágenes y sonidos: nada de código.
 
-- El paquete va **siempre en la dirección** (`juego.html?paquete=<id>`). Sin él, o con uno que no carga, la página
-  muestra «Falta Paquete de Personalización» con enlaces a los que hay. Los enlaces entre páginas lo conservan.
-- En **Configuración → Paquete** se cambia de paquete, se **importan** `.paquete.zip` (quedan en el dispositivo), se
-  exportan y se borran los importados.
+- El paquete va **siempre en la dirección** (`juego.html?paquete=<id>`) y **solo ahí** se elige: el juego no tiene
+  opciones para cambiarlo, descargarlo ni cargar otro. Sin él, o con uno que no carga, la página muestra «Falta Paquete
+  de Personalización» con enlaces a los que hay. Los enlaces entre páginas lo conservan.
+- Los paquetes que PakEd **guarda en el juego** quedan en el navegador y se abren igual, con su id en la dirección.
 - Un nivel guarda con qué paquete se hizo; si se juega con otro, cada enemigo u objeto que no exista se cambia por el
   que hace lo mismo (o se quita) y se avisa.
 - **Modelos 3D**: cada pieza (personaje, bomba, llama, bloque, objeto, llave, salida y muros) puede ser un `.glb` o un
@@ -161,14 +173,14 @@ Solo datos, CSS, imágenes y sonidos: nada de código.
 
 ### PakEd
 
-`paked.html` (o Configuración → Paquete → *Crear o editar paquetes*) edita un paquete sin tocar el JSON: ficha,
+`paked.html` edita un paquete de personalización sin tocar el JSON: ficha,
 identidad y logo, colores y letra, textos, reglas y mejoras, jugador y trajes, enemigos y objetos (también nuevos, o
 fuera del paquete), caras, modelos (el hecho con código, que se copia y se cambia —colores, texturas dibujadas y variantes de color de
 cada material—, y el `.glb`, con vista 3D), muros (también los materiales de su modelo hecho con código), accesorios y
 piezas de traje sacados del modelo del personaje,
 suelo, fondos, iconos, sonidos y grupos de niveles, y un apartado *Avanzado* con el `paquete.json` tal cual. Cada campo
 vacío toma el valor heredado, que se ve como sugerencia. Comprueba el paquete mientras se edita, lo **exporta** como
-`.paquete.zip`, lo **guarda en el juego** del navegador y lo **prueba** en una vista previa. Abre los paquetes del juego
+`.paquete.zip`, lo **guarda en el juego** del navegador (se abre con `juego.html?paquete=<id>`) y lo **prueba** en una vista previa. Abre los paquetes del juego
 (`paked.html?abrir=<id>`) y archivos `.paquete.zip`; lo que se edita se guarda solo en el navegador.
 
 ### `base` — Bombas 3D
@@ -243,8 +255,8 @@ El juego con los guiños a Frikimalismo FM.
 - Los niveles de un paquete no se editan ni se borran; se pueden desactivar y exportar como `.niveles.zip` (al
   importarlo, pasan a ser propios).
 - Los niveles propios se meten importando un `.zip`, un `.json` o un `.niveles.zip`.
-- **Grupos de niveles** (Configuración → Paquetes de niveles): crear, renombrar, borrar (no borra sus niveles), elegir
-  sus niveles y activarlos o desactivarlos; un nivel puede estar en varios. Exportar un grupo genera
+- **Paquetes de niveles** (Configuración → Paquetes de niveles): crear, renombrar, borrar (no borra sus niveles), elegir
+  sus niveles y activarlos o desactivarlos; un nivel puede estar en varios. Exportar un paquete de niveles genera
   `<nombre>.niveles.zip` (`grupo.json` y cada nivel en `niveles/NN-nombre/`, formato en
   [grupo-niveles.schema.json](docs/grupo-niveles.schema.json)).
 
@@ -272,6 +284,6 @@ visor 3D: `juego.html?preview=1` en un iframe, que monta los niveles que recibe 
 
 - Sin compilar ni dependencias en tiempo de ejecución salvo Three.js (CDN); las de `package.json` son solo para las pruebas.
 - Los iconos son SVG propios (sin emojis), en `js/core/iconos.js`; los paquetes pueden añadir los suyos.
-- Los datos del usuario (niveles, caras, fondos, paquetes importados) se guardan en IndexedDB.
+- Los datos del usuario (niveles, caras, fondos, paquetes guardados desde PakEd) se guardan en IndexedDB.
 
 Licencia: ver [LICENSE](LICENSE).

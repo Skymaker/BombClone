@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#151a2e">
-<title>PakEd — Editor de paquetes</title>
+<title>PakEd — Editor de paquetes de personalización</title>
 <!-- PakEd: editor de paquetes de personalización (paquete.json y sus archivos). No necesita ?paquete: edita uno. -->
 <style>
   :root{--fondo:#11142a;--panel:#1b2040;--fila:#252b52;--borde:#3a4275;--texto:#eef0ff;--suave:#a9b0d6;--acento:#ffb703;
@@ -143,7 +143,7 @@
 </head>
 <body>
 <header class="barra">
-  <h1>PakEd <small>editor de paquetes</small></h1>
+  <h1>PakEd <small>editor de paquetes de personalización</small></h1>
   <span id="titPaquete"></span>
   <div class="acciones">
     <button id="btnNuevo" type="button">Nuevo</button>
@@ -168,7 +168,7 @@
 
 <dialog id="dlgNuevo">
   <form method="dialog" id="formNuevo">
-    <h2>Paquete nuevo</h2>
+    <h2>Paquete de personalización nuevo</h2>
     <div class="campo"><label for="nuevoNombre">Nombre</label><input id="nuevoNombre" required placeholder="Mi juego"></div>
     <div class="campo"><label for="nuevoId">id</label><input id="nuevoId" required pattern="[a-z0-9][a-z0-9\-]{0,63}" placeholder="mi-juego">
       <div class="nota">Minúsculas, números y guiones. Es también el nombre de su carpeta y lo que va en <code>?paquete=</code>.</div></div>
@@ -179,7 +179,7 @@
 </dialog>
 
 <dialog id="dlgAbrir">
-  <h2>Abrir un paquete</h2>
+  <h2>Abrir un paquete de personalización</h2>
   <p class="nota">Del juego (incluidos e importados en este navegador) o un archivo <code>.paquete.zip</code>.</p>
   <div class="lista" id="abrirLista"></div>
   <div class="botones">

@@ -45,7 +45,8 @@ tests/
     caras        caras.html: importar y exportar un paquete .caras.zip
     interfaz     menús, pausa, controles por dispositivo y capturas (@captura); en ordenador y en móvil
     paquetes     ?paquete=base (juego neutro), sin paquete («Falta Paquete de Personalización»), enlaces entre
-                 páginas con el paquete, importar/usar/exportar/borrar un .paquete.zip, rechazar uno inválido
+                 páginas con el paquete, un paquete guardado desde PakEd se abre por la dirección, Configuración sin
+                 apartado de paquete de personalización
     visor        el visor ?preview=1 para el editor de niveles externo
     paked        PakEd: crear y editar un paquete, exportarlo, probarlo en el juego, errores, abrir uno incluido;
                  quitar trajes, dejar fuera enemigos y objetos, copiar y cambiar un modelo hecho con código y su .glb

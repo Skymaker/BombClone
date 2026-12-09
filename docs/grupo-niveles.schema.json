@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "grupo-niveles.schema.json",
-  "title": "Paquete de niveles (grupo.json de un .niveles.zip o de la carpeta niveles/<grupo>/ de un paquete de juego)",
+  "title": "Paquete de niveles (grupo.json de un .niveles.zip o de la carpeta niveles/<grupo>/ de un paquete de personalización)",
   "type": "object",
   "required": [
     "tipo",

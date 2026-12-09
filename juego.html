@@ -291,12 +291,6 @@
     <button class="btn sec" id="btnSound"></button>
     <button class="btn sec" id="btnExplosion"></button>
     <button class="btn sec" id="btnFull"></button>
-    <h2 data-t="configuracion.paquete">Paquete</h2>
-    <p class="hint" data-t="configuracion.ayudaPaquete">El paquete pone el nombre, el aspecto, los personajes y los niveles incluidos.</p>
-    <div class="list" id="gamePackList"></div>
-    <button class="btn sec" id="btnGamePackImport"><i data-ic="folder"></i> <span data-t="configuracion.importarPaquete">Importar paquete</span></button>
-    <a class="btn sec" id="lnkPaked" href="paked.html" style="text-decoration:none"><i data-ic="palette"></i> <span data-t="configuracion.abrirPaked">Crear o editar paquetes (PakEd)</span></a>
-    <input type="file" id="gamePackIn" accept=".zip,application/zip,application/x-zip-compressed" hidden>
     <h2 data-t="configuracion.fondo">Fondo</h2>
     <div class="bgGrid" id="bgGrid"></div>
     <div class="bgColor" id="bgColorRow">
@@ -307,15 +301,15 @@
     <input type="file" id="bgFile" accept="image/*" hidden>
     <h2 data-t="configuracion.personajes">Personajes</h2>
     <button class="btn sec hidden" id="btnPack" title="Cambiar de paquete de caras"></button>
-    <a class="btn sec" href="caras.html" style="text-decoration:none"><i data-ic="smile"></i> <span data-t="configuracion.carasYPaquetes">Caras y paquetes</span></a>
+    <a class="btn sec" href="caras.html" style="text-decoration:none"><i data-ic="smile"></i> <span data-t="configuracion.carasYPaquetes">Caras y paquetes de caras</span></a>
     <h2 data-t="configuracion.niveles">Niveles</h2>
     <div class="list" id="levelList"></div>
     <button class="btn sec" id="btnImport"><i data-ic="folder"></i> <span data-t="configuracion.importar">Importar</span></button>
-    <p class="hint" data-t="configuracion.ayudaImportar">Importar admite un nivel (.zip o .json) o un paquete de niveles (.niveles.zip), que se añade como grupo.</p>
+    <p class="hint" data-t="configuracion.ayudaImportar">Importar admite un nivel (.zip o .json) o un paquete de niveles (.niveles.zip), que se añade a tus paquetes de niveles.</p>
     <h2 data-t="configuracion.paquetesDeNiveles">Paquetes de niveles</h2>
-    <p class="hint" data-t="configuracion.ayudaPaquetes">Los paquetes desactivados no salen en el carrusel del menú.</p>
+    <p class="hint" data-t="configuracion.ayudaPaquetes">Los paquetes de niveles desactivados no salen en el carrusel del menú.</p>
     <div class="list" id="groupList"></div>
-    <button class="btn sec" id="btnNewGroup"><i data-ic="plus"></i> <span data-t="configuracion.nuevoGrupo">Nuevo grupo</span></button>
+    <button class="btn sec" id="btnNewGroup"><i data-ic="plus"></i> <span data-t="configuracion.nuevoGrupo">Nuevo paquete de niveles</span></button>
     <button class="btn" id="btnConfigBack" style="margin-top:14px" data-t="configuracion.volver">Volver</button>
   </div>
 </div>
@@ -390,8 +384,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Pack, t, tHtml, aplicarTextos, SERVIDOS, IMPORTADOS, probarPaquete, conPaquete } from './js/web/paquete.js';   // el primero: carga el paquete activo
-import { leerPaqueteZip, paqueteZip } from './js/core/paquetes-zip.js';
+import { Pack, t, tHtml, aplicarTextos } from './js/web/paquete.js';   // el primero: carga el paquete activo
 import { modeloEnUso, explosionesDe } from './js/core/paquetes.js';
 import { EFECTOS_EXPLOSION } from './js/web/explosiones.js';
 import { construirModelo } from './js/web/modelo-codigo.js';
@@ -3206,67 +3199,9 @@ $('#bgFile').onchange = async e => {
 /* ---------- Configuración: niveles (exportar, editar, borrar) y grupos ---------- */
 let openGroup = null;   // grupo con la lista de niveles desplegada
 async function refreshConfig() {
-  await Promise.all([refreshGamePacks(), refreshLevelList(), refreshGroupList(), refreshPackButton(), refreshBackgroundConfig()]);
+  await Promise.all([refreshLevelList(), refreshGroupList(), refreshPackButton(), refreshBackgroundConfig()]);
 }
 
-/* ---------- Configuración: paquete de personalización ----------
-   Los incluidos (paquetes/index.json) y los importados (.paquete.zip, en IndexedDB). Elegir uno recarga la página con
-   ?paquete=<id>: el paquete se carga al arrancar, antes que nada, y siempre es el de la URL. */
-function usePack(id) {
-  location.replace(conPaquete(location.href, id));
-}
-async function refreshGamePacks() {
-  const list = $('#gamePackList');
-  const imported = await Store.listPacks().catch(() => []);
-  const all = [...SERVIDOS.map(s => ({ id: s.id, imported: false })), ...imported.filter(p => !SERVIDOS.some(s => s.id === p.id)).map(p => ({ id: p.id, imported: true, rec: p }))];
-  list.innerHTML = '';
-  for (const p of all) {
-    const datos = p.rec?.datos || await fetch(`${SERVIDOS.find(s => s.id === p.id).ruta}/paquete.json`).then(r => r.json()).catch(() => null);
-    const row = document.createElement('div');
-    row.className = 'row'; row.dataset.pack = p.id;
-    const name = document.createElement('span');
-    name.textContent = datos?.nombre || p.id;
-    const sub = document.createElement('small');
-    sub.textContent = [p.id, t(p.imported ? 'configuracion.paqueteImportado' : 'configuracion.paqueteIncluido'), p.id === Pack.id ? t('configuracion.paqueteEnUso') : ''].filter(Boolean).join(' · ');
-    name.appendChild(sub);
-    row.appendChild(name);
-    if (p.id !== Pack.id) rowButton(row, 'check', t('configuracion.usarPaquete'), () => usePack(p.id), 'play');
-    rowButton(row, 'pencil', t('configuracion.editarPaquete'), () => { location.href = `paked.html?abrir=${encodeURIComponent(p.id)}`; });
-    rowButton(row, 'download', t('configuracion.exportarPaquete'), async () => {
-      try { const { blob, name } = await exportGamePack(p); downloadBlob(blob, name); }
-      catch (e) { toast('Error al exportar: ' + e.message); }
-    });
-    if (p.imported && p.id !== Pack.id) rowButton(row, 'trash', t('configuracion.borrarPaquete'), async () => {
-      if (!confirm(t('configuracion.confirmarBorrarPaquete', { paquete: p.rec.datos.nombre || p.id }))) return;
-      await Store.deletePack(p.id);
-      refreshGamePacks();
-    });
-    list.appendChild(row);
-  }
-}
-// Solo esa capa (no lo que hereda): la de un incluido se descarga de su carpeta; la de un importado, de IndexedDB
-async function exportGamePack(p) {
-  if (p.imported) return paqueteZip(p.rec.datos, async r => p.rec.archivos[r] || null);
-  const ruta = SERVIDOS.find(s => s.id === p.id).ruta;
-  const datos = await (await fetch(`${ruta}/paquete.json`)).json();
-  return paqueteZip(datos, async r => { const res = await fetch(`${ruta}/${r}`).catch(() => null); return res?.ok ? res.blob() : null; });
-}
-$('#btnGamePackImport').onclick = () => $('#gamePackIn').click();
-$('#gamePackIn').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = '';
-  if (!f) return;
-  try {
-    const nuevo = await leerPaqueteZip(f);
-    if (SERVIDOS.some(s => s.id === nuevo.id)) throw new Error(t('configuracion.paqueteYaIncluido', { paquete: nuevo.id }));
-    await probarPaquete(nuevo.id, nuevo);   // que se pueda cargar de verdad (herencia, textos, niveles…) antes de guardarlo
-    await Store.putPack({ id: nuevo.id, datos: nuevo.datos, archivos: nuevo.archivos });
-    toast(t('configuracion.paqueteImportadoAviso', { paquete: nuevo.datos.nombre || nuevo.id }));
-    refreshGamePacks();
-  } catch (err) {
-    console.warn(err);
-    toast(t('configuracion.paqueteNoValido', { error: err.errores?.length ? `${err.message.split(':')[0]}: ${err.errores.slice(0, 3).join(' · ')}` : err.message }));
-  }
-};
 $('#btnConfig').onclick = () => { setScreen('config'); refreshConfig(); };
 $('#btnConfigBack').onclick = () => showMenu();
 const rowButton = (row, icon, title, fn, cls = '') => {
@@ -3333,7 +3268,7 @@ async function refreshGroupList() {
     const row = groupRow(P.name, `Incluido · ${Ls.length} niveles · dificultad ${Math.min(...D)} a ${Math.max(...D)}`, on,
       () => save(x => { x.builtinOff = on; }));
     rowButton(row, 'cards', 'Ver sus niveles', () => toggleOpen(P.id), openGroup === P.id ? 'play' : '');
-    rowButton(row, 'download', 'Exportar el paquete (.niveles.zip)', async () => {
+    rowButton(row, 'download', 'Exportar el paquete de niveles (.niveles.zip)', async () => {
       try { await exportGroupZip({ name: P.name, levels: Ls.map(L => L.id) }, async id => { const { id: _, ...L } = builtinLevel(id); return L; }); }
       catch (e) { toast('Error al exportar: ' + e.message); }
     });
@@ -3355,14 +3290,14 @@ async function refreshGroupList() {
     const row = groupRow(g.name, n === 1 ? '1 nivel' : `${n} niveles`, !g.off, () => update(g.id, x => { x.off = !x.off; }));
     rowButton(row, 'cards', 'Elegir sus niveles', () => toggleOpen(g.id), openGroup === g.id ? 'play' : '');
     rowButton(row, 'pencil', 'Renombrar', () => {
-      const nn = prompt('Nombre del grupo', g.name)?.trim();
+      const nn = prompt('Nombre del paquete de niveles', g.name)?.trim();
       if (nn) update(g.id, x => { x.name = nn.slice(0, 60); });
     });
-    rowButton(row, 'download', 'Exportar el grupo (.niveles.zip)', async () => {
+    rowButton(row, 'download', 'Exportar el paquete de niveles (.niveles.zip)', async () => {
       try { await exportGroupZip({ ...g, levels: g.levels.filter(id => exists.has(id)) }); } catch (e) { toast('Error al exportar: ' + e.message); }
     });
-    rowButton(row, 'trash', 'Borrar el grupo (no borra sus niveles)', () => {
-      if (!confirm(`¿Borrar el grupo "${g.name}"? Sus niveles no se borran.`)) return;
+    rowButton(row, 'trash', 'Borrar el paquete de niveles (no borra sus niveles)', () => {
+      if (!confirm(`¿Borrar el paquete de niveles «${g.name}»? Sus niveles no se borran.`)) return;
       update(g.id, (x, Gs2) => { Gs2.groups.splice(Gs2.groups.indexOf(x), 1); });
     });
     if (openGroup !== g.id) continue;
@@ -3381,10 +3316,10 @@ async function refreshGroupList() {
     }
     list.appendChild(box);
   }
-  if (!Gs.groups.length) list.insertAdjacentHTML('beforeend', '<p class="hint">Crea grupos con tus niveles para jugarlos seguidos y compartirlos en un solo archivo (.niveles.zip).</p>');
+  if (!Gs.groups.length) list.insertAdjacentHTML('beforeend', '<p class="hint">Crea paquetes de niveles con tus niveles para jugarlos seguidos y compartirlos en un solo archivo (.niveles.zip).</p>');
 }
 $('#btnNewGroup').onclick = async () => {
-  const name = prompt('Nombre del grupo nuevo', 'Mis niveles')?.trim();
+  const name = prompt('Nombre del paquete de niveles nuevo', 'Mis niveles')?.trim();
   if (!name) return;
   const Gs = await loadGroups();
   const g = { id: uid('group'), name: uniqueGroupName(Gs, name.slice(0, 60)), levels: [], created: Date.now() };
@@ -3408,7 +3343,7 @@ $('#fileIn').onchange = async e => {
   if (!f) return;
   try {
     const { levels, group } = await importLevelsFile(f);
-    toast(group ? `Importado el grupo «${group.name}» (${levels.length} niveles)` : `Importado: ${levels[0].name}`);
+    toast(group ? `Importado el paquete de niveles «${group.name}» (${levels.length} niveles)` : `Importado: ${levels[0].name}`);
     if (group) openGroup = group.id;
     refreshConfig();
   } catch (err) { toast('Error al importar: ' + err.message); }

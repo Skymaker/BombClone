@@ -8,8 +8,8 @@ escribe, qué tiene que hacer y cómo habla con el juego. La referencia de parti
 
 - Aplicación web independiente (otro repositorio o carpeta), **solo para escritorio** (ratón y teclado; pantalla
   ancha), estática como el juego: HTML y módulos ES sin compilar.
-- Crea y edita **niveles** y **paquetes de niveles** para **cualquier paquete de juego** (el de Frikibomber, el neutro
-  `base` o uno de terceros). No edita paquetes de juego (textos, tema, modelos…): eso es otra herramienta.
+- Crea y edita **niveles** y **paquetes de niveles** para **cualquier paquete de personalización** (el de Frikibomber, el neutro
+  `base` o uno de terceros). No edita paquetes de personalización (textos, tema, modelos…): eso es otra herramienta.
 - Trabaja sin servidor propio: lo que guarda va al navegador (IndexedDB propia) y a archivos que descarga.
 
 ## 2. Entradas
@@ -47,14 +47,14 @@ Formatos (los mismos que importa el juego; esquemas en [nivel.schema.json](nivel
   motor, no de la marca).
 - **Paquete de niveles**: `.niveles.zip` con `grupo.json` (`{ tipo: "paquete-niveles", version: 1, nombre, niveles:
   [{ carpeta, nombre }] }`) y una carpeta por nivel con su `level.json`, `assets.json` y `assets/`.
-- **Carpeta `niveles/<grupo>/` de un paquete de juego**: lo mismo, desempaquetado, para ponerla en `paquetes/<id>/` y
+- **Carpeta `niveles/<grupo>/` de un paquete de personalización**: lo mismo, desempaquetado, para ponerla en `paquetes/<id>/` y
   nombrarla en `niveles` del `paquete.json`. Los niveles de un paquete aún **no** pueden llevar assets (el juego ignora
   su `assets.json`): el editor debe avisar si se exporta así un nivel con imágenes o modelos propios.
 
 Reglas para lo que escribe:
 
 - Ids: `level_<aleatorio>` (`uid('level')` de `js/core/util.js`). El prefijo `builtin-` es de los niveles incluidos en
-  un paquete: el juego cambia el id de los que se importan con él. Para niveles de un paquete de juego, ids estables
+  un paquete: el juego cambia el id de los que se importan con él. Para niveles de un paquete de personalización, ids estables
   con ese prefijo (`builtin-<paquete><nn>`), porque los récords y el «último nivel» se guardan por id.
 - Cada nivel lleva `paquete: { id, comportamientos: { tipo: comportamiento }, efectos: { tipo: efecto } }` (lo hace
   `anotarPaquete` de `js/core/nivel.js`). Así, jugado con otro paquete, cada tipo se cambia por el que hace lo mismo.
@@ -161,4 +161,4 @@ jsDelivr). Nunca de la rama principal sin fijar: un cambio del formato rompería
 
 ## 8. Fuera de alcance
 
-Editar paquetes de juego, caras (eso lo hace `caras.html`), modo móvil, edición colaborativa y servidor propio.
+Editar paquetes de personalización, caras (eso lo hace `caras.html`), modo móvil, edición colaborativa y servidor propio.

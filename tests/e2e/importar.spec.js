@@ -43,7 +43,7 @@ test('importar un nivel .json, exportarlo como .zip y volver a importarlo', asyn
 
 test('exportar el paquete incluido y reimportarlo como grupo propio', async ({ page }) => {
   const { nombre, zip } = await descargar(page, () =>
-    filaGrupo(page, 'Temporada 1').getByTitle('Exportar el paquete (.niveles.zip)').click());
+    filaGrupo(page, 'Temporada 1').getByTitle('Exportar el paquete de niveles (.niveles.zip)').click());
   expect(nombre).toBe('temporada-1.niveles.zip');
   const grupo = JSON.parse(await zip.file('grupo.json').async('string'));
   expect(grupo).toMatchObject({ tipo: 'paquete-niveles', version: 1, nombre: 'Temporada 1' });
@@ -52,7 +52,7 @@ test('exportar el paquete incluido y reimportarlo como grupo propio', async ({ p
 
   await subir(page, nombre, await zip.generateAsync({ type: 'nodebuffer' }), 'application/zip');
   // El nombre solo se desambigua frente a los grupos propios, no frente al paquete incluido
-  await expect(page.locator('#toast')).toContainText('Importado el grupo «Temporada 1» (11 niveles)');
+  await expect(page.locator('#toast')).toContainText('Importado el paquete de niveles «Temporada 1» (11 niveles)');
   await expect(page.locator('#groupList .row', { hasText: 'Temporada 1' })).toHaveCount(2);
   await expect(page.locator('#groupList .row', { hasText: 'Temporada 1' }).filter({ hasNotText: 'Incluido' })).toContainText('11 niveles');
   // Al importarlos dejan de ser «incluidos»: tienen ids propios

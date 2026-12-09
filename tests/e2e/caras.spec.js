@@ -23,7 +23,7 @@ test('importar un paquete .caras.zip con reparto y exportarlo igual', async ({ p
                enemies: { wander: { face: 'caras/02-azul.png' } } },
   }));
   await page.locator('#packIn').setInputFiles({ name: 'prueba.caras.zip', mimeType: 'application/zip', buffer: await zip.generateAsync({ type: 'nodebuffer' }) });
-  await expect(page.locator('#toast')).toContainText('Paquete «Prueba» importado: 2 caras');
+  await expect(page.locator('#toast')).toContainText('Paquete de caras «Prueba» importado: 2 caras');
   await expect(page.locator('#packName')).toHaveValue('Prueba');
 
   const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#btnPackExport').click()]);
