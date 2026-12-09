@@ -190,7 +190,7 @@
 <script type="module">
 import { Pack } from './js/web/paquete.js';   // el primero: carga el paquete activo
 import { uid, esc, slug } from './js/core/util.js';
-import { ENEMY_TYPES, PLAYER_COLOR, FACE_STYLES, COSTUMES, FACE_STYLE_ICON, COSTUME_ICON, DEFAULT_COSTUME } from './js/core/catalogo.js';
+import { ENEMY_TYPES, PLAYER_COLOR, PLAYER_FACE_STYLE, FACE_STYLES, COSTUMES, FACE_STYLE_ICON, COSTUME_ICON, DEFAULT_COSTUME } from './js/core/catalogo.js';
 import { ic } from './js/core/iconos.js';
 import { Store, emptyCast, loadPacks, savePacks, activePack } from './js/core/almacen.js';
 import { loadJSZip } from './js/core/zip.js';
@@ -318,8 +318,8 @@ const ZIP_FACES_MAX = 200;
    4. ESTADO Y PANTALLA
    ===================================================================== */
 const FACE_TARGETS = {
-  player: { name: 'Jugador', desc: 'Tu personaje', color: PLAYER_COLOR },
-  ...Object.fromEntries(Object.entries(ENEMY_TYPES).map(([k, v]) => [k, { name: v.name, desc: 'Enemigo · ' + v.desc, color: v.color }])),
+  player: { name: 'Jugador', desc: 'Tu personaje', color: PLAYER_COLOR, faceStyle: PLAYER_FACE_STYLE, estilo: 'player' },
+  ...Object.fromEntries(Object.entries(ENEMY_TYPES).map(([k, v]) => [k, { name: v.name, desc: 'Enemigo · ' + v.desc, color: v.color, faceStyle: v.faceStyle, estilo: v.comportamiento || k }])),
 };
 const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 // Segmentación multiclase: 0 fondo · 1 pelo · 2 piel del cuerpo · 3 piel de la cara · 4 ropa · 5 otros (gafas, gorros…)
@@ -348,6 +348,8 @@ const faceSlot = (t = FS.target, create = false) => {
   return c.enemies[t] || {};
 };
 const slotColor = (t = FS.target) => faceSlot(t).color || FACE_TARGETS[t].color;
+// Estilo de la cara: el elegido o, si no hay, el que pone el paquete del juego (jugador.estiloCara, enemigos.*.estiloCara)
+const slotStyle = (t = FS.target) => faceSlot(t).faceStyle || FACE_TARGETS[t].faceStyle || 'card';
 const faceUrl = id => {
   const a = FS.faces.get(id);
   if (!a) return null;
@@ -489,7 +491,7 @@ function segButtons(sel, options, current, onpick, icons = {}) {
 }
 function refreshStyleButtons() {
   const slot = faceSlot();
-  segButtons('#faceStyleSeg', FACE_STYLES, slot.faceStyle || 'card', async v => {
+  segButtons('#faceStyleSeg', FACE_STYLES, slotStyle(), async v => {
     faceSlot(FS.target, true).faceStyle = v; await save(); updatePreview();
   }, FACE_STYLE_ICON);
   segButtons('#costumeSeg', COSTUMES, slot.costume || DEFAULT_COSTUME, async v => {
@@ -498,12 +500,12 @@ function refreshStyleButtons() {
 }
 async function updatePreview() {
   const img = await loadAssetImage(faceSlot().face);
-  const x = $('#cardPreview').getContext('2d'), cut = faceSlot().faceStyle === 'cutout';
+  const x = $('#cardPreview').getContext('2d'), cut = slotStyle() === 'cutout';
   if (cut && img) {
     x.clearRect(0, 0, 256, 256);
     x.beginPath(); x.arc(128, 128, 120, 0, 7); x.fillStyle = slotColor(); x.globalAlpha = .45; x.fill(); x.globalAlpha = 1;
     drawCutout(x, img);
-  } else drawFaceCard(x, img, slotColor(), FS.target);
+  } else drawFaceCard(x, img, slotColor(), FACE_TARGETS[FS.target].estilo);
   $('#styleHint').textContent = !cut ? 'La cara va en una tarjeta sobre los hombros.'
     : img ? 'La cara va recortada, grande y delante del cuerpo. Queda mejor con «Quitar fondo».'
           : 'Elige o crea una cara: sin imagen se usa la tarjeta.';

@@ -182,7 +182,7 @@ test('?paquete=aquila: regalos de colores, caras del paquete, muros hechos con c
     const jefe = G.enemies.find(e => e.boss), elfo = G.enemies.find(e => e.type === 'chaser');
     return {
       colores: colores.size, muros: G.L.skins.blocks.wallStyle,
-      caraRecortada: G.player.mesh.userData.parts.card.userData.cutout,
+      caraRecortada: G.player.mesh.userData.parts.card.userData.cutout,   // Aquila usa la tarjeta por defecto
       jefe: nombres(jefe.mesh).filter(n => n.startsWith('acc_')).sort(),
       elfo: nombres(elfo.mesh).some(n => n === 'acc_caramelo_cara'),
       traje: nombres(G.player.mesh).some(n => n === 'traje_casual'),
@@ -190,7 +190,7 @@ test('?paquete=aquila: regalos de colores, caras del paquete, muros hechos con c
   });
   expect(r.colores).toBeGreaterThan(2);
   expect(r.muros).toBe('nieve');
-  expect(r.caraRecortada).toBe(true);
+  expect(r.caraRecortada).toBe(false);
   expect(r.jefe).toEqual(expect.arrayContaining(['acc_jefe', 'acc_jefe_cara', 'acc_jefe_traje']));
   expect(r.elfo && r.traje).toBe(true);
   await avanzar(page, 2);

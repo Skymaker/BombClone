@@ -38,7 +38,7 @@
   },
   "jugador": {
     "color": "#f1c27d",
-    "estiloCara": "cutout",
+    "estiloCara": "card",
     "cara": "caras/jugador.png",
     "traje": "basic",
     "trajes": [
@@ -76,7 +76,7 @@
       "desc": "Elfo despistado: va de un lado a otro haciendo sonar su cascabel",
       "icono": "cascabel",
       "color": "#2e9e4f",
-      "estiloCara": "cutout",
+      "estiloCara": "card",
       "cara": "caras/elfo-cascabel.png",
       "accesorio": "cascabel",
       "velocidad": 1.7
@@ -86,7 +86,7 @@
       "desc": "Elfo pícaro: te persigue con su bastón de caramelo (y esquiva las bombas)",
       "icono": "baston",
       "color": "#d62839",
-      "estiloCara": "cutout",
+      "estiloCara": "card",
       "cara": "caras/elfo-caramelo.png",
       "accesorio": "caramelo",
       "velocidad": 2.1
@@ -96,7 +96,7 @@
       "desc": "Elfo petardero: lanza petardos de su saco cuando te tiene a tiro",
       "icono": "saco",
       "color": "#2f6fd6",
-      "estiloCara": "cutout",
+      "estiloCara": "card",
       "cara": "caras/elfo-saco.png",
       "accesorio": "saco",
       "velocidad": 1.9
@@ -106,7 +106,7 @@
       "desc": "Jefe final: ocupa 2×2, aguanta 14 petardazos y, cada vez que toca su campana, lanza una oleada de petardos",
       "icono": "noel",
       "color": "#c8102e",
-      "estiloCara": "cutout",
+      "estiloCara": "card",
       "cara": "caras/papa-noel.png",
       "accesorio": "jefe",
       "velocidad": 1.6,
