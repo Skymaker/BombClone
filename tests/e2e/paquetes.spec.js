@@ -57,7 +57,7 @@ for (const [caso, url, motivo] of [
   expect(await page.evaluate(() => window.FB)).toBeUndefined();
   expect(errores.join('\n')).toContain('Falta Paquete de Personalización');
   // Los enlaces abren la misma página con cada paquete
-  await expect(aviso.getByRole('link')).toHaveText(['Frikimalismo', 'X-mas Crackers', 'Star Wars', 'Base']);
+  await expect(aviso.getByRole('link')).toHaveText(['Frikimalismo', 'X-mas Crackers', 'Space Wars', 'Base']);
   await aviso.getByRole('link', { name: 'Base' }).click();
   await expect(page).toHaveURL(/[?&]paquete=base/);
   await expect(page.locator('#faltaPaquete')).toHaveCount(0);
@@ -169,11 +169,11 @@ test('?paquete=aquila: regalos de colores, caras del paquete, muros hechos con c
   expect(errores).toEqual([]);
 });
 
-test('?paquete=starwars: hereda de frikimalismo, muros de laberinto y cajas de carga pequeñas giradas un poco', async ({ page }) => {
+test('?paquete=spacewars: hereda de frikimalismo, muros de estructura, contenedores girados y la ropa de cada personaje', async ({ page }) => {
   const errores = vigilarErrores(page);
-  await abrirJuego(page, 'paquete=starwars');
-  expect(await page.evaluate(() => FB.Pack.capas)).toEqual(['base', 'frikimalismo', 'starwars']);
-  const nivel = await page.evaluate(() => FB.BUILTIN_PACK.levels[0]);
+  await abrirJuego(page, 'paquete=spacewars');
+  expect(await page.evaluate(() => FB.Pack.capas)).toEqual(['base', 'frikimalismo', 'spacewars']);
+  const nivel = await page.evaluate(() => FB.BUILTIN_PACK.levels.find(l => new Set(l.enemies.map(e => e.type)).size >= 3));
   await jugar(page, nivel);
   const r = await page.evaluate(() => {
     const G = FB.G, nombres = new Set(), giros = [];
@@ -183,13 +183,22 @@ test('?paquete=starwars: hereda de frikimalismo, muros de laberinto y cajas de c
       giros.push(m.rotation.y);
       m.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); lado = o.geometry.boundingBox.max.x - o.geometry.boundingBox.min.x; } });
     }
-    return { muro: [...nombres], lado, giros };
+    // Ropa: la imagen del material 'ropa' del cuerpo de cada personaje
+    const ropa = mesh => { let src = null; mesh.getObjectByName('cuerpo').traverse(o => { if (o.isMesh && !src) src = o.material.map?.image?.src; }); return src?.split('/').pop(); };
+    const enemigos = Object.fromEntries(G.enemies.map(e => [e.type, ropa(e.mesh)]));
+    const piezas = [];
+    G.player.mesh.traverse(o => piezas.push(o.name));
+    return { muro: [...nombres], lado, giros, jugador: ropa(G.player.mesh), enemigos, piezas };
   });
-  expect(r.muro).toEqual(['muro_laberinto']);
+  expect(r.muro.every(n => n.startsWith('muro_estructura'))).toBe(true);
   expect(r.lado).toBeCloseTo(0.72, 2);
   // Caben en su casilla al girar (como mucho 15°) y no van todas igual
   expect(Math.max(...r.giros.map(Math.abs))).toBeLessThanOrEqual(Math.PI / 12 + 1e-6);
   expect(new Set(r.giros.map(g => g.toFixed(3))).size).toBeGreaterThan(5);
+  // El cuerpo de Kenney, con las piezas que anima el juego y la ropa de cada uno
+  expect(r.piezas).toEqual(expect.arrayContaining(['cuerpo', 'piernaI', 'piernaD', 'brazoI', 'brazoD', 'antebrazoI', 'antebrazoD']));
+  expect(r.jugador).toBe('adventurer.png');
+  expect(r.enemigos).toEqual({ wander: 'skater-masculine.png', chaser: 'cyborg-feminine.png', bomber: 'skater-feminine.png' });
   await avanzar(page, 2);
   expect(errores).toEqual([]);
 });

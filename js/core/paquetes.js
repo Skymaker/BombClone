@@ -65,7 +65,11 @@ function recorrerRutas(P, fn) {
   }
   (Array.isArray(P.muros) ? P.muros : []).forEach((m, i) => { campo(m, 'modelo', `muros[${i}].modelo`, 'modelo'); campo(m, 'codigo', `muros[${i}].codigo`, 'codigo'); });
   campo(P.jugador, 'cara', 'jugador.cara', 'imagen');
-  for (const [k, e] of Object.entries(esObj(P.enemigos) ? P.enemigos : {})) campo(e, 'cara', `enemigos.${k}.cara`, 'imagen');
+  campo(P.jugador, 'ropa', 'jugador.ropa', 'imagen');
+  for (const [k, e] of Object.entries(esObj(P.enemigos) ? P.enemigos : {})) {
+    campo(e, 'cara', `enemigos.${k}.cara`, 'imagen');
+    campo(e, 'ropa', `enemigos.${k}.ropa`, 'imagen');
+  }
   campo(P.suelo, 'imagen', 'suelo.imagen', 'imagen');
   (Array.isArray(P.fondos) ? P.fondos : []).forEach((f, i) => campo(f, 'imagen', `fondos[${i}].imagen`, 'imagen'));
   for (const k of Object.keys(esObj(P.iconos) ? P.iconos : {})) campo(P.iconos, k, `iconos.${k}`, 'svg');

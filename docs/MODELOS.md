@@ -50,6 +50,10 @@ El juego los carga al arrancar.
   delante al andar, más cuando su brazo va adelante. El modelo ya trae los codos un poco doblados.
 - Material **`piel`**: se pinta con el color de cada personaje (en el modelo actual, la camisa y las mangas).
   El resto se queda como está: material `ropa`, con una textura de paleta (32 × 32 px, 16 colores en cuadros de 8 px).
+  Si el paquete da una `ropa` al jugador o a un enemigo (`jugador.ropa`, `enemigos.<tipo>.ropa`: una imagen), esa
+  imagen pasa a ser la textura del material `ropa` de su cuerpo, con la UV del modelo. Así cada personaje lleva su
+  ropa con un solo cuerpo (el paquete `spacewars` lo hace con las pieles de los personajes de Kenney).
+  Un modelo puede no tener material `piel`: entonces el color del personaje no cambia el cuerpo.
 - Accesorios: el juego deja solo el que toca y quita los demás.
   - `acc_troll`: mochila bomba del Troll (dentro de `cuerpo`, para que bote con él).
   - `acc_jefe`: bastón con micrófono de podcast del jefe final. El modelo no lo trae: lo hace el juego (`makeStaffMic`)

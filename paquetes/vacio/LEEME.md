@@ -66,13 +66,15 @@ que siguen su propio formato). No se admite JavaScript en un paquete: solo datos
   piezas del modelo enseña (`pieza`) y qué dibujo lleva en el pecho (`emblema`: texto corto o imagen). Para añadir
   trajes, copia el bloque. `"seleccionable": false` lo quita de los que se pueden elegir; `"quitar": true` quita uno
   heredado (el básico, `basic`, no se puede quitar). `cara`: imagen de la cara por defecto (`.png` con el fondo
-  transparente); la que elija el jugador en «Caras» la sustituye.
+  transparente); la que elija el jugador en «Caras» la sustituye. `ropa`: imagen que sustituye la textura del material
+  `ropa` del cuerpo (con la UV del modelo), para que el jugador lleve otra ropa que los enemigos.
 - **enemigos**: los cuatro huecos que hoy reconocen los niveles. La clave (`wander`, `chaser`, `bomber`, `boss`) y el
   `comportamiento` son técnicos:
   - `vagabundo`: deambula; `perseguidor`: va a por el jugador y esquiva bombas; `bombardero`: pone bombas cuando
     tiene al jugador a tiro; `jefe`: ocupa 2 × 2 casillas y lanza oleadas de bombas (sus `ajustes`).
   - `accesorio`: piezas del modelo del personaje que lleva (antenas, cuernos, mochila…).
   - `cara`: imagen de su cara por defecto, como la del jugador.
+  - `ropa`: textura de su cuerpo, como la del jugador.
 - **objetos**: igual, con su `efecto` técnico. `aviso` (solo la moneda) es el letrero grande al cogerla.
   El reloj de arena es `especial`: solo lo suelta el jefe, no se pone en los niveles.
   En enemigos y objetos, `"incluir": false` deja uno (también heredado) fuera del juego; la llave no se puede dejar fuera.

@@ -1,0 +1,30 @@
+{
+  "formato": "paquete-juego",
+  "version": 1,
+  "id": "spacewars",
+  "nombre": "Space Wars",
+  "autor": "Modelos de Kenney (www.kenney.nl, CC0)",
+  "descripcion": "Frikimalismo en una estación espacial: muros de estructura, contenedores que se rompen y personajes de Kenney.",
+  "motorMinimo": "1.0",
+  "hereda": "frikimalismo",
+  "jugador": {
+    "ropa": "ropa/adventurer.png"
+  },
+  "enemigos": {
+    "wander": { "ropa": "ropa/skater-masculine.png" },
+    "chaser": { "ropa": "ropa/cyborg-feminine.png" },
+    "bomber": { "ropa": "ropa/skater-feminine.png" },
+    "boss": { "ropa": "ropa/criminal-masculine.png" }
+  },
+  "modelos": {
+    "personaje": "modelos/personaje.glb",
+    "bloque": "modelos/bloque.glb"
+  },
+  "muros": [
+    { "id": "estructura", "nombre": "Estructura", "modelo": "modelos/muro_estructura.glb" },
+    { "id": "refuerzos", "nombre": "Estructura con refuerzos", "modelo": "modelos/muro_refuerzos.glb" },
+    { "id": "laberinto", "nombre": "Laberinto", "modelo": "modelos/muro_laberinto.glb" }
+  ],
+  "muroPorDefecto": "estructura",
+  "suelo": { "colores": ["#c9cbe6", "#b6b8d9"], "base": "#3d3f63" }
+}

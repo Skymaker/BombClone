@@ -1,9 +1,9 @@
-"""Monta los modelos del paquete «starwars»: el muro de laberinto y la caja de carga que se rompe.
+"""Monta los modelos del paquete «spacewars»: el muro de laberinto y la caja de carga que se rompe.
 
-Uso:  python herramientas/paquete-starwars/modelos.py
+Uso:  python herramientas/paquete-spacewars/modelos.py
 Lee las dos láminas de fuentes/ (el cubo desplegado en cruz: arriba, izquierda, centro, derecha, atrás y abajo),
 recorta las seis caras, las junta en un atlas de 3 × 2 (256 px por cara) y saca de su dibujo un mapa de normales
-(placas que salen, ranuras y rejillas hundidas, tornillos y aristas en bisel) para que la luz del juego dé relieve. Escribe paquetes/starwars/modelos/muro_laberinto.glb y bloque.glb.
+(placas que salen, ranuras y rejillas hundidas, tornillos y aristas en bisel) para que la luz del juego dé relieve. Escribe paquetes/spacewars/modelos/muro_laberinto.glb y bloque_carga.glb (la caja de carga; el paquete usa el contenedor de Kenney, ver kenney.py).
 Necesita Pillow y NumPy.
 
 Los dos son cubos de 12 triángulos, como muro.glb (ver docs/MODELOS.md): TEXCOORD_0 es la UV del atlas y
@@ -19,7 +19,7 @@ from PIL import Image, ImageFilter
 
 AQUI = os.path.dirname(__file__)
 RAIZ = os.path.normpath(os.path.join(AQUI, '..', '..'))
-SALIDA = os.path.join(RAIZ, 'paquetes', 'starwars', 'modelos')
+SALIDA = os.path.join(RAIZ, 'paquetes', 'spacewars', 'modelos')
 CELDA = 256
 
 # Caras en el orden de BoxGeometry de three.js: +x, −x, +y, −y, +z, −z → (columna, fila) en la cruz de la lámina.
@@ -131,7 +131,7 @@ def glb(ruta, nombre, pieza, material, lado, color, normales, metal, rugosidad, 
                 {'bufferView': vista(jpeg(normales, 95)), 'mimeType': 'image/jpeg'}]
     while len(datos) % 4: datos.append(0)
     doc = {
-        'asset': {'version': '2.0', 'generator': 'herramientas/paquete-starwars/modelos.py'},
+        'asset': {'version': '2.0', 'generator': 'herramientas/paquete-spacewars/modelos.py'},
         'scene': 0, 'scenes': [{'nodes': [1]}],
         'nodes': [{'name': pieza, 'mesh': 0}, {'name': nombre, 'children': [0]}],
         'meshes': [{'name': pieza, 'primitives': [{'attributes': atributos, 'indices': indices, 'material': 0, 'mode': 4}]}],
@@ -161,7 +161,7 @@ def main():
         a, relieve(a, 12), 0.1, 0.7, 1.0)
     # Caja que se rompe: el contenedor de carga, más pequeño que una casilla (el juego la gira un poco al ponerla)
     a = atlas(os.path.join(fuentes, 'contenedor-carga.jpg'), 103, 831, 139, 685)
-    glb(os.path.join(SALIDA, 'bloque.glb'), 'bloque', 'bloque_caja', 'bloque', 0.72,
+    glb(os.path.join(SALIDA, 'bloque_carga.glb'), 'bloque', 'bloque_caja', 'bloque', 0.72,
         a, relieve(a, 12), 0.0, 0.7, 1.0)
 
 

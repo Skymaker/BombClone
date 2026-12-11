@@ -18,7 +18,7 @@ Paquetes de personalización incluidos:
 |---|---|---|---|
 | `frikimalismo` | **Frikibomber** | Frikimalismo FM | `juego.html?paquete=frikimalismo` |
 | `aquila` | **X-mas Crackers** | AMPA del Colegio Aquila (Parla), edición de Navidad | `juego.html?paquete=aquila` |
-| `starwars` | **Frikibomber** | Frikimalismo con muros de laberinto y cajas de carga de ciencia ficción | `juego.html?paquete=starwars` |
+| `spacewars` | **Frikibomber** | Frikimalismo en una estación espacial, con modelos de Kenney | `juego.html?paquete=spacewars` |
 | `base` | **Bombas 3D** | El juego neutro, sin marca, del que heredan los demás | `juego.html?paquete=base` |
 
 Publicado en <https://skymaker.github.io/BombClone/juego.html?paquete=frikimalismo> (o `?paquete=aquila`).
@@ -36,10 +36,10 @@ se publica tal cual. Three.js se carga desde CDN.
   `.zip`, dificultad, iconos y validación de modelos hechos con código.
 - `js/web/` — piezas comunes del navegador: el paquete activo, fuentes, descargas, iconos como imagen, dibujo de las
   caras y construcción de los modelos hechos con código.
-- `paquetes/` — los paquetes (`frikimalismo`, `aquila`, `starwars`, `base`) y `vacio`, una plantilla con todo lo personalizable
+- `paquetes/` — los paquetes (`frikimalismo`, `aquila`, `spacewars`, `base`) y `vacio`, una plantilla con todo lo personalizable
   entre corchetes. `paquetes/index.json` dice cuáles se sirven.
 - `herramientas/paquete-aquila/` — scripts de Python que generan los recursos del paquete `aquila`.
-- `herramientas/paquete-starwars/` — el script que monta los modelos del paquete `starwars` a partir de sus láminas.
+- `herramientas/paquete-spacewars/` — los scripts que montan los modelos del paquete `spacewars`: de los kits de Kenney (`kenney.py`, con Blender) y de sus láminas (`modelos.py`).
 - `ejemplos/` — pruebas de diseño sueltas (cuerpos, jefe, llamas, muros, logo, interfaz).
 - `docs/` — formatos de paquete ([paquete.schema.json](docs/paquete.schema.json)), nivel
   ([nivel.schema.json](docs/nivel.schema.json)) y paquete de niveles ([grupo-niveles.schema.json](docs/grupo-niveles.schema.json)),
@@ -223,19 +223,33 @@ Edición de Navidad para el AMPA del Colegio Aquila (Parla), pensada para toda l
 
   `imagenes.py` hace las caras y el fondo; con la imagen del logo como argumento, también `logo.png` e `icono.png`.
 
-### `starwars` — Frikibomber con laberinto de ciencia ficción
+### `spacewars` — Frikibomber en una estación espacial
 
-Hereda todo de `frikimalismo` y cambia el tablero:
+Hereda todo de `frikimalismo` y cambia el tablero y los cuerpos, con modelos de [Kenney](https://www.kenney.nl)
+(licencia CC0: Space Kit, Space Station Kit y Animated Characters Protagonists):
 
-- **Muros de laberinto** (`modelos/muro_laberinto.glb`): cubo metálico con rejillas, tuberías y franjas de peligro, una
-  cara distinta en cada lado. Es su muro por defecto; basalto y mármol siguen disponibles para los niveles.
-- **Cajas de carga** (`modelos/bloque.glb`): contenedor blanco roto con esquinas naranjas. Son más pequeñas que una
-  casilla (0,72), así que el juego las gira un poco a cada una al ponerlas (hasta 15°).
-- Los dos modelos salen de `herramientas/paquete-starwars/modelos.py`, que recorta las caras de las láminas de
-  `herramientas/paquete-starwars/fuentes/`:
+- **Muros** (`modelos/muro_estructura.glb`, el de por defecto, y `muro_refuerzos.glb`): el cubo de estructura cerrada del
+  Space Kit, con el marco naranja, cerrado por dentro para que se vea bien apoyado sobre cualquier cara.
+  También está el muro de laberinto (`muro_laberinto.glb`), y basalto y mármol siguen disponibles para los niveles.
+- **Bloques que se rompen** (`modelos/bloque.glb`): el contenedor de la estación (Space Station Kit), de 0,72 de ancho;
+  el juego lo gira un poco al ponerlo (hasta 15°). La caja de carga de antes queda en `bloque_carga.glb`.
+- **Personajes** (`modelos/personaje.glb`): el cuerpo de Animated Characters, sin cabeza (ahí va la cara) y partido en las
+  piezas que anima el juego, con los accesorios y trajes de Frikimalismo. Cada uno lleva su ropa (`ropa/*.png`, las
+  pieles de Kenney): el jugador, la de aventurero; el Opinólogo y el Troll, las de skater; el Spoiler, la de cíborg;
+  y el jefe, el traje blanco.
+- **Suelo**: casillas lila claro, como las baldosas de la estación.
+- Los modelos de Kenney salen de `herramientas/paquete-spacewars/kenney.py`, con Blender, a partir de los zips de Kenney
+  descomprimidos en una carpeta (`space-kit/`, `space-station-kit/` y `animated-characters-protagonists/`):
 
   ```
-  python herramientas/paquete-starwars/modelos.py
+  blender -b --factory-startup -P herramientas/paquete-spacewars/kenney.py -- <carpeta con los kits>
+  ```
+
+  El muro de laberinto y la caja de carga salen de `herramientas/paquete-spacewars/modelos.py`, que recorta las caras de
+  las láminas de `herramientas/paquete-spacewars/fuentes/`:
+
+  ```
+  python herramientas/paquete-spacewars/modelos.py
   ```
 
 ### `frikimalismo` — Frikibomber

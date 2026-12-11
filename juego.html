@@ -525,6 +525,19 @@ function makeFace(img, color, kind, style, slot = {}) {
 }
 // Desplazamiento { x, y } guardado en el reparto, en unidades del personaje (sin pasar de FACE_OFFSET_MAX)
 const FACE_OFFSET_MAX = 0.4;
+// Ropa de un personaje (jugador.ropa / enemigos.*.ropa del paquete): imagen que pasa a ser la textura del material
+// 'ropa' de su cuerpo, con la UV del modelo (glTF: sin voltear). Una por imagen, para todas las partidas
+const clothTextures = new WeakMap();
+function clothTexture(img) {
+  if (!img) return null;
+  let t = clothTextures.get(img);
+  if (!t) {
+    t = new THREE.Texture(img);
+    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true;
+    clothTextures.set(img, t);
+  }
+  return t;
+}
 const offset2 = o => {
   const v = k => Math.min(FACE_OFFSET_MAX, Math.max(-FACE_OFFSET_MAX, +o?.[k] || 0));
   return { x: v('x'), y: v('y') };
@@ -837,11 +850,12 @@ async function startLevel(raw, opts = {}) {
 
   /* Skins personalizadas */
   const enemyTypes = [...new Set(L.enemies.map(e => e.type))];
-  const [wallBase, wallImg, crateImg, floorImg, faceImg, looks, enemyImgs] = await Promise.all([
+  const [wallBase, wallImg, crateImg, floorImg, faceImg, looks, enemyImgs, playerCloth, enemyCloths] = await Promise.all([
     wallModel(L.skins.blocks.wallStyle), loadAssetImage(L.skins.blocks.wall), loadAssetImage(L.skins.blocks.crate),
     loadAssetImage(L.skins.blocks.floor).then(i => i || packImage(Pack.suelo?.imagen)),
     loadAssetImage(SK.player.face).then(i => i || packImage(Pack.jugador?.cara)), buildLooks(L),
-    Promise.all(enemyTypes.map(t => loadAssetImage(SK.enemies[t].face).then(i => i || packImage(Pack.enemigos?.[t]?.cara))))]);
+    Promise.all(enemyTypes.map(t => loadAssetImage(SK.enemies[t].face).then(i => i || packImage(Pack.enemigos?.[t]?.cara)))),
+    packImage(Pack.jugador?.ropa), Promise.all(enemyTypes.map(t => packImage(Pack.enemigos?.[t]?.ropa)))]);
   if (G?.L !== L) { looks.disp.forEach(d => d.dispose()); return; } // se cambió de nivel mientras cargaba
   G.looks = looks.looks;
 
@@ -942,6 +956,7 @@ async function startLevel(raw, opts = {}) {
   /* Jugador */
   const color = SK.player.color || PLAYER_COLOR;
   const face = makeFace(faceImg, color, 'player', SK.player.faceStyle || PLAYER_FACE_STYLE, SK.player);
+  face.cloth = clothTexture(playerCloth);
   G.disposables.push(face.tex);
   G.player = makePlayer(L.player.x, L.player.y, color, face, SK.player.costume || DEFAULT_COSTUME);
   board.add(G.player.mesh);
@@ -960,6 +975,7 @@ async function startLevel(raw, opts = {}) {
   enemyTypes.forEach((t, n) => {
     const cfg = enemyConfig(LS, t);
     enemyFaces[t] = makeFace(enemyImgs[n], cfg.color, t, cfg.faceStyle, cfg);
+    enemyFaces[t].cloth = clothTexture(enemyCloths[n]);
     G.disposables.push(enemyFaces[t].tex);
   });
   for (const e of L.enemies) {
@@ -1550,6 +1566,14 @@ function makeCharacterMesh(color, faceTex, kind = 'player', opts = {}) {
   const skin = base ? base.clone() : new THREE.MeshStandardMaterial({ flatShading: true, roughness: .55 });
   skin.color.set(color);
   g.traverse(o => { if (o.isMesh && normName(o.material.name) === 'piel') o.material = skin; });
+  // Ropa propia del personaje: el material 'ropa' con su imagen
+  const clothBase = opts.cloth && findMaterial(g, 'ropa');
+  if (clothBase) {
+    const cloth = clothBase.clone();
+    cloth.map = opts.cloth;
+    g.traverse(o => { if (o.isMesh && o.material === clothBase) o.material = cloth; });
+    G.disposables.push(cloth);
+  }
   // Solo el accesorio de este enemigo y el traje elegido (incluidas sus piezas en otros huesos: traje_locutor_micro…)
   // Accesorio del enemigo y pieza del traje: los nombres vienen del paquete (enemigos.*.accesorio, jugador.trajes[].pieza)
   const acc = ENEMY_TYPES[kind]?.accesorio, piece = COSTUME_PIECE[opts.costume]?.pieza;
@@ -1575,6 +1599,7 @@ function makeCharacterMesh(color, faceTex, kind = 'player', opts = {}) {
   // 'card' = tarjeta sobre los hombros · 'cutout' = imagen recortada, más grande y delante del cuerpo
   // opts.faceOffset { x, y }: la cara se mueve de su sitio (de lado y en alto, en el plano de la cara, que mira a la cámara);
   // opts.topOffset { x, y }: lo que va encima de la cara se mueve respecto a su borde de arriba. Unidades del personaje
+  // opts.cloth: textura de la ropa de este personaje (ver clothTexture)
   const cardMat = new THREE.SpriteMaterial({ map: faceTex });
   const card = new THREE.Sprite(cardMat);
   const cutout = !!opts.cutout;
@@ -1646,7 +1671,7 @@ function turnTowards(ent, fx, fy, dt) {
 
 function makePlayer(x, y, color, face, costume) {
   const R = G.rules;
-  const g = makeCharacterMesh(color, face.tex, 'player', { cutout: face.cutout, costume, faceOffset: face.faceOffset, topOffset: face.topOffset });
+  const g = makeCharacterMesh(color, face.tex, 'player', { cutout: face.cutout, costume, faceOffset: face.faceOffset, topOffset: face.topOffset, cloth: face.cloth });
   // Burbuja del escudo
   const bubble = new THREE.Mesh(GEO.bubble, MAT.bubble);
   bubble.position.y = 0.6; bubble.scale.set(1, 1.25, 1); bubble.visible = false;
@@ -1893,7 +1918,7 @@ function respawnPlayer() {
 
 /* ---------- Enemigos ---------- */
 function makeEnemy(e, cfg, face) {
-  const mesh = makeCharacterMesh(cfg.color, face.tex, e.type, { cutout: face.cutout, faceOffset: face.faceOffset, topOffset: face.topOffset });
+  const mesh = makeCharacterMesh(cfg.color, face.tex, e.type, { cutout: face.cutout, faceOffset: face.faceOffset, topOffset: face.topOffset, cloth: face.cloth });
   const off = ((cfg.size || 1) - 1) / 2;
   mesh.position.set(e.x + off, 0, e.y + off);
   if (isBoss(e.type)) return {
